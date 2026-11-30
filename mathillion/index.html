@@ -186,7 +186,7 @@
     <div class="pv" id="pv"></div>
     <div class="actions">
       <button class="act" id="sonar" type="button">📡 Sonar <b>−6 s</b></button>
-      <button class="act" id="skip" type="button">🔄 Andere Aufgabe <b>−10 s</b></button>
+      <button class="act" id="skip" type="button">⏭ Überspringen <b>−5 s</b></button>
     </div>
     <div id="keypad" hidden></div>
   </div>
@@ -216,11 +216,11 @@
   <div class="panel panel--wide help">
     <h2>So tauchst du</h2>
     <ul>
-      <li>Deine Kapsel taucht durch <b>fünf Zonen</b> bis zum Meeresgrund auf <b>11’000 m</b>. In jeder Zone gibt es eine neue Aufgabe, z. B. <em>«Nenne eine Primzahl unter 1000»</em>.</li>
+      <li>Deine Kapsel taucht durch <b>fünf Zonen</b> bis zum Meeresgrund auf <b>11’000 m</b>. Nach <b>jeder Antwort kommt eine neue Frage</b> – Mathe wie <em>«Nenne eine Primzahl unter 1000»</em> oder Allgemeinwissen wie <em>«Nenne ein chemisches Element»</em>. Tippfehler verzeiht das Spiel meistens.</li>
       <li>Jede passende Zahl lässt dich sinken, und zwar umso <b>tiefer, je seltener</b> sie ist. 2 oder 997 nennt jede und jeder, damit kommst du kaum vom Fleck. 619 nennt kaum jemand, damit geht es steil nach unten.</li>
       <li>Dein <b>Sauerstoff</b> läuft ab. Richtige Antworten geben Luft, seltene mehr. Falsche Antworten kosten Luft. Ist die Flasche leer, ist der Tauchgang vorbei.</li>
       <li>Mehrere seltene Zahlen hintereinander geben eine <b>Kombo</b> bis ×2: Du sinkst schneller.</li>
-      <li>In jeder Zone leuchtet ein Kristall mit einer <b>Mathillion</b> 💎, einer besonderen Zahl wie 1729 oder 6174. Triffst du sie, gibt es einen Tiefenschub, volle Luft und einen Eintrag im <b>Album</b>. Das <b>Sonar</b> verrät dir etwas über sie.</li>
+      <li>Jede Frage versteckt eine <b>Mathillion</b> 💎 – eine besondere Antwort wie 1729, Ytterbium oder der Tafelberg. Triffst du sie, gibt es einen Tiefenschub, volle Luft und einen Eintrag im <b>Album</b>. Das <b>Sonar</b> verrät dir etwas über sie.</li>
       <li>Du darfst rechnen: <code>2^10</code>, <code>7!</code>, <code>17*59</code>, <code>sqrt(1764)</code>, <code>3²+4²</code>.</li>
       <li>Der <b>Tagestauchgang</b> ist für alle gleich und zählt einmal pro Tag. <b>Freies Tauchen</b> geht immer.</li>
     </ul>
@@ -524,7 +524,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const TOUCH = matchMedia("(pointer: coarse)").matches;
 
 /* ---------- Speicher ---------- */
-const STORE = "mathillion-v3";
+const STORE = "mathillion-v4";
 const db = (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } })();
 db.album ??= {}; db.daily ??= {}; db.best ??= 0; db.runs ??= 0; db.sound ??= true; db.deepestAns ??= null; db.answers ??= 0;
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(db)); } catch {} };
@@ -533,7 +533,6 @@ const save = () => { try { localStorage.setItem(STORE, JSON.stringify(db)); } ca
 const HARD = /abundant|Harshad|8 Teilern|Sophie|rückwärts|Kubikzahlen ist|Binärsystem|Hypotenuse|Quadratzahlen ist|zusammengesetzte|Primzahlzwilling|teilerfremd|zwischen 1000 und 2000|1’000’000|drei Teilern|durch 11/;
 CATS.forEach(c => c.lvl = HARD.test(c.q) ? 2 : 1);
 const GAMECATS = PLAYABLE.filter(c => data(c).arr.some(n => FACTS[n]));
-const ALBUM = Object.keys(FACTS).map(Number).filter(n => GAMECATS.some(c => data(c).set.has(n))).sort((a, b) => a - b);
 function gemFor(cat, seed) {
   const { arr, rank } = data(cat), r = rng(seed + "|gem");
   let cand = arr.filter(n => FACTS[n] && rank.get(n) > .2);
@@ -849,7 +848,7 @@ function drawWorldUI(cam) {
   ctx.textAlign = "left"; ctx.font = "700 13px CMU Mono, monospace";
   for (const a of S.answers) {
     const y = yOf(a.vd); if (y < cam - 30 || y > cam + H + 30) continue;
-    const t = fmt(a.n), w = ctx.measureText(t).width + 14;
+    const t = a.label, w = ctx.measureText(t).width + 14;
     ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(18, y); ctx.stroke();
     ctx.fillStyle = TCOL[a.z]; rr(18, y - 10, w, 20, 10); ctx.fill();
     ctx.fillStyle = "#04122b"; ctx.fillText(t, 25, y + 4.5);
@@ -872,6 +871,155 @@ function drawGlowUI(cam) {
 }
 
 /* ================================================================
+   Allgemeinwissen: Listen von «bekannt» bis «exotisch» geordnet.
+   Ein Eintrag: "Name|Alias|Alias". Die Mathillion (gem) steht irgendwo in der Liste.
+   ================================================================ */
+const TEXTQ = [
+  { q: "Nenne einen Planeten unseres Sonnensystems.", sub: "Zwergplaneten zählen nicht", lvl: 1,
+    items: "Erde;Mars;Jupiter;Saturn;Venus;Merkur;Neptun;Uranus",
+    gem: "Uranus", fact: "Uranus rollt auf der Seite um die Sonne: Seine Achse ist um rund 98° gekippt." },
+  { q: "Nenne ein chemisches Element.", sub: "118 sind bekannt", lvl: 1,
+    items: "Sauerstoff;Wasserstoff;Kohlenstoff;Gold;Eisen;Silber;Stickstoff;Helium;Kupfer;Natrium;Calcium|Kalzium;Chlor;Uran;Aluminium;Blei;Zink;Kalium;Magnesium;Neon;Quecksilber;Schwefel;Platin;Titan;Silicium|Silizium;Phosphor;Lithium;Zinn;Nickel;Fluor;Plutonium;Argon;Radon;Chrom;Cobalt|Kobalt;Mangan;Wolfram;Iod|Jod;Brom;Barium;Radium;Arsen;Krypton;Xenon;Bor;Beryllium;Caesium|Cäsium|Zäsium;Strontium;Polonium;Palladium;Iridium;Osmium;Vanadium;Gallium;Germanium;Selen;Tantal;Thorium;Rubidium;Cadmium;Bismut|Wismut;Antimon;Molybdän;Zirconium|Zirkonium;Indium;Tellur;Rhodium;Ruthenium;Scandium;Yttrium;Lanthan;Cer|Cerium;Neodym;Europium;Gadolinium;Hafnium;Rhenium;Thallium;Francium;Astat;Actinium;Promethium;Samarium;Terbium;Dysprosium;Holmium;Erbium;Thulium;Lutetium;Praseodym;Technetium;Niob;Americium;Curium;Einsteinium;Fermium;Mendelevium;Nobelium;Lawrencium;Rutherfordium;Dubnium;Seaborgium;Bohrium;Hassium;Meitnerium;Darmstadtium;Roentgenium;Copernicium;Nihonium;Flerovium;Moscovium;Livermorium;Tenness;Oganesson;Neptunium;Protactinium;Berkelium;Californium;Ytterbium",
+    gem: "Ytterbium", fact: "Vier Elemente sind nach demselben schwedischen Dorf benannt: Ytterby – Yttrium, Ytterbium, Terbium und Erbium." },
+  { q: "Nenne ein Land in Europa.", sub: "souveräne Staaten", lvl: 1,
+    items: "Deutschland;Frankreich;Italien;Schweiz;Spanien;Österreich;Vereinigtes Königreich|Grossbritannien|England|UK|Grossbritanien;Portugal;Griechenland;Niederlande|Holland;Belgien;Polen;Schweden;Norwegen;Dänemark;Finnland;Irland;Russland;Ukraine;Türkei;Tschechien;Ungarn;Kroatien;Island;Rumänien;Bulgarien;Serbien;Slowakei;Slowenien;Luxemburg;Liechtenstein;Monaco;Albanien;Bosnien und Herzegowina|Bosnien;Montenegro;Nordmazedonien|Mazedonien;Estland;Lettland;Litauen;Belarus|Weissrussland;Moldau|Moldawien|Moldova;Malta;Zypern;Andorra;Kosovo;Vatikanstadt|Vatikan;San Marino",
+    gem: "San Marino", fact: "San Marino gilt als älteste noch bestehende Republik der Welt – gegründet der Legende nach im Jahr 301." },
+  { q: "Nenne eine Hauptstadt in Europa.", sub: "z. B. Bern", lvl: 1,
+    items: "Berlin;Paris;Rom;London;Madrid;Wien;Bern;Amsterdam;Lissabon;Athen;Brüssel;Prag;Warschau;Stockholm;Oslo;Kopenhagen;Helsinki;Dublin;Moskau;Budapest;Kiew|Kyjiw;Vaduz;Luxemburg;Monaco;Bukarest;Sofia;Belgrad;Zagreb;Reykjavik;Ljubljana;Bratislava;Ankara;Tallinn;Riga;Vilnius;Minsk;Tirana;Sarajevo;Podgorica;Skopje;Chisinau|Kischinau;Nikosia;Andorra la Vella;San Marino;Pristina;Valletta",
+    gem: "Valletta", fact: "Valletta ist die kleinste Hauptstadt der EU – nicht einmal einen Quadratkilometer gross." },
+  { q: "Nenne einen Schweizer Kanton.", sub: "26 gibt es", lvl: 1,
+    items: "Zürich;Bern;Luzern;Basel-Stadt|Basel|Basel Stadt;Genf;Wallis;Graubünden;Tessin;Aargau;St. Gallen|Sankt Gallen|St Gallen;Waadt;Zug;Basel-Landschaft|Baselland|Basel-Land;Freiburg|Fribourg;Thurgau;Solothurn;Schwyz;Uri;Neuenburg;Glarus;Schaffhausen;Appenzell Innerrhoden|Appenzell;Appenzell Ausserrhoden;Obwalden;Nidwalden;Jura",
+    gem: "Jura", fact: "Der jüngste Kanton: Den Jura gibt es erst seit 1979." },
+  { q: "Nenne eine berühmte Mathematikerin oder einen berühmten Mathematiker.", sub: "Nachname reicht", lvl: 1,
+    items: "Pythagoras;Euklid;Gauss|Gauß|Carl Friedrich Gauss;Euler|Leonhard Euler;Newton|Isaac Newton;Archimedes;Leibniz;Fibonacci;Descartes;Pascal;Riemann;Fermat;Thales;Turing|Alan Turing;Hilbert;Ramanujan;Cantor;Gödel|Goedel;Lovelace|Ada Lovelace;Bernoulli;Lagrange;Laplace;Fourier;Galois;Cauchy;Poincaré;Kepler;Hypatia;Al-Chwarizmi|Al-Khwarizmi|Chwarizmi;Mandelbrot;Nash;Perelman;Erdős|Erdos;Kowalewskaja;Sophie Germain|Germain;Mirzakhani|Maryam Mirzakhani;Grothendieck;Abel;Jacobi;Weierstrass;Dedekind;Hamilton;Boole;Napier;Cardano;Tartaglia;Vieta|Viète;Brahmagupta;Eratosthenes;Diophant;Heron;Bolzano;Möbius;Klein|Felix Klein;Minkowski;Hardy;Wiles;Tao|Terence Tao;Conway;Banach;von Neumann|Neumann;Noether|Emmy Noether",
+    gem: "Noether", fact: "Emmy Noether bewies: Jede Symmetrie der Natur gehört zu einer Erhaltungsgrösse – ein Fundament der modernen Physik." },
+  { q: "Nenne einen griechischen Buchstaben.", sub: "α, β, γ, …", lvl: 1,
+    items: "Alpha;Beta;Pi;Gamma;Delta;Omega;Sigma;Lambda;Epsilon;Theta;My|Mu|Mü;Phi;Psi;Tau;Rho;Chi;Kappa;Eta;Zeta;Iota|Jota;Xi;Ny|Nu|Nü;Ypsilon;Omikron|Omicron",
+    gem: "Omikron", fact: "Omikron heisst «kleines O», Omega «grosses O»." },
+  { q: "Nenne einen geometrischen Körper.", sub: "dreidimensional", lvl: 1,
+    items: "Würfel;Kugel;Pyramide;Zylinder;Kegel;Quader;Prisma;Tetraeder;Oktaeder;Dodekaeder;Torus;Ellipsoid;Kegelstumpf;Pyramidenstumpf;Halbkugel;Parallelepiped|Spat;Rhombendodekaeder;Kuboktaeder;Antiprisma;Hyperboloid;Paraboloid;Ikosaeder",
+    gem: "Ikosaeder", fact: "Das Ikosaeder hat 20 gleichseitige Dreiecke – die Form der meisten 20-seitigen Spielwürfel." },
+  { q: "Nenne eine Programmiersprache.", sub: "HTML zählt nicht 😉", lvl: 1,
+    items: "Python;JavaScript;Java;C;C++;C#|C Sharp;PHP;Swift;Kotlin;Go;Rust;Ruby;TypeScript;SQL;Scratch;R;MATLAB;Assembler|Assembly;Pascal;COBOL;Haskell;Lisp;Perl;Lua;Julia;Dart;Scala;Prolog;BASIC;Delphi;Erlang;Elixir;OCaml;Clojure;Brainfuck;Fortran",
+    gem: "Fortran", fact: "Fortran gibt es seit 1957 – Wetter- und Klimamodelle rechnen bis heute damit." },
+  { q: "Nenne ein Musikinstrument.", sub: "", lvl: 1,
+    items: "Gitarre;Klavier|Piano;Schlagzeug;Geige|Violine;Flöte|Blockflöte|Querflöte;Trompete;Saxophon|Saxofon;Cello;Harfe;E-Bass|Bass;Posaune;Klarinette;Orgel;Keyboard;Akkordeon|Handorgel|Schwyzerörgeli;Mundharmonika;Ukulele;Kontrabass;Bratsche|Viola;Oboe;Fagott;Tuba;Horn;Xylophon|Xylofon;Banjo;Triangel;Pauke;Alphorn;Hackbrett;Didgeridoo;Dudelsack;Sitar;Cembalo;Theremin;Marimba;Mandoline;Zither;Glockenspiel;Kastagnetten;Tamburin;Bongo;Cajon;Panflöte;Hang",
+    gem: "Hang", fact: "Das Hang wurde im Jahr 2000 in Bern erfunden." },
+  { q: "Nenne ein Säugetier, das im Meer lebt.", sub: "", lvl: 1,
+    items: "Wal;Delfin|Delphin;Robbe;Seehund;Seelöwe;Orca|Schwertwal|Killerwal;Walross;Blauwal;Pottwal;Buckelwal;Seekuh;Seeotter|Otter;Beluga|Weisswal;Eisbär;Schweinswal;Dugong;Seeelefant|See-Elefant;Pelzrobbe;Grindwal;Finnwal;Manati;Narwal",
+    gem: "Narwal", fact: "Der «Stosszahn» des Narwals ist ein Zahn – mit Millionen Nervenenden." },
+  { q: "Nenne eine olympische Wintersportart.", sub: "", lvl: 1,
+    items: "Ski Alpin|Skifahren|Ski;Snowboard;Eishockey;Eiskunstlauf;Skispringen;Langlauf;Biathlon;Bob;Rodeln;Curling;Eisschnelllauf;Freestyle|Ski Freestyle;Nordische Kombination;Shorttrack|Short Track;Skibergsteigen|Skimo;Skeleton",
+    gem: "Skeleton", fact: "Beim Skeleton geht es kopfvoran mit über 130 km/h den Eiskanal hinunter – erfunden in St. Moritz." },
+  { q: "Nenne ein Sternbild.", sub: "88 gibt es offiziell", lvl: 2,
+    items: "Grosser Bär|Grosser Wagen;Orion;Kassiopeia|Cassiopeia;Kleiner Bär|Kleiner Wagen;Löwe;Skorpion;Schütze;Zwillinge;Stier;Widder;Krebs;Jungfrau;Waage;Wassermann;Fische;Steinbock;Schwan;Leier;Adler;Drache;Pegasus;Andromeda;Perseus;Herkules;Grosser Hund;Kleiner Hund;Fuhrmann;Bärenhüter;Kreuz des Südens;Delfin;Pfeil;Dreieck;Giraffe;Einhorn;Luchs;Chamäleon;Tukan;Pfau;Kranich;Phönix;Zentaur;Wolf;Rabe;Becher;Wasserschlange;Sextant;Luftpumpe;Teleskop;Mikroskop;Zirkel;Winkelmass;Uhr;Bildhauer;Maler;Grabstichel;Chemischer Ofen;Tafelberg",
+    gem: "Tafelberg", fact: "Das einzige Sternbild, das nach einem Ort auf der Erde heisst: dem Tafelberg bei Kapstadt." },
+  { q: "Nenne eine Längeneinheit.", sub: "", lvl: 1,
+    items: "Meter;Zentimeter;Kilometer;Millimeter;Zoll|Inch;Fuss|Foot;Meile;Yard;Seemeile;Lichtjahr;Mikrometer;Nanometer;Dezimeter;Elle;Astronomische Einheit|AE;Ångström|Angström|Angstrom;Klafter;Furlong;Pikometer;Femtometer;Planck-Länge|Plancklänge;Hektometer;Dekameter;Lichtsekunde;Parsec",
+    gem: "Parsec", fact: "1 Parsec ≈ 3,26 Lichtjahre: aus dieser Entfernung erscheint der Erdbahnradius unter einer Bogensekunde." },
+  { q: "Nenne ein Vieleck mit eigenem Namen.", sub: "z. B. Trapez", lvl: 1,
+    items: "Dreieck;Quadrat;Rechteck;Viereck;Fünfeck|Pentagon;Sechseck|Hexagon;Achteck|Oktagon;Raute|Rhombus;Trapez;Parallelogramm;Drachenviereck|Drachen;Siebeneck|Heptagon;Neuneck|Nonagon;Zehneck|Dekagon;Zwölfeck|Dodekagon;Elfeck|Hendekagon;Hundertseck;Tausendeck|Chiliagon;Siebzehneck|17-Eck",
+    gem: "Siebzehneck", fact: "Gauss zeigte mit 19 Jahren: Das regelmässige 17-Eck lässt sich mit Zirkel und Lineal konstruieren." },
+  { q: "Nenne eine Farbe.", sub: "", lvl: 1,
+    items: "Rot;Blau;Grün;Gelb;Schwarz;Weiss;Orange;Lila|Violett;Rosa|Pink;Braun;Grau;Türkis;Beige;Gold;Silber;Magenta;Cyan;Bordeaux|Bordeauxrot;Ocker;Oliv|Olivgrün;Mint|Mintgrün;Koralle;Lavendel;Petrol;Khaki;Anthrazit;Zinnober|Zinnoberrot;Karmin|Karminrot;Purpur;Ultramarin;Aubergine;Elfenbein;Sepia;Taupe;Mauve;Fuchsia;Indigo",
+    gem: "Indigo", fact: "Newton nahm Indigo in den Regenbogen auf, damit es sieben Farben sind – wie sieben Töne der Tonleiter." },
+  { q: "Nenne ein Brettspiel.", sub: "", lvl: 1,
+    items: "Schach;Monopoly;Mensch ärgere dich nicht;Catan|Siedler von Catan|Die Siedler von Catan;Risiko;Dame;Mühle;Scrabble;Cluedo;Eile mit Weile;Backgammon;Halma;Vier gewinnt;Trivial Pursuit;Carcassonne;Das Spiel des Lebens|Spiel des Lebens;Labyrinth|Das verrückte Labyrinth;Stratego;Malefiz;Zug um Zug|Ticket to Ride;Pandemic;Azul;Reversi|Othello;Mancala;Dixit;Agricola;Terraforming Mars;Go",
+    gem: "Go", fact: "Go hat rund 10¹⁷⁰ mögliche Stellungen – mehr, als das sichtbare Universum Atome hat." },
+  { q: "Nenne ein Meer oder einen Ozean.", sub: "", lvl: 1,
+    items: "Atlantik|Atlantischer Ozean;Pazifik|Pazifischer Ozean;Mittelmeer;Indischer Ozean|Indik;Nordsee;Ostsee;Schwarzes Meer;Rotes Meer;Karibisches Meer|Karibik;Totes Meer;Arktischer Ozean|Nordpolarmeer;Südpolarmeer|Südlicher Ozean;Kaspisches Meer;Adria|Adriatisches Meer;Ägäis|Ägäisches Meer;Beringmeer;Barentssee;Ionisches Meer;Tyrrhenisches Meer;Ligurisches Meer;Arabisches Meer;Südchinesisches Meer;Japanisches Meer;Gelbes Meer;Tasmansee;Korallenmeer;Weddellmeer;Rossmeer;Marmarameer;Asowsches Meer;Irische See;Labradorsee;Grönlandsee;Weisses Meer;Sargassosee",
+    gem: "Sargassosee", fact: "Die Sargassosee ist das einzige Meer ohne Küste – sie wird nur von Meeresströmungen begrenzt." },
+  { q: "Nenne einen Knochen des Menschen.", sub: "206 hat ein Erwachsener", lvl: 2,
+    items: "Oberschenkelknochen|Femur;Schädel;Rippe;Wirbel|Wirbelknochen;Elle;Speiche;Schienbein;Wadenbein;Schlüsselbein;Schulterblatt;Becken|Beckenknochen;Kniescheibe;Oberarmknochen|Humerus;Brustbein;Steissbein;Kreuzbein;Unterkiefer;Oberkiefer;Fersenbein;Sprungbein;Jochbein;Nasenbein;Stirnbein;Scheitelbein;Schläfenbein;Hinterhauptbein;Zungenbein;Hammer;Amboss;Kahnbein;Mondbein;Erbsenbein;Hakenbein;Kopfbein;Würfelbein;Keilbein;Siebbein;Tränenbein;Gaumenbein;Pflugscharbein;Atlas;Axis;Steigbügel",
+    gem: "Steigbügel", fact: "Der Steigbügel im Ohr ist mit rund 3 mm der kleinste Knochen des Menschen." },
+  { q: "Nenne eine physikalische Einheit, die nach einer Person benannt ist.", sub: "z. B. Watt", lvl: 2,
+    items: "Newton;Watt;Volt;Ampere;Joule;Hertz;Kelvin;Pascal;Ohm;Grad Celsius|Celsius;Fahrenheit;Coulomb;Tesla;Farad;Henry;Weber;Becquerel;Gray;Sievert;Gauss;Röntgen;Curie;Dezibel|Bel;Dalton;Ångström|Angström;Oersted;Maxwell;Torr;Poise;Stokes;Debye;Siemens",
+    gem: "Siemens", fact: "Siemens misst den Leitwert, den Kehrwert des Ohm – früher hiess die Einheit «Mho», Ohm rückwärts." },
+  { q: "Nenne ein Zahlwort für eine grosse Zahl.", sub: "z. B. Million", lvl: 1,
+    items: "Million;Milliarde;Billion;Tausend;Hundert;Dutzend;Billiarde;Trillion;Trilliarde;Quadrillion;Quintillion;Sextillion;Septillion;Oktillion;Nonillion;Dezillion;Googolplex;Myriade;Gros;Zentillion;Grahams Zahl|Graham-Zahl;Googol",
+    gem: "Googol", fact: "Ein Googol ist 10¹⁰⁰. Google ist nach ihm benannt – nur falsch geschrieben." },
+  { q: "Nenne einen Mond im Sonnensystem.", sub: "den Erdmond darfst du auch", lvl: 2,
+    items: "Mond|Erdmond;Titan;Europa;Io;Ganymed;Kallisto|Callisto;Phobos;Deimos;Triton;Enceladus;Charon;Rhea;Iapetus;Dione;Tethys;Oberon;Titania;Miranda;Ariel;Umbriel;Hyperion;Phoebe;Nereide;Amalthea;Proteus;Pan;Atlas;Prometheus;Pandora;Janus;Epimetheus;Puck;Nix;Hydra;Kerberos;Styx;Metis;Thebe;Mimas",
+    gem: "Mimas", fact: "Mimas sieht wegen seines riesigen Kraters Herschel aus wie der Todesstern aus Star Wars." },
+  { q: "Nenne einen mathematischen Satz oder eine Vermutung mit Personennamen.", sub: "z. B. Satz des Thales", lvl: 2,
+    items: "Pythagoras|Satz des Pythagoras;Thales|Satz des Thales;Fermat|Fermats letzter Satz;Vieta|Satz von Vieta;Euklid|Satz des Euklid;Goldbach|Goldbachsche Vermutung|Goldbach-Vermutung;Riemann|Riemannsche Vermutung;Bayes|Satz von Bayes;Taylor|Satz von Taylor;Rolle|Satz von Rolle;Gödel|Gödelscher Unvollständigkeitssatz;Noether|Noether-Theorem;Cauchy-Schwarz|Cauchy;Bolzano-Weierstrass|Bolzano;Lagrange;Heron|Satz des Heron;Ptolemäus|Satz des Ptolemäus;Ceva|Satz von Ceva;Menelaos;Euler|Eulerscher Polyedersatz;Pick|Satz von Pick;Wilson|Satz von Wilson;Poincaré|Poincaré-Vermutung;Morley|Satz von Morley;Collatz|Collatz-Vermutung",
+    gem: "Collatz", fact: "Collatz-Vermutung: Halbiere gerade Zahlen, rechne bei ungeraden 3n + 1 – landet man immer bei 1? Bis heute unbewiesen." },
+  { q: "Nenne ein Land, dessen deutscher Name mit A beginnt.", sub: "auch Ä zählt", lvl: 2,
+    items: "Australien;Argentinien;Ägypten;Afghanistan;Albanien;Algerien;Andorra;Angola;Armenien;Äthiopien;Antigua und Barbuda|Antigua;Äquatorialguinea;Aserbaidschan",
+    gem: "Aserbaidschan", fact: "Aserbaidschan heisst «Land des Feuers»: Am Berg Yanar Dag brennt Erdgas seit Jahrzehnten ununterbrochen." },
+  { q: "Nenne eine Automarke.", sub: "", lvl: 1,
+    items: "VW|Volkswagen;BMW;Mercedes|Mercedes-Benz;Audi;Toyota;Tesla;Ferrari;Porsche;Ford;Opel;Fiat;Renault;Peugeot;Skoda;Seat;Lamborghini;Volvo;Honda;Hyundai;Kia;Nissan;Mazda;Citroën|Citroen;Dacia;Mini;Jeep;Chevrolet;Bugatti;Maserati;Bentley;Rolls-Royce;Aston Martin;Alfa Romeo;Subaru;Suzuki;Mitsubishi;Land Rover;Jaguar;Cupra;Lexus;Smart;Lancia;Dodge;Cadillac;Lotus;McLaren;Koenigsegg;Pagani;Saab;Polestar;BYD;Lada;Trabant;Rimac;Monteverdi",
+    gem: "Monteverdi", fact: "Monteverdi war eine Schweizer Automarke aus Basel – bis 1984 baute sie Luxusautos." },
+  { q: "Nenne eine Frucht.", sub: "", lvl: 1,
+    items: "Apfel;Banane;Orange;Erdbeere;Birne;Kirsche;Traube;Kiwi;Mango;Ananas;Pfirsich;Zitrone;Melone|Wassermelone;Himbeere;Heidelbeere;Aprikose;Zwetschge|Pflaume;Mandarine;Grapefruit;Feige;Granatapfel;Papaya;Litschi;Maracuja|Passionsfrucht;Johannisbeere;Brombeere;Stachelbeere;Kokosnuss;Dattel;Quitte;Kaki;Sternfrucht|Karambole;Drachenfrucht|Pitaya;Guave;Avocado;Limette;Nektarine;Mirabelle;Physalis;Cranberry;Rambutan;Kumquat;Jackfrucht;Mangostane;Cherimoya;Durian",
+    gem: "Durian", fact: "Die Durian riecht so stark, dass sie in vielen Hotels und Zügen in Südostasien verboten ist." },
+  { q: "Nenne ein Wort, das rückwärts gleich ist.", sub: "ein Palindrom, z. B. Otto", lvl: 2,
+    items: "Anna;Otto;Uhu;Radar;Ebbe;Ehe;Rentner;Gag;Tat;Bob;Elle;Kajak;Rotor;Hannah;Retter;Renner;Esse;Abba;Neben;Level;Madam;Sugus;Reittier;Lagerregal;Reliefpfeiler",
+    gem: "Reliefpfeiler", fact: "«Reliefpfeiler» ist eines der längsten deutschen Palindrome." },
+  { q: "Nenne ein Wort, das mit «Zahl» endet.", sub: "z. B. Primzahl", lvl: 1,
+    items: "Primzahl;Anzahl;Quadratzahl;Postleitzahl;Glückszahl;Dezimalzahl;Bruchzahl;Kreiszahl;Jahreszahl;Seitenzahl;Mehrzahl;Einzahl;Lieblingszahl;Kubikzahl;Dreieckszahl;Zufallszahl;Kennzahl;Drehzahl;Stückzahl;Schnapszahl;Ordnungszahl;Kardinalzahl;Ordinalzahl;Fibonaccizahl;Mersennezahl;Dualzahl;Hexadezimalzahl;Fallzahl;Einwohnerzahl;Teilnehmerzahl;Spiegelzahl;Palindromzahl;Machzahl|Mach-Zahl;Reynoldszahl|Reynolds-Zahl;Avogadrozahl|Avogadro-Zahl;Kaprekarzahl;Vampirzahl",
+    gem: "Vampirzahl", fact: "Vampirzahlen wie 1260 = 21 · 60 bestehen aus genau den Ziffern ihrer beiden Faktoren." },
+];
+
+/* ---------- Text vergleichen (mit Tippfehler-Toleranz) ---------- */
+const norm = s => String(s).toLowerCase().replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss")
+  .normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\+/g, "plus").replace(/#/g, "sharp").replace(/[^a-z0-9]/g, "");
+function lev(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]; let best = i;
+    for (let j = 1; j <= b.length; j++) { cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); best = Math.min(best, cur[j]); }
+    if (best > max) return max + 1; prev = cur;
+  }
+  return prev[b.length];
+}
+function matchText(raw, items) {
+  const s = norm(raw); if (!s) return -1;
+  for (let i = 0; i < items.length; i++) if (items[i].al.includes(s)) return i;
+  let best = -1, bd = 9;
+  for (let i = 0; i < items.length; i++) for (const a of items[i].al) {
+    const tol = a.length >= 9 ? 2 : a.length >= 5 ? 1 : 0; if (!tol) continue;
+    const d = lev(s, a, tol); if (d <= tol && d < bd) { bd = d; best = i; }
+  }
+  if (best >= 0) return best;
+  for (let i = 0; i < items.length; i++) for (const a of items[i].al) if (a.length >= 5 && s.includes(a) && s.length - a.length <= 14) return i;
+  return -1;
+}
+
+/* ---------- Einheitliche Fragen ---------- */
+function mkNum(c) {
+  const d = data(c);
+  return { kind: "num", q: c.q, sub: c.sub, lvl: c.lvl, size: d.arr.length, cat: c,
+    check(raw) {
+      const r = evaluate(raw), n = r.n;
+      if (!d.set.has(n)) return { ok: false, label: fmt(n), why: n < c.lo || n > c.hi ? "liegt nicht im Bereich" : n > 1e9 ? "" : profile(n) };
+      return { ok: true, key: "n:" + n, label: fmt(n), p: d.rank.get(n), expr: r.plain ? "" : raw.trim() };
+    },
+    pickGem(seed) { const n = gemFor(c, seed); return n == null ? null : { key: "n:" + n, label: fmt(n), raw: String(n), fact: FACTS[n] }; },
+    rareExample(r) { return fmt(d.byFam[Math.floor((.8 + r * .17) * (d.arr.length - 1))]); },
+    rank: key => d.rank.get(+key.slice(2)) };
+}
+function mkText(t) {
+  const items = t.items.split(";").map(s => { const parts = s.split("|").map(x => x.trim()); return { label: parts[0], al: parts.map(norm) }; });
+  const N = items.length, gi = items.findIndex(it => it.label === t.gem);
+  const pOf = i => N > 1 ? i / (N - 1) : 1;
+  return { kind: "text", q: t.q, sub: t.sub, lvl: t.lvl, size: N, items,
+    check(raw) { const i = matchText(raw, items); if (i < 0) return { ok: false, label: raw.trim(), why: "" }; return { ok: true, key: "t:" + items[i].label, label: items[i].label, p: pOf(i), expr: norm(raw) === items[i].al[0] ? "" : "" }; },
+    pickGem() { return gi < 0 ? null : { key: "t:" + t.gem, label: t.gem, raw: t.gem, fact: t.fact }; },
+    rareExample(r) { return items[Math.floor((.75 + r * .2) * (N - 1))].label; },
+    rank: key => pOf(items.findIndex(it => "t:" + it.label === key)) };
+}
+const QUESTIONS = [...GAMECATS.map(mkNum), ...TEXTQ.map(mkText)];
+const ALBUM = (() => {
+  const out = [], seen = new Set();
+  for (const n of Object.keys(FACTS).map(Number).sort((a, b) => a - b)) if (GAMECATS.some(c => data(c).set.has(n))) { out.push({ key: "n:" + n, label: fmt(n), fact: FACTS[n] }); seen.add("n:" + n); }
+  for (const t of TEXTQ) if (!seen.has("t:" + t.gem)) { out.push({ key: "t:" + t.gem, label: t.gem, fact: t.fact }); seen.add("t:" + t.gem); }
+  return out;
+})();
+const albumFact = key => (ALBUM.find(a => a.key === key) || {}).fact || "";
+
+/* ================================================================
    Spiellogik
    ================================================================ */
 const O2MAX = 60;
@@ -879,38 +1027,49 @@ function startRun(kind) {
   const key = dayKey(new Date());
   const official = kind === "daily" && !db.daily[key];
   const seed = kind === "daily" ? "d" + key : "f" + Date.now() + Math.random();
-  const r = rng(seed + "|kats"), cats = [];
-  for (let z = 0; z < 5; z++) {
-    let pool = GAMECATS.filter(c => !cats.includes(c) && (z < 2 ? c.lvl === 1 : z >= 3 ? c.lvl === 2 : true));
-    if (!pool.length) pool = GAMECATS.filter(c => !cats.includes(c));
-    cats.push(pool[Math.floor(r() * pool.length)]);
-  }
-  S = { kind, official, key, seed, cats, zone: -1, o2: 45, combo: 0, answers: [], crystals: [], gems: [], newAlbum: [], used: new Set(), hint: 0, beat: 0, skips: 0, time: 0, rr: rng(seed + "|wechsel") };
+  S = { kind, official, key, seed, zone: 0, o2: 45, combo: 0, answers: [], crystals: [], gems: [], missed: [], newAlbum: [], hint: 0, beat: 0, time: 0, qn: 0, recent: [], rr: rng(seed + "|fragen") };
   V.vd = -.03; V.vdT = .02; V.camY = -H * .5;
   SFX.splash(); burst(W / 2, 0, "rgba(255,255,255,.9)", 40);
   show(null); $("#hud").hidden = false; mode = "play";
-  enterZone(0);
-  if (!TOUCH) $("#inp").focus();
+  banner("Abtauchen!", TIERS[0].name, "Jede Antwort – neue Frage");
+  nextQuestion();
 }
-function enterZone(z) {
-  S.zone = z; S.cat = S.cats[z]; S.used = new Set(); S.hint = 0;
-  const gemN = gemFor(S.cat, S.seed + "|" + z);
-  if (gemN != null && !S.crystals.some(c => c.z === z)) S.crystals.push({ z, n: gemN, vd: z + .55 + rng(S.seed + "g" + z)() * .35, found: false });
-  S.gem = gemN;
-  if (z > 0) { S.o2 = Math.min(O2MAX, S.o2 + 10); SFX.zone(); }
-  banner(z === 0 ? "Abtauchen!" : "Neue Zone", TIERS[z].name, `ab ${meters(TIERS[z].lo)}${z > 0 ? " · +10 s Sauerstoff" : ""}`);
+function pickQuestion() {
+  const z = S.zone, ok = q => !S.recent.includes(q) && (z < 2 ? q.lvl === 1 : z >= 3 ? q.lvl === 2 || q.kind === "text" : true);
+  let pool = QUESTIONS.filter(ok);
+  if (!pool.length) pool = QUESTIONS.filter(q => !S.recent.includes(q));
+  // abwechseln: nicht zweimal hintereinander dieselbe Sorte, wenn möglich
+  const last = S.Q && S.Q.kind, other = pool.filter(q => q.kind !== last);
+  if (other.length && S.rr() < .7) pool = other;
+  return pool[Math.floor(S.rr() * pool.length)];
+}
+function nextQuestion() {
+  S.qn++; S.Q = pickQuestion(); S.recent.push(S.Q); if (S.recent.length > 16) S.recent.shift();
+  S.hint = 0; S.gem = S.Q.pickGem(S.seed + "|" + S.qn);
+  const inp = $("#inp"); inp.value = ""; $("#pv").textContent = "";
+  inp.placeholder = S.Q.kind === "num" ? "Zahl oder Term, z. B. 2^10" : "Antwort eintippen";
+  if (TOUCH) {
+    const num = S.Q.kind === "num";
+    $("#keypad").hidden = !num; inp.readOnly = num; inp.setAttribute("inputmode", num ? "none" : "text");
+    $("#form .go").hidden = num;
+  }
   renderCard(true);
 }
 function renderCard(enter) {
-  const d = data(S.cat);
-  $("#qzone").textContent = `Zone ${S.zone + 1}/5 · ${TIERS[S.zone].name}`;
-  $("#qcount").textContent = `${d.arr.length} Lösungen`;
-  $("#qtext").textContent = S.cat.q;
-  $("#qsub").textContent = S.cat.sub;
-  const h = $("#qhint"); h.hidden = !S.hint || S.gem == null;
-  if (S.gem != null) { const s = String(S.gem); h.textContent = "📡 Die Mathillion hat " + s.length + (s.length === 1 ? " Stelle" : " Stellen") + (S.hint > 1 ? ", beginnt mit " + s[0] : "") + (S.hint > 2 ? ", Quersumme " + dsum(S.gem) : "") + "."; }
-  $("#qused").innerHTML = [...S.used].map(n => `<span class="${TIERS[zoneOf(d.rank.get(n))].cls}">${fmt(n)}</span>`).join("");
-  $("#sonar").disabled = S.gem == null || S.hint >= 3 || S.gems.includes(S.gem);
+  const Q = S.Q;
+  $("#qzone").textContent = `Zone ${S.zone + 1}/5 · ${TIERS[S.zone].name} · Frage ${S.qn}`;
+  $("#qcount").textContent = `${Q.size} Lösungen`;
+  $("#qtext").textContent = Q.q;
+  $("#qsub").textContent = Q.sub;
+  const h = $("#qhint"); h.hidden = !S.hint || !S.gem;
+  if (S.gem) {
+    const s = S.gem.raw, letters = s.replace(/[^A-Za-zÄÖÜäöüß]/g, "");
+    h.textContent = Q.kind === "num"
+      ? "📡 Die Mathillion hat " + s.length + (s.length === 1 ? " Stelle" : " Stellen") + (S.hint > 1 ? ", beginnt mit " + s[0] : "") + (S.hint > 2 ? ", Quersumme " + dsum(+s) : "") + "."
+      : "📡 Die Mathillion hat " + letters.length + " Buchstaben" + (S.hint > 1 ? ", beginnt mit «" + s[0] + "»" : "") + (S.hint > 2 ? ", endet auf «" + s.slice(-1) + "»" : "") + ".";
+  }
+  $("#qused").innerHTML = S.gem ? `<span class="t4">💎 Hier versteckt sich eine Mathillion</span>` : "";
+  $("#sonar").disabled = !S.gem || S.hint >= 3;
   if (enter) { const c = $("#qcard"); c.classList.remove("enter"); void c.offsetWidth; c.classList.add("enter"); }
   hud();
 }
@@ -931,63 +1090,59 @@ function tickGame(dt) {
 }
 
 let toastT = 0;
-function toast(html, cls = "") { const t = $("#toast"); t.innerHTML = html; t.className = "show " + cls; clearTimeout(toastT); toastT = setTimeout(() => t.className = "", 2400); }
+function toast(html, cls = "") { const t = $("#toast"); t.innerHTML = html; t.className = "show " + cls; clearTimeout(toastT); toastT = setTimeout(() => t.className = "", 3400); }
 function shakeForm() { const f = $("#form"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); }
 
 function answer(raw) {
   if (mode !== "play" || !raw.trim()) return;
-  let r; try { r = evaluate(raw); } catch (e) { shakeForm(); return toast(esc(e.message), "bad"); }
-  const n = r.n, d = data(S.cat);
-  $("#inp").value = ""; $("#pv").textContent = "";
-  if (S.used.has(n)) { S.o2 -= 2; SFX.dup(); shakeForm(); hud(); return toast(`${fmt(n)} hattest du schon. <b>−2 s</b>`, "bad"); }
-  if (!d.set.has(n)) {
-    S.o2 -= 6; S.combo = 0; SFX.bad(); V.shake = 1; V.red = 1; shakeForm(); hud();
-    const why = n < S.cat.lo || n > S.cat.hi ? "liegt nicht im Bereich" : n > 1e9 ? "passt nicht" : profile(n);
-    float("−6 s", "#ff8080", 22);
-    return toast(`✗ ${fmt(n)} passt nicht: ${esc(why)}. <b>−6 s</b>`, "bad");
+  const Q = S.Q; let res;
+  try { res = Q.check(raw); } catch (e) { shakeForm(); return toast(Q.kind === "num" ? "Hier ist eine Zahl gefragt. " + esc(e.message) : esc(e.message), "bad"); }
+  const gem = S.gem, missedGem = () => { if (gem) S.missed.push({ gem, q: Q.q }); };
+  const reveal = gem ? `<br><small>💎 Die Mathillion wäre <b>${esc(gem.label)}</b> gewesen.</small>` : "";
+  if (!res.ok) {
+    S.o2 -= 6; S.combo = 0; SFX.bad(); V.shake = 1; V.red = 1; shakeForm();
+    float("−6 s", "#ff8080", 22); missedGem();
+    toast(`✗ <b>${esc(res.label)}</b> passt nicht${res.why ? ": " + esc(res.why) : ""}. <b>−6 s</b><br><small>Tief gesunken wäre z. B. <b>${esc(Q.rareExample(S.rr()))}</b>.${gem ? ` 💎 Mathillion: <b>${esc(gem.label)}</b>` : ""}</small>`, "bad");
+    nextQuestion(); return;
   }
-  const p = d.rank.get(n), z = zoneOf(p), isGem = n === S.gem;
-  S.used.add(n);
+  const p = res.p, z = zoneOf(p), isGem = !!gem && res.key === gem.key;
   if (p >= .65) S.combo++; else S.combo = 0;
-  let gain = (.04 + .24 * Math.pow(p, 2.5)) * comboMul();
+  let gain = (.06 + .3 * Math.pow(p, 2.2)) * comboMul();
   let o2 = 3 + 5 * p;
   if (isGem) {
-    gain += .4; o2 = O2MAX; S.gems.push(n);
-    const cr = S.crystals.find(c => c.n === n && c.z === S.zone); if (cr) cr.found = true;
-    if (!db.album[n]) { db.album[n] = dayKey(new Date()); S.newAlbum.push(n); save(); }
-    SFX.gem(); V.gold = 1; burst(W * .8, yOf(cr ? cr.vd : V.vd), "rgba(255,220,110,1)", 60);
-  } else SFX.good(p);
+    gain += .4; o2 = O2MAX; S.gems.push(gem.key);
+    if (!db.album[gem.key]) { db.album[gem.key] = dayKey(new Date()); S.newAlbum.push(gem.key); save(); }
+    SFX.gem(); V.gold = 1; burst(W / 2, yOf(V.vd), "rgba(255,220,110,1)", 70);
+  } else { SFX.good(p); missedGem(); }
   S.o2 = Math.min(O2MAX, S.o2 + o2);
   const from = V.vdT, zoneBefore = S.zone;
   let to = from + gain;
   if (Math.floor(to) > zoneBefore + 1) to = zoneBefore + 1 + Math.min(.3, to - zoneBefore - 1);
   V.vdT = Math.min(5, to);
-  S.answers.push({ n, p, z, vd: V.vdT, zone: zoneBefore, gem: isGem });
+  S.answers.push({ label: res.label, p, z, vd: V.vdT, q: Q.q, gem: isGem });
   const dm = metersAt(Math.min(5, V.vdT)) - metersAt(from);
   float(`+${meters(dm)}`, isGem ? "#ffd34d" : "#bff8ff", isGem ? 30 : 20 + p * 10);
   float(`+${Math.round(o2)} s O₂`, "#7ff7e1", 14, 4);
-  toast(isGem ? `💎 <b>Mathillion!</b> ${fmt(n)} – ${esc(FACTS[n])}` : `<span class="chip ${TIERS[z].cls}">${TIERS[z].name}</span> <b>${fmt(n)}</b> · seltener als ${Math.min(99, Math.round(p * 100))} %${S.combo > 1 ? ` · Kombo ${S.combo}` : ""}`, isGem ? "good" : "");
+  toast(isGem ? `💎 <b>Mathillion!</b> ${esc(gem.label)} – ${esc(gem.fact)}`
+    : `<span class="chip ${TIERS[z].cls}">${TIERS[z].name}</span> <b>${esc(res.label)}</b> · seltener als ${Math.min(99, Math.round(p * 100))} %${S.combo > 1 ? ` · Kombo ${S.combo}` : ""}${reveal}`, isGem ? "good" : "");
   if (S.combo > 1) { const c = $("#combo"); c.classList.remove("pulse"); void c.offsetWidth; c.classList.add("pulse"); }
-  if (V.vdT >= 5) { setTimeout(() => endRun("ground"), 2200); mode = "sinking"; renderCard(false); return; }
-  if (Math.floor(V.vdT) > zoneBefore) { setTimeout(() => { if (mode === "play" && S.zone < Math.floor(V.vdT)) enterZone(Math.floor(V.vdT)); }, 900); }
-  renderCard(false);
+  if (V.vdT >= 5) { mode = "sinking"; hud(); setTimeout(() => endRun("ground"), 2200); return; }
+  if (Math.floor(V.vdT) > zoneBefore) {
+    S.zone = Math.floor(V.vdT); S.o2 = Math.min(O2MAX, S.o2 + 10); SFX.zone();
+    banner("Neue Zone", TIERS[S.zone].name, `ab ${meters(TIERS[S.zone].lo)} · +10 s Sauerstoff`);
+  }
+  nextQuestion();
 }
 function sonar() {
-  if (mode !== "play" || S.gem == null || S.hint >= 3) return;
+  if (mode !== "play" || !S.gem || S.hint >= 3) return;
   S.o2 -= 6; S.hint++; SFX.sonar(); V.rings.push({ r: 30 }); renderCard(false); float("−6 s", "#ff8080", 18);
 }
 function skipTask() {
   if (mode !== "play") return;
-  const pool = GAMECATS.filter(c => !S.cats.includes(c) && (S.zone < 2 ? c.lvl === 1 : true));
-  if (!pool.length) return;
-  S.o2 -= 10; S.combo = 0; S.skips++;
-  S.cats[S.zone] = pool[Math.floor(S.rr() * pool.length)];
-  S.crystals = S.crystals.filter(c => c.z !== S.zone || c.found);
-  S.cat = S.cats[S.zone]; S.used = new Set(); S.hint = 0;
-  const gemN = gemFor(S.cat, S.seed + "|" + S.zone + "|" + S.skips);
-  if (gemN != null && !S.crystals.some(c => c.z === S.zone)) S.crystals.push({ z: S.zone, n: gemN, vd: Math.max(V.vdT + .15, S.zone + .55), found: false });
-  S.gem = S.crystals.some(c => c.z === S.zone && c.found) ? null : gemN;
-  SFX.click(); toast("Neue Aufgabe. <b>−10 s</b>"); renderCard(true);
+  S.o2 -= 5; S.combo = 0; SFX.click();
+  if (S.gem) S.missed.push({ gem: S.gem, q: S.Q.q });
+  toast(`Übersprungen. <b>−5 s</b>${S.gem ? `<br><small>💎 Die Mathillion wäre <b>${esc(S.gem.label)}</b> gewesen.</small>` : ""}`);
+  nextQuestion();
 }
 function banner(a, b, c) { $("#b1").textContent = a; $("#b2").textContent = b; $("#b3").textContent = c; const el = $("#banner"); el.classList.remove("show"); void el.offsetWidth; el.classList.add("show"); }
 
@@ -999,19 +1154,20 @@ function endRun(why) {
   db.runs++; db.answers += S.answers.length;
   const newBest = depth > db.best; if (newBest) db.best = depth;
   const rarest = S.answers.slice().sort((a, b) => b.p - a.p)[0];
-  if (rarest && (!db.deepestAns || rarest.p > db.deepestAns.p)) db.deepestAns = { n: rarest.n, p: rarest.p, q: S.cats[rarest.zone].q };
+  if (rarest && (!db.deepestAns || rarest.p > db.deepestAns.p)) db.deepestAns = { label: rarest.label, p: rarest.p, q: rarest.q };
   if (S.official) db.daily[S.key] = { depth, gems: S.gems.length, ground, zones: Math.min(5, Math.floor(V.vdT) + (ground ? 0 : 1)) };
   save();
   const share = S.kind === "daily" ? shareText(depth, ground) : "";
-  const missed = S.crystals.filter(c => !c.found);
+  const missed = S.missed.slice(-3).reverse();
+  const reason = ground ? "Du hast den Meeresgrund erreicht!" : why === "quit" ? "Du bist aufgetaucht." : "Der Sauerstoff ist alle.";
   $("#overbody").innerHTML = `
-    <div class="muted">${ground ? "Du hast den Meeresgrund erreicht!" : why === "quit" ? "Du bist aufgetaucht." : "Der Sauerstoff ist alle."}</div>
+    <div class="muted">${reason}</div>
     <div class="huge">${meters(depth)}</div>
     ${newBest ? `<div class="newbest">Neuer Rekord!</div>` : `<div class="muted">Rekord: ${meters(db.best)}</div>`}
-    <div class="kv"><div><b>${S.answers.length}</b>Zahlen</div><div><b>${S.gems.length}</b>💎 gefunden</div><div><b>${rarest ? fmt(rarest.n) : "–"}</b>seltenste</div></div>
-    ${S.gems.map(n => `<div class="gemcard"><span class="tag">${S.newAlbum.includes(n) ? "NEU im Album" : "im Album"}</span><b>💎 ${fmt(n)}</b><br>${esc(FACTS[n])}</div>`).join("")}
-    ${missed.length ? `<h3>Verpasste Mathillions</h3>` + missed.map(c => `<div class="gemcard miss"><b>${fmt(c.n)}</b> <span class="muted">(${esc(S.cats[c.z].q.replace(/^Nenne /, "").replace(/\.$/, ""))})</span><br>${esc(FACTS[c.n])}</div>`).join("") : ""}
-    ${rarest ? `<p class="muted">Am seltensten war <b>${fmt(rarest.n)}</b>: seltener als ${Math.min(99, Math.round(rarest.p * 100))} % aller richtigen Antworten.</p>` : ""}
+    <div class="kv"><div><b>${S.answers.length}</b>richtig</div><div><b>${S.gems.length}</b>💎 gefunden</div><div><b>${rarest ? esc(rarest.label) : "–"}</b>seltenste</div></div>
+    ${S.gems.map(k => { const a = ALBUM.find(x => x.key === k) || { label: k.slice(2), fact: "" }; return `<div class="gemcard"><span class="tag">${S.newAlbum.includes(k) ? "NEU im Album" : "im Album"}</span><b>💎 ${esc(a.label)}</b><br>${esc(a.fact)}</div>`; }).join("")}
+    ${missed.length ? `<h3>Verpasste Mathillions</h3>` + missed.map(m => `<div class="gemcard miss"><b>${esc(m.gem.label)}</b> <span class="muted">(${esc(m.q.replace(/^Nenne /, "").replace(/\.$/, ""))})</span><br>${esc(m.gem.fact)}</div>`).join("") : ""}
+    ${rarest ? `<p class="muted">Am seltensten war <b>${esc(rarest.label)}</b> – seltener als ${Math.min(99, Math.round(rarest.p * 100))} % aller richtigen Antworten.</p>` : ""}
     ${share ? `<pre class="share">${esc(share)}</pre>` : ""}
     ${S.kind === "daily" && !S.official ? `<p class="muted">Der heutige Tagestauchgang war schon gewertet – das hier war ein Übungstauchgang.</p>` : ""}
     <div class="btnrow">${share ? `<button class="big big--alt" id="b-share">Teilen</button>` : ""}<button class="big" id="b-again">Nochmal tauchen</button></div>
@@ -1023,7 +1179,7 @@ function endRun(why) {
 }
 function shareText(depth, ground) {
   const zones = Math.min(5, Math.floor(V.vdT) + (ground ? 0 : 1));
-  return `Mathillion Nr. ${dayNo(new Date())} 🤿 ${meters(depth)}${ground ? " – Grund erreicht!" : ""}\n${TIERS.slice(0, zones).map(t => t.emo).join("")}${S.gems.length ? " 💎×" + S.gems.length : ""}\n${location.origin}${location.pathname}`;
+  return `Mathillion Nr. ${dayNo(new Date())} 🤿 ${meters(depth)}${ground ? " – Grund erreicht!" : ""}\n${TIERS.slice(0, zones).map(t => t.emo).join("")}${S.gems.length ? " 💎×" + S.gems.length : ""} · ${S.answers.length} richtig\n${location.origin}${location.pathname}`;
 }
 
 /* ================================================================
@@ -1035,7 +1191,7 @@ function toTitle() {
   V.vdT = .015;
   const key = dayKey(new Date()), d = db.daily[key];
   $("#b-daily").innerHTML = d ? `Tagestauchgang Nr. ${dayNo(new Date())} <small>✓ ${meters(d.depth)}${d.gems ? " · 💎×" + d.gems : ""}</small>` : `Tagestauchgang Nr. ${dayNo(new Date())} <small>für alle gleich</small>`;
-  $("#b-album").innerHTML = `📖 Album<small>${ALBUM.filter(n => db.album[n]).length} / ${ALBUM.length} Mathillions</small>`;
+  $("#b-album").innerHTML = `📖 Album<small>${ALBUM.filter(a => db.album[a.key]).length} / ${ALBUM.length} Mathillions</small>`;
   const st = streak();
   $("#bestline").innerHTML = (db.best ? `Rekord ${meters(db.best)}` : "Noch kein Tauchgang") + (st ? ` · Serie ${st} 🔥` : "") + ` · <a href="../">Lemma</a>`;
   show("title");
@@ -1047,20 +1203,20 @@ function streak() {
   return n;
 }
 function renderAlbum() {
-  const got = ALBUM.filter(n => db.album[n]).length;
+  const got = ALBUM.filter(a => db.album[a.key]).length;
   $("#albumbody").innerHTML = `<h2>📖 Album der Mathillions</h2>
-    <p class="muted">Jede besondere Zahl, die du in der Tiefe triffst, landet hier – mit ihrer Geschichte.</p>
+    <p class="muted">Jede Frage versteckt eine besondere Antwort. Triffst du sie, landet sie hier – mit ihrer Geschichte.</p>
     <div class="bar"><i style="width:${got / ALBUM.length * 100}%"></i></div>
-    <div class="album">${ALBUM.map(n => db.album[n] ? `<div class="card"><b>${fmt(n)}</b>${esc(FACTS[n])}</div>` : `<div class="card locked">?</div>`).join("")}</div>
+    <div class="album">${ALBUM.map(a => db.album[a.key] ? `<div class="card"><b>${esc(a.label)}</b>${esc(a.fact)}</div>` : `<div class="card locked">?</div>`).join("")}</div>
     <div class="btnrow"><button class="big" data-back>Zurück</button></div>`;
   show("album");
 }
 function renderStats() {
   const days = Object.values(db.daily);
   $("#statsbody").innerHTML = `<h2>📊 Statistik</h2>
-    <div class="kv"><div><b>${meters(db.best)}</b>Rekord</div><div><b>${db.runs}</b>Tauchgänge</div><div><b>${db.answers}</b>Zahlen</div>
+    <div class="kv"><div><b>${meters(db.best)}</b>Rekord</div><div><b>${db.runs}</b>Tauchgänge</div><div><b>${db.answers}</b>richtige Antworten</div>
     <div><b>${days.length}</b>Tagestauchgänge</div><div><b>${streak()}</b>Serie</div><div><b>${days.filter(d => d.ground).length}</b>mal Grund</div></div>
-    ${db.deepestAns ? `<p>Deine seltenste Zahl bisher: <b>${fmt(db.deepestAns.n)}</b> (seltener als ${Math.round(db.deepestAns.p * 100)} %)<br><span class="muted">${esc(db.deepestAns.q)}</span></p>` : ""}
+    ${db.deepestAns ? `<p>Deine seltenste Antwort bisher: <b>${esc(db.deepestAns.label)}</b> (seltener als ${Math.min(99, Math.round(db.deepestAns.p * 100))} %)<br><span class="muted">${esc(db.deepestAns.q)}</span></p>` : ""}
     <div class="btnrow"><button class="big" data-back>Zurück</button></div>`;
   show("stats");
 }
@@ -1074,7 +1230,7 @@ function partySetup() {
   mode = "party"; cancelParty();
   const el = $("#partybody");
   el.innerHTML = `<h2>🎈 π-Party</h2>
-    <p class="muted">Nenne eine passende Zahl, die noch niemand genannt hat, und gib das π weiter. Irgendwann platzt es – niemand weiss wann. Wer es gerade hält, verliert ein Leben.</p>
+    <p class="muted">Nenne eine passende Antwort, die noch niemand genannt hat, und gib das π weiter. Irgendwann platzt es – niemand weiss wann. Wer es gerade hält, verliert ein Leben.</p>
     <ol class="players">${P.players.map((n, i) => `<li><input data-i="${i}" value="${esc(n)}" placeholder="Name ${i + 1}" maxlength="14">${P.players.length > 2 ? `<button data-del="${i}" aria-label="entfernen">×</button>` : ""}</li>`).join("")}</ol>
     ${P.players.length < 8 ? `<button class="ghost" id="addp">+ Person</button>` : ""}
     <div class="setting">Leben <input type="number" id="s-lives" min="1" max="5" value="${P.lives}"></div>
@@ -1094,21 +1250,22 @@ function partySetup() {
   show("party");
 }
 function partyRound(starter) {
-  const L = P.live, prev = L.cat;
-  do L.cat = GAMECATS[Math.floor(Math.random() * GAMECATS.length)]; while (L.cat === prev || data(L.cat).arr.length < 25);
+  const L = P.live, prev = L.Q;
+  const pool = QUESTIONS.filter(q => q.size >= 20 && q !== prev);
+  L.Q = pool[Math.floor(Math.random() * pool.length)];
   L.used = []; L.turn = starter; L.paused = true;
   partyView(`<b>${esc(L.ps[starter].name)}</b> beginnt.`);
 }
 function partyView(note, bad) {
   const L = P.live;
-  $("#partybody").innerHTML = `<div class="qzone"><span>π-Party</span><span>${data(L.cat).arr.length} Lösungen</span></div>
-    <div class="qtext">${esc(L.cat.q)}</div><div class="qsub">${esc(L.cat.sub)}</div>
+  $("#partybody").innerHTML = `<div class="qzone"><span>π-Party</span><span>${L.Q.size} Lösungen</span></div>
+    <div class="qtext">${esc(L.Q.q)}</div><div class="qsub">${esc(L.Q.sub)}</div>
     <div class="ring">${L.ps.map((p, i) => `<span class="pl ${p.lives <= 0 ? "out" : ""} ${i === L.turn && !L.paused ? "on" : ""}">${esc(p.name)} ${"♥".repeat(Math.max(0, p.lives))}</span>`).join("")}</div>
     <div class="stage" id="stage"><svg class="balloon" id="bal" viewBox="0 0 100 130" aria-hidden="true"><g class="body"><ellipse cx="50" cy="52" rx="40" ry="46" fill="#f6b928"/><ellipse cx="36" cy="34" rx="9" ry="13" fill="#fff" opacity=".45"/><text x="50" y="68" text-anchor="middle" font-family="CMU, serif" font-style="italic" font-size="46" fill="#04122b">π</text><path d="M46 97 L54 97 L50 104 Z" fill="#f6b928"/></g><path d="M50 104 C 44 112, 56 118, 50 128" stroke="#fff" fill="none" stroke-width="1.5"/></svg></div>
     <p class="pmsg ${bad ? "bad" : ""}" id="pmsg">${note || ""}</p>
     ${L.paused ? `<div class="btnrow"><button class="big big--alt" id="fuse">🔥 Zündschnur anzünden</button></div>`
-      : `<form class="dive" id="pform" autocomplete="off"><input id="pinp" placeholder="${esc(L.ps[L.turn].name)}: Zahl oder Term" spellcheck="false"><button class="go">Weiter</button></form>`}
-    <div class="used">${L.used.map(n => `<span class="${TIERS[zoneOf(data(L.cat).rank.get(n))].cls}">${fmt(n)}</span>`).join("")}</div>
+      : `<form class="dive" id="pform" autocomplete="off"><input id="pinp" placeholder="${esc(L.ps[L.turn].name)}: Antwort" spellcheck="false"><button class="go">Weiter</button></form>`}
+    <div class="used">${L.used.map(u => `<span class="${TIERS[zoneOf(u.p)].cls}">${esc(u.label)}</span>`).join("")}</div>
     <div class="btnrow"><button class="ghost" id="pquit">Party beenden</button></div>`;
   $("#pquit").addEventListener("click", () => { cancelParty(); partySetup(); });
   if (L.paused) { $("#fuse").addEventListener("click", () => { L.paused = false; L.start = performance.now(); L.deadline = L.start + 1000 * (P.fmin + Math.random() * (P.fmax - P.fmin)); SFX.click(); partyView(); partyTick(); }); return; }
@@ -1118,16 +1275,15 @@ function partyView(note, bad) {
 function partyGuess(raw) {
   const L = P.live; if (!L || L.paused || !raw.trim()) return;
   const msg = (t, b) => { const m = $("#pmsg"); m.innerHTML = t; m.className = "pmsg" + (b ? " bad" : ""); $("#pinp").value = ""; };
-  let r; try { r = evaluate(raw); } catch (e) { SFX.dup(); return msg(esc(e.message), true); }
-  const n = r.n, d = data(L.cat);
-  if (!d.set.has(n)) { SFX.bad(); return msg(`${fmt(n)} passt nicht.`, true); }
-  if (L.used.includes(n)) { SFX.dup(); return msg(`${fmt(n)} wurde schon genannt!`, true); }
-  const p = d.rank.get(n), z = zoneOf(p); SFX.good(p);
-  L.used.push(n); L.ps[L.turn].found++; L.ps[L.turn].meters += dive(p).m;
+  let r; try { r = L.Q.check(raw); } catch (e) { SFX.dup(); return msg(esc(e.message), true); }
+  if (!r.ok) { SFX.bad(); return msg(`${esc(r.label)} passt nicht.`, true); }
+  if (L.used.some(u => u.key === r.key)) { SFX.dup(); return msg(`${esc(r.label)} wurde schon genannt!`, true); }
+  const z = zoneOf(r.p); SFX.good(r.p);
+  L.used.push({ key: r.key, label: r.label, p: r.p }); L.ps[L.turn].found++; L.ps[L.turn].meters += dive(r.p).m;
   const now = performance.now(); if (L.deadline - now < P.floor * 1000) L.deadline = now + P.floor * 1000;
   const who = L.ps[L.turn].name;
   do L.turn = (L.turn + 1) % L.ps.length; while (L.ps[L.turn].lives <= 0);
-  partyView(`${esc(who)}: <b>${fmt(n)}</b> <span class="chip ${TIERS[z].cls}">${TIERS[z].name}</span> → <b>${esc(L.ps[L.turn].name)}</b>`);
+  partyView(`${esc(who)}: <b>${esc(r.label)}</b> <span class="chip ${TIERS[z].cls}">${TIERS[z].name}</span> → <b>${esc(L.ps[L.turn].name)}</b>`);
 }
 function partyTick() {
   const L = P.live; if (!L || L.paused) return;
@@ -1149,7 +1305,7 @@ function partyPop() {
       const w = left[0]; SFX.win();
       $("#partybody").innerHTML = `<div class="result"><h2>🏆 ${esc(w ? w.name : "Niemand")} gewinnt!</h2>
         <p class="muted">${esc(loser.name)} hatte das π zuletzt.</p>
-        <div class="kv">${L.ps.slice().sort((a, b) => b.lives - a.lives || b.meters - a.meters).map(p => `<div><b>${esc(p.name)}</b>${p.found} Zahlen · ${meters(p.meters)}</div>`).join("")}</div>
+        <div class="kv">${L.ps.slice().sort((a, b) => b.lives - a.lives || b.meters - a.meters).map(p => `<div><b>${esc(p.name)}</b>${p.found} Antworten · ${meters(p.meters)}</div>`).join("")}</div>
         <div class="btnrow"><button class="big big--alt" id="again">Nochmal</button></div>
         <div class="btnrow"><button class="ghost" id="setup">Einstellungen</button><button class="ghost" data-back>Menü</button></div></div>`;
       $("#again").addEventListener("click", () => { L.ps.forEach(p => { p.lives = P.lives; p.found = 0; p.meters = 0; }); partyRound(Math.floor(Math.random() * L.ps.length)); });
@@ -1165,7 +1321,7 @@ function partyPop() {
    Eingabe
    ================================================================ */
 $("#form").addEventListener("submit", e => { e.preventDefault(); answer($("#inp").value); if (!TOUCH) $("#inp").focus(); });
-$("#inp").addEventListener("input", () => { const v = $("#inp").value.trim(); let t = ""; if (v) try { const r = evaluate(v); if (!r.plain) t = "= " + fmt(r.n); } catch {} $("#pv").textContent = t; });
+$("#inp").addEventListener("input", () => { const v = $("#inp").value.trim(); let t = ""; if (S && S.Q && S.Q.kind !== "num") return; if (v) try { const r = evaluate(v); if (!r.plain) t = "= " + fmt(r.n); } catch {} $("#pv").textContent = t; });
 $("#sonar").addEventListener("click", sonar);
 $("#skip").addEventListener("click", skipTask);
 $("#pausebtn").addEventListener("click", pause);
@@ -1188,7 +1344,7 @@ setMute();
 /* Tastenfeld für Touch-Geräte */
 if (TOUCH) {
   const K = ["7", "8", "9", "^", "(", ")", "4", "5", "6", "·", "+", "−", "1", "2", "3", "!", "√", "⌫", "0", "²", "/", "OK"];
-  const kp = $("#keypad"); kp.hidden = false; $("#inp").readOnly = true; $("#inp").setAttribute("inputmode", "none");
+  const kp = $("#keypad");
   kp.innerHTML = K.map(k => `<button type="button" class="${k === "OK" ? "k-ok" : ""}" data-k="${k}">${k === "OK" ? "Tauchen" : k}</button>`).join("");
   kp.addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return; const k = b.dataset.k, inp = $("#inp");
@@ -1197,7 +1353,6 @@ if (TOUCH) {
     else inp.value += k === "·" ? "*" : k === "−" ? "-" : k === "√" ? "sqrt(" : k;
     inp.dispatchEvent(new Event("input"));
   });
-  document.querySelector("form.dive .go").hidden = true;
 }
 
 toTitle();
