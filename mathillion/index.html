@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mathillion – eins in einer Mathillion</title>
-<meta name="description" content="Das tägliche Zahlenrätsel: Nenne Zahlen, die passen – je seltener, desto mehr Punkte. Und irgendwo versteckt sich die Mathillion.">
+<meta name="description" content="Das tägliche Zahlenrätsel: Nenne Zahlen, die passen – je seltener, desto tiefer sinken sie. Und irgendwo versteckt sich die Mathillion.">
 <meta name="robots" content="noindex">
 <style>
   @font-face { font-family: "CMU"; src: url("../fonts/cmunrm.woff") format("woff"); font-weight: 400; font-display: swap; }
@@ -14,7 +14,7 @@
   :root {
     --bg: #fff; --grey: #f2f2f2; --ink: #111; --mute: #6b6b6b; --line: 1px solid #111;
     --serif: "CMU", "Computer Modern Serif", Georgia, serif; --mono: "CMU Mono", ui-monospace, monospace;
-    --t0: #d9d9d9; --t1: #3fae6a; --t2: #2f7de1; --t3: #8b4fd8; --t4: #e0a100; --bad: #d23c3c;
+    --t0: #9edcf0; --t1: #2f97cf; --t2: #1b4f97; --t3: #3a2878; --t4: #0a0a1e; --bad: #d23c3c;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--serif); font-size: 18px; line-height: 1.45; }
@@ -73,6 +73,27 @@
   .slot.x { background: var(--bad); border-color: transparent; }
   .chip { display: inline-block; padding: 0 .45rem; border-radius: 999px; background: var(--c); color: #fff; font-size: .8rem; font-weight: 700; }
   .t0 .chip, .chip.t0 { color: var(--ink); }
+
+  /* Tiefen-Szene */
+  .sea { position: relative; height: min(78vh, 640px); border-radius: 12px; overflow: hidden; margin: 0 0 1rem;
+    background: linear-gradient(#bfeefa 0%, #5bbfe6 6%, #2a8cc4 20%, #15508f 40%, #0c2856 60%, #070f2b 80%, #020208 100%); }
+  .sea::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(100deg, rgba(255,255,255,.07) 0 2px, transparent 2px 60px); mask: linear-gradient(#000, transparent 35%); }
+  .wave { position: absolute; left: 0; right: 0; top: 0; height: 14px; background: radial-gradient(circle at 10px -2px, transparent 10px, #fff 11px, transparent 12px) 0 0 / 20px 14px repeat-x; opacity: .7; animation: drift 6s linear infinite; }
+  @keyframes drift { to { background-position: 40px 0; } }
+  .zone { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(255,255,255,.35); color: rgba(255,255,255,.8); font-size: .78rem; padding: .2rem .5rem; display: flex; justify-content: space-between; pointer-events: none; }
+  .zone b { font-family: var(--mono); font-weight: 400; }
+  .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 4%; background: radial-gradient(ellipse at 30% 0, #2b2418, #120f0a 70%); }
+  .ball { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: .35rem; z-index: 2; transition: top var(--dur, 2s) cubic-bezier(.35, 0, .25, 1); }
+  .ball .orb { min-width: 2.6rem; height: 2.6rem; padding: 0 .5rem; border-radius: 999px; display: grid; place-items: center; font-weight: 700; color: #111; background: #fff; box-shadow: 0 0 0 3px var(--c), 0 0 18px rgba(255,255,255,.35); animation: bob 3s ease-in-out infinite; }
+  .ball.gem .orb { background: #ffe58a; box-shadow: 0 0 0 3px #e0a100, 0 0 28px #ffd34d; }
+  .ball .m { font-family: var(--mono); font-size: .75rem; color: #fff; background: rgba(0,0,0,.35); padding: 0 .3rem; border-radius: 4px; white-space: nowrap; }
+  @keyframes bob { 50% { transform: translateY(-4px) rotate(-3deg); } }
+  .fizz { position: absolute; width: 7px; height: 7px; border: 1.5px solid rgba(255,255,255,.8); border-radius: 50%; z-index: 1; animation: rise 1.6s ease-out forwards; pointer-events: none; }
+  @keyframes rise { to { transform: translate(var(--dx), -120px); opacity: 0; } }
+  .chest { position: absolute; bottom: 1.2%; left: 1rem; z-index: 2; font-size: 1.8rem; filter: drop-shadow(0 0 10px rgba(255,211,77,.6)); text-align: center; color: #fff; }
+  .chest small { display: block; font-size: .75rem; font-family: var(--mono); }
+  .depthmeter { position: absolute; right: .7rem; top: .6rem; z-index: 3; font-family: var(--mono); font-size: 1.4rem; font-weight: 700; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.5); }
 
   .tools { display: flex; gap: .5rem; flex-wrap: wrap; margin: .2rem 0 1rem; }
   .tools button { background: none; border: 1px dashed var(--mute); border-radius: 6px; padding: .25rem .7rem; font-size: .9rem; color: var(--mute); }
@@ -153,12 +174,12 @@
   <section id="v-help" hidden>
     <p class="kicker">Anleitung</p>
     <h1 class="prompt">So spielst du</h1>
-    <p>Jede Runde stellt eine Aufgabe, zum Beispiel <em>«Nenne eine Primzahl unter 1000»</em>. Du nennst <b>fünf</b> passende Zahlen. Für jede bekommst du Punkte, und zwar umso mehr, je <b>seltener</b> sie ist: 2, 7 oder 997 fallen fast allen ein, 619 kaum jemandem.</p>
+    <p>Du bekommst eine Aufgabe, zum Beispiel <em>«Nenne eine Primzahl unter 1000»</em>, und versenkst <b>fünf</b> passende Zahlen im Meer. Je <b>seltener</b> eine Zahl ist, desto <b>tiefer sinkt sie</b>: 2, 7 oder 997 fallen fast allen ein und treiben an der Oberfläche, 619 kaum jemandem und rutscht bis in den Graben. Deine Punkte sind die Tauchmeter.</p>
     <p>Falsche Antworten kosten ein Leben. Nach <b>drei Fehlern</b> ist die Runde vorbei.</p>
-    <p>In jeder Aufgabe versteckt sich eine besondere Zahl, die <b>Mathillion</b> 💎. Sie ist nicht unbedingt die seltenste, aber eine mit einer schönen Eigenschaft. Wer sie trifft, bekommt <b>+100</b> Punkte. Ein Tipp verrät ein wenig über sie, halbiert aber den Bonus.</p>
-    <h2>Seltenheit</h2>
+    <p>Am Meeresgrund liegt eine besondere Zahl, die <b>Mathillion</b> 💎. Sie ist nicht unbedingt die seltenste, aber eine mit einer schönen Eigenschaft. Wer sie trifft, bekommt <b>+5’000 m</b>. Ein Tipp verrät ein wenig über sie, halbiert aber den Bonus.</p>
+    <h2>Wie tief?</h2>
     <p>Wie bekannt eine Zahl ist, schätzt ein Modell: kleine Zahlen, runde Zahlen, Schnapszahlen, Zweierpotenzen und Zahlen wie 42 oder 1729 kennt man. Innerhalb aller richtigen Antworten wird gerankt:</p>
-    <p><span class="chip t0">Bekannt</span> <span class="chip t1">Ungewöhnlich</span> <span class="chip t2">Selten</span> <span class="chip t3">Sehr selten</span> <span class="chip t4">Exotisch</span></p>
+    <p><span class="chip t0">Oberfläche 0–200 m</span> <span class="chip t1">Dämmerzone bis 1’000 m</span> <span class="chip t2">Mitternachtszone bis 4’000 m</span> <span class="chip t3">Abgrund bis 6’000 m</span> <span class="chip t4">Tiefseegraben bis 11’000 m</span></p>
     <h2>Rechnen erlaubt</h2>
     <p>Du darfst Terme eingeben, sie werden ausgerechnet: <code>2^10</code>, <code>17*59</code>, <code>7!</code>, <code>sqrt(1764)</code>, <code>3²+4²</code>, <code>(2^13-1)</code>. Tausendertrennzeichen wie <code>10'000</code> gehen auch.</p>
     <h2>Modi</h2>
@@ -236,14 +257,20 @@ function familiarity(n) {
   if (s.length >= 2 && (s.endsWith("99") || s.endsWith("01"))) f += .2;
   return f;
 }
+/* Seltenheit → Tauchtiefe. Fünf Zonen, im Bild gleich hoch. */
 const TIERS = [
-  { name: "Bekannt", cls: "t0", emo: "⬜" },
-  { name: "Ungewöhnlich", cls: "t1", emo: "🟩" },
-  { name: "Selten", cls: "t2", emo: "🟦" },
-  { name: "Sehr selten", cls: "t3", emo: "🟪" },
-  { name: "Exotisch", cls: "t4", emo: "🟨" }
+  { name: "Oberfläche", cls: "t0", emo: "🫧", lo: 0, hi: 200, p0: 0, p1: .35 },
+  { name: "Dämmerzone", cls: "t1", emo: "🔵", lo: 200, hi: 1000, p0: .35, p1: .65 },
+  { name: "Mitternachtszone", cls: "t2", emo: "🟣", lo: 1000, hi: 4000, p0: .65, p1: .85 },
+  { name: "Abgrund", cls: "t3", emo: "⚫", lo: 4000, hi: 6000, p0: .85, p1: .97 },
+  { name: "Tiefseegraben", cls: "t4", emo: "🕳️", lo: 6000, hi: 11000, p0: .97, p1: 1.0001 }
 ];
-const tierOf = p => p < .35 ? TIERS[0] : p < .65 ? TIERS[1] : p < .85 ? TIERS[2] : p < .97 ? TIERS[3] : TIERS[4];
+function dive(p) {
+  const i = TIERS.findIndex(z => p < z.p1), z = TIERS[i], f = (p - z.p0) / (z.p1 - z.p0);
+  return { m: Math.max(3, Math.round(z.lo + f * (z.hi - z.lo))), zone: i, y: (i + f) / 5 };
+}
+const tierOf = p => TIERS[dive(p).zone];
+const meters = m => fmt(m).replace(/^(\d)(\d{3})$/, "$1’$2") + " m";
 
 /* ================= Besondere Zahlen (Kandidaten für die Mathillion) ================= */
 const FACTS = {
@@ -431,30 +458,65 @@ function evaluate(src) {
 }
 
 /* ================= Speicher ================= */
-const STORE = "mathillion-v1";
+const STORE = "mathillion-v2";
 const db = (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } })();
 db.days ??= {}; db.endless ??= { best: 0, rounds: 0 };
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(db)); } catch {} };
 
 /* ================= Rätsel (Täglich, Archiv, Endlos) ================= */
-const MAX_ANS = 5, MAX_ERR = 3, GEM_BONUS = 100;
+const MAX_ANS = 5, MAX_ERR = 3, GEM_BONUS = 5000;
 let G = null;
 const $ = (sel, el = document) => el.querySelector(sel);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const XS = [40, 64, 50, 70, 36, 58, 45, 66];
 
 function startPuzzle(mode, key) {
   let cat, seed, label;
   if (mode === "endless") { seed = "e" + Date.now() + Math.random(); cat = PLAYABLE[Math.floor(rng(seed)() * PLAYABLE.length)]; label = "Endlos"; }
   else { const d = fromKey(key); cat = dailyCat(d); seed = "d" + key; label = "Mathillion Nr. " + dayNo(d) + " · " + d.toLocaleDateString("de-CH", { weekday: "long", day: "numeric", month: "long" }); }
   const saved = mode !== "endless" ? db.days[key] : null;
-  G = { mode, key, cat, seed, label, gem: pickGem(cat, seed), ans: saved?.ans || [], err: saved?.err || [], hint: saved?.hint || false, done: saved?.done || false };
+  G = { mode, key, cat, seed, label, gem: pickGem(cat, seed), ans: saved?.ans || [], err: saved?.err || [], hint: saved?.hint || false, done: saved?.done || false, fresh: -1 };
   renderGame();
 }
-function score() { return G.ans.reduce((a, x) => a + x.pts + (x.gem ? (G.hint ? GEM_BONUS / 2 : GEM_BONUS) : 0), 0); }
+const gemBonus = () => G.hint ? GEM_BONUS / 2 : GEM_BONUS;
+function score() { return G.ans.reduce((a, x) => a + x.m + (x.gem ? gemBonus() : 0), 0); }
+const deepest = () => Math.max(0, ...G.ans.map(a => a.m));
 function persist() {
   if (G.mode === "endless") return;
-  db.days[G.key] = { ans: G.ans, err: G.err, hint: G.hint, done: G.done, score: score(), gem: G.ans.some(a => a.gem), archive: G.key !== dayKey(new Date()) };
+  db.days[G.key] = { ans: G.ans, err: G.err, hint: G.hint, done: G.done, score: score(), deep: deepest(), gem: G.ans.some(a => a.gem), archive: G.key !== dayKey(new Date()) };
   save();
+}
+
+function seaHTML() {
+  const d = data(G.cat), named = new Set(G.ans.map(a => a.n)), found = G.ans.some(a => a.gem);
+  const zones = TIERS.map((z, i) => `<div class="zone" style="top:${i * 18 + 2}%"><span>${z.name}</span><b>${i ? meters(z.lo) : ""}</b></div>`).join("");
+  const balls = G.ans.map((a, i) => ballHTML(a.n, dive(a.p), XS[i % XS.length], a.gem, i === G.fresh, false)).join("");
+  const ghosts = G.done ? d.byFam.slice().reverse().filter(n => !named.has(n)).slice(0, 3).map((n, i) => ballHTML(n, dive(d.rank.get(n)), [70, 52, 34][i], false, false, true)).join("") : "";
+  const chest = found ? `💎<small>gefunden</small>` : G.done ? `💎<small>${fmt(G.gem.n)}</small>` : `🧰<small>Mathillion?</small>`;
+  return `<div class="sea" id="sea"><div class="wave"></div>${zones}<div class="floor"></div>
+    <div class="depthmeter" id="dm">${meters(deepest())}</div>${balls}${ghosts}<div class="chest">${chest}</div></div>`;
+}
+function ballHTML(n, dv, x, gem, fresh, ghost) {
+  const y = 2 + dv.y * 90;
+  return `<div class="ball ${TIERS[dv.zone].cls}${gem ? " gem" : ""}" ${fresh ? `data-fresh data-y="${y}"` : ""} style="left:${x}%;top:${fresh ? -6 : y}%;--dur:${(1.2 + 3.2 * dv.y).toFixed(2)}s;${ghost ? "opacity:.45" : ""}">
+    <span class="orb">${gem ? "💎" : ""}${fmt(n)}</span><span class="m">${meters(dv.m)}</span></div>`;
+}
+function sink() {
+  const b = $("#sea [data-fresh]"); if (!b) return;
+  const sea = $("#sea"), target = +b.dataset.y, a = G.ans[G.fresh], dm = $("#dm"), dur = parseFloat(b.style.getPropertyValue("--dur")) * 1000, t0 = performance.now(), before = Math.max(0, ...G.ans.slice(0, -1).map(x => x.m));
+  requestAnimationFrame(() => requestAnimationFrame(() => { b.style.top = target + "%"; }));
+  const fz = setInterval(() => {
+    const r = b.getBoundingClientRect(), s = sea.getBoundingClientRect();
+    const f = document.createElement("span"); f.className = "fizz";
+    f.style.left = r.left - s.left + 10 + Math.random() * 24 + "px"; f.style.top = r.top - s.top + "px"; f.style.setProperty("--dx", (Math.random() * 30 - 15) + "px");
+    sea.append(f); setTimeout(() => f.remove(), 1700);
+  }, 90);
+  (function count() {
+    const k = Math.min(1, (performance.now() - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    dm.textContent = meters(Math.max(before, Math.round(a.m * e)));
+    if (k < 1) requestAnimationFrame(count); else clearInterval(fz);
+  })();
+  G.fresh = -1;
 }
 
 function renderGame() {
@@ -464,28 +526,30 @@ function renderGame() {
     <p class="kicker">${esc(G.label)}</p>
     <h1 class="prompt">${esc(cat.q)}</h1>
     <p class="sub">${esc(cat.sub)} · ${d.arr.length} richtige Antworten möglich</p>
+    <div id="play" ${G.done ? "hidden" : ""}>
+      <form class="guess" autocomplete="off"><input id="inp" inputmode="text" placeholder="Zahl oder Term, z. B. 2^10" aria-label="Antwort"><button class="btn">Versenken</button></form>
+      <div class="preview" id="pv"></div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+    </div>
     <div class="status">
       <div class="slots" aria-label="Antworten">${Array.from({ length: MAX_ANS }, (_, i) => { const a = G.ans[i]; return `<span class="slot ${a ? "filled " + tierOf(a.p).cls : ""}" title="${a ? a.n : ""}"></span>`; }).join("")}</div>
       <div class="lives" title="Fehler übrig">${"♥".repeat(MAX_ERR - G.err.length)}<span style="opacity:.25">${"♥".repeat(G.err.length)}</span></div>
-      <div class="score">${score()} Punkte</div>
+      <div class="score">${meters(score())} total</div>
     </div>
-    <div id="play" ${G.done ? "hidden" : ""}>
-      <form class="guess" autocomplete="off"><input id="inp" inputmode="text" placeholder="Zahl oder Term, z. B. 2^10" aria-label="Antwort"><button class="btn">Los</button></form>
-      <div class="preview" id="pv"></div>
-      <p class="msg" id="msg" aria-live="polite"></p>
-      <div class="tools"><button id="hintbtn" ${G.hint ? "disabled" : ""}>💎 Tipp zur Mathillion (Bonus halbiert)</button>${G.mode === "endless" ? `<button id="skip">Aufgabe überspringen</button>` : ""}</div>
-      ${G.hint ? `<p class="hint">💎 ${hintText()}</p>` : ""}
-    </div>
+    ${seaHTML()}
+    <div class="tools" ${G.done ? "hidden" : ""}><button id="hintbtn" ${G.hint ? "disabled" : ""}>💎 Tipp zur Mathillion (Bonus halbiert)</button>${G.mode === "endless" ? `<button id="skip">Aufgabe überspringen</button>` : ""}</div>
+    ${G.hint && !G.done ? `<p class="hint">💎 ${hintText()}</p>` : ""}
     <ul class="answers">${G.ans.map(answerHTML).join("")}</ul>
     ${G.err.length ? `<p class="sub">Daneben: ${G.err.map(e => `<s>${esc(e)}</s>`).join(", ")}</p>` : ""}
     <div id="end"></div>`;
+  sink();
   if (G.done) return renderEnd();
   const inp = $("#inp");
   inp.addEventListener("input", () => { const v = inp.value.trim(); if (!v) return ($("#pv").textContent = ""); try { const r = evaluate(v); $("#pv").textContent = r.plain ? "" : "= " + fmt(r.n); } catch { $("#pv").textContent = ""; } });
   $("form.guess").addEventListener("submit", e => { e.preventDefault(); submit(inp.value); });
   $("#hintbtn").addEventListener("click", () => { G.hint = true; persist(); renderGame(); $("#inp").focus(); });
   $("#skip")?.addEventListener("click", () => startPuzzle("endless"));
-  if (matchMedia("(pointer:fine)").matches) inp.focus();
+  if (matchMedia("(pointer:fine)").matches) inp.focus({ preventScroll: true });
 }
 function hintText() {
   const n = G.gem.n, s = String(n);
@@ -495,30 +559,31 @@ function answerHTML(a) {
   const t = tierOf(a.p);
   return `<li class="${t.cls}${a.gem ? " gem" : ""}">
     <span class="n">${a.gem ? "💎 " : ""}${fmt(a.n)}${a.expr ? `<small>${esc(a.expr)}</small>` : ""}</span>
-    <span class="pts">+${a.pts}${a.gem ? ` <span class="chip t4">+${G.hint ? GEM_BONUS / 2 : GEM_BONUS}</span>` : ""}</span>
+    <span class="pts">${meters(a.m)}${a.gem ? ` <span class="chip t4">+${meters(gemBonus())}</span>` : ""}</span>
     <span class="facts">${a.gem ? "<b>Mathillion!</b> " + esc(G.gem.fact) : esc(FACTS[a.n] || profile(a.n))}</span>
     <span class="tier"><span class="chip ${t.cls}">${t.name}</span></span></li>`;
 }
-function flash(text, bad) { const m = $("#msg"); m.textContent = text; m.className = "msg" + (bad ? " bad" : ""); if (bad) { const f = $("form.guess"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); } }
+function flash(text, bad) { const m = $("#msg"); if (!m) return; m.textContent = text; m.className = "msg" + (bad ? " bad" : ""); if (bad) { const f = $("form.guess"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); } }
 
 function submit(raw) {
   if (!raw.trim() || G.done) return;
   let r; try { r = evaluate(raw); } catch (e) { return flash(e.message, true); }
   const { cat } = G, d = data(cat), n = r.n;
-  if (G.ans.some(a => a.n === n)) return flash(fmt(n) + " hast du schon genannt.", true);
+  if (G.ans.some(a => a.n === n)) return flash(fmt(n) + " hast du schon versenkt.", true);
   if (!d.set.has(n)) {
-    const why = n < cat.lo || n > cat.hi ? `${fmt(n)} liegt nicht im Bereich.` : n < 1 ? `${fmt(n)} zählt hier nicht.` : `${fmt(n)} passt nicht: ${profile(n)}.`;
+    const why = n < cat.lo || n > cat.hi ? `${fmt(n)} liegt nicht im Bereich.` : `${fmt(n)} passt nicht: ${profile(n)}.`;
     G.err.push(r.plain ? fmt(n) : raw.trim());
     if (G.err.length >= MAX_ERR) G.done = true;
     persist(); renderGame(); if (!G.done) flash(why, true); else $("#end").insertAdjacentHTML("afterbegin", `<p class="msg bad">${esc(why)}</p>`);
     return;
   }
-  const p = d.rank.get(n), gem = n === G.gem.n;
-  G.ans.push({ n, p, pts: Math.max(1, Math.round(100 * p)), gem, expr: r.plain ? "" : raw.trim() });
+  const p = d.rank.get(n), gem = n === G.gem.n, dv = dive(p);
+  G.ans.push({ n, p, m: dv.m, gem, expr: r.plain ? "" : raw.trim() });
+  G.fresh = G.ans.length - 1;
   if (G.ans.length >= MAX_ANS) G.done = true;
   persist(); renderGame();
-  if (gem) confetti("💎");
-  if (!G.done) flash(gem ? "Mathillion gefunden!" : tierOf(p).name + "! Seltener als " + Math.round(p * 100) + " % der richtigen Antworten.", false);
+  if (gem) setTimeout(() => confetti("💎"), 900);
+  if (!G.done) flash(gem ? `💎 Mathillion! ${fmt(n)} sinkt auf ${meters(dv.m)} – plus ${meters(gemBonus())} Bonus.` : `${fmt(n)} sinkt auf ${meters(dv.m)} · ${TIERS[dv.zone].name}`, false);
 }
 
 function renderEnd() {
@@ -529,13 +594,13 @@ function renderEnd() {
   const common = d.byFam.slice(0, 3);
   const share = shareText();
   $("#end").innerHTML = `<div class="end">
-    <h2>${s} Punkte${found ? " · Mathillion! 💎" : ""}</h2>
-    <p class="sub">${G.ans.length} von ${MAX_ANS} Antworten, ${G.err.length} ${G.err.length === 1 ? "Fehler" : "Fehler"}. Maximal möglich: ${MAX_ANS * 100 + GEM_BONUS}.</p>
+    <h2>${meters(s)} getaucht${found ? " · Mathillion! 💎" : ""}</h2>
+    <p class="sub">Tiefster Tauchgang: ${meters(deepest())}. ${G.ans.length} von ${MAX_ANS} Antworten, ${G.err.length} Fehler.</p>
     <div class="gembox ${found ? "found" : ""}"><div>Die Mathillion war</div><div class="big">💎 ${fmt(gem.n)}</div><div>${esc(gem.fact)}</div></div>
-    <h3>Die seltensten, die du nicht genannt hast</h3>
-    <ul class="mini">${rare.map(n => `<li><b>${fmt(n)}</b> ${esc(FACTS[n] || profile(n))}</li>`).join("")}</ul>
-    <h3>Die bekanntesten Antworten</h3>
-    <ul class="mini">${common.map(n => `<li><b>${fmt(n)}</b> ${named.has(n) ? "(genannt)" : ""}</li>`).join("")}</ul>
+    <h3>Am tiefsten wären gesunken</h3>
+    <ul class="mini">${rare.map(n => `<li><b>${fmt(n)}</b> ${meters(dive(d.rank.get(n)).m)} · ${esc(FACTS[n] || profile(n))}</li>`).join("")}</ul>
+    <h3>Treiben an der Oberfläche</h3>
+    <ul class="mini">${common.map(n => `<li><b>${fmt(n)}</b> ${meters(dive(d.rank.get(n)).m)} ${named.has(n) ? "(genannt)" : ""}</li>`).join("")}</ul>
     ${G.mode !== "endless" ? `<h3>Teilen</h3><pre class="share">${esc(share)}</pre>` : ""}
     <div class="row">
       ${G.mode !== "endless" ? `<button class="btn" id="sharebtn">Ergebnis kopieren</button>` : ""}
@@ -545,11 +610,11 @@ function renderEnd() {
   $("#sharebtn")?.addEventListener("click", async e => { try { if (navigator.share && matchMedia("(pointer:coarse)").matches) await navigator.share({ text: share }); else { await navigator.clipboard.writeText(share); e.target.textContent = "Kopiert ✓"; } } catch {} });
   $("#again")?.addEventListener("click", () => startPuzzle("endless"));
   $("#toend")?.addEventListener("click", () => show("endless"));
-  $("#allans").addEventListener("click", () => openDlg(`<h2>${esc(cat.q)}</h2><p class="sub">Sortiert von bekannt bis exotisch.</p><p style="font-family:var(--mono);font-size:.9rem;line-height:1.8">${d.byFam.map(n => `<span class="chip ${tierOf(d.rank.get(n)).cls}" style="margin:.1rem">${n === gem.n ? "💎" : ""}${fmt(n)}</span>`).join(" ")}</p>`));
+  $("#allans").addEventListener("click", () => openDlg(`<h2>${esc(cat.q)}</h2><p class="sub">Von der Oberfläche bis in den Graben.</p><p style="font-family:var(--mono);font-size:.9rem;line-height:1.8">${d.byFam.map(n => `<span class="chip ${tierOf(d.rank.get(n)).cls}" style="margin:.1rem">${n === gem.n ? "💎" : ""}${fmt(n)}</span>`).join(" ")}</p>`));
 }
 function shareText() {
   const row = G.ans.map(a => tierOf(a.p).emo).join("") + "❌".repeat(G.err.length);
-  return `Mathillion Nr. ${dayNo(fromKey(G.key))} · ${score()} Punkte\n${row}${G.ans.some(a => a.gem) ? " 💎" : ""}${G.hint ? " (mit Tipp)" : ""}\n${location.origin}${location.pathname}`;
+  return `Mathillion Nr. ${dayNo(fromKey(G.key))} · ${meters(score())}\n${row}${G.ans.some(a => a.gem) ? " 💎" : ""}${G.hint ? " (mit Tipp)" : ""}\nTiefster Tauchgang: ${meters(deepest())}\n${location.origin}${location.pathname}`;
 }
 function confetti(ch) { for (let k = 0; k < 24; k++) { const s = document.createElement("span"); s.className = "confetti"; s.textContent = ch; s.style.left = Math.random() * 100 + "vw"; s.style.animationDuration = 1.6 + Math.random() * 1.6 + "s"; s.style.animationDelay = Math.random() * .4 + "s"; document.body.append(s); setTimeout(() => s.remove(), 4000); } }
 function openDlg(html) { $("#dlg-body").innerHTML = html; dlg.showModal(); }
@@ -558,7 +623,7 @@ function openDlg(html) { $("#dlg-body").innerHTML = html; dlg.showModal(); }
 function renderArchive() {
   const today = new Date(), n = dayNo(today), cards = [];
   for (let k = n; k >= 1; k--) { const d = new Date(LAUNCH); d.setDate(d.getDate() + k - 1); const key = dayKey(d), st = db.days[key];
-    cards.push(`<button class="card" data-key="${key}"><div class="d">Nr. ${k} · ${d.toLocaleDateString("de-CH", { day: "numeric", month: "short" })}</div><div class="s">${st?.done ? st.score + " Pkt." + (st.gem ? " 💎" : "") : st ? "angefangen" : "–"}</div><div style="font-size:.8rem">${esc(dailyCat(d).q.replace(/^Nenne (eine?n?|die) /, "").replace(/\.$/, ""))}</div></button>`); }
+    cards.push(`<button class="card" data-key="${key}"><div class="d">Nr. ${k} · ${d.toLocaleDateString("de-CH", { day: "numeric", month: "short" })}</div><div class="s">${st?.done ? meters(st.score) + (st.gem ? " 💎" : "") : st ? "angefangen" : "–"}</div><div style="font-size:.8rem">${esc(dailyCat(d).q.replace(/^Nenne (eine?n?|die) /, "").replace(/\.$/, ""))}</div></button>`); }
   $("#v-archive").innerHTML = `<p class="kicker">Archiv</p><h1 class="prompt">Verpasste Tage nachholen</h1><p class="sub">Archivrunden zählen nicht für die Serie.</p><div class="cards">${cards.join("")}</div>`;
   $("#v-archive").querySelectorAll(".card").forEach(b => b.addEventListener("click", () => { show("daily", b.dataset.key); }));
 }
@@ -570,11 +635,11 @@ function streaks() {
 function renderStats() {
   const done = Object.values(db.days).filter(x => x.done), { cur, max } = streaks();
   const avg = done.length ? Math.round(done.reduce((a, x) => a + x.score, 0) / done.length) : 0;
-  const buckets = [[0, 99], [100, 199], [200, 299], [300, 399], [400, 499], [500, 600]];
+  const buckets = [[0, 4999], [5000, 9999], [10000, 19999], [20000, 29999], [30000, 39999], [40000, 1e9]];
   const cnt = buckets.map(([a, b]) => done.filter(x => x.score >= a && x.score <= b).length), top = Math.max(1, ...cnt);
   $("#v-stats").innerHTML = `<p class="kicker">Statistik</p><h1 class="prompt">Deine Mathillion</h1>
-    <div class="stats"><div class="stat"><b>${done.length}</b>gespielt</div><div class="stat"><b>${avg}</b>Ø Punkte</div><div class="stat"><b>${done.filter(x => x.gem).length}</b>💎 gefunden</div><div class="stat"><b>${cur}</b>Serie</div><div class="stat"><b>${max}</b>längste Serie</div><div class="stat"><b>${db.endless.best}</b>Endlos-Rekord</div></div>
-    <h2 style="font-size:1.1rem">Punkteverteilung</h2><div class="bars">${buckets.map(([a, b], i) => `<div class="bar"><b>${a}–${b}</b><span style="width:${cnt[i] / top * 100}%"></span>${cnt[i]}</div>`).join("")}</div>`;
+    <div class="stats"><div class="stat"><b>${done.length}</b>gespielt</div><div class="stat"><b>${meters(avg)}</b>Ø pro Tag</div><div class="stat"><b>${done.filter(x => x.gem).length}</b>💎 gefunden</div><div class="stat"><b>${cur}</b>Serie</div><div class="stat"><b>${max}</b>längste Serie</div><div class="stat"><b>${meters(db.endless.best)}</b>Endlos-Rekord</div></div>
+    <h2 style="font-size:1.1rem">Tauchmeter pro Tag</h2><div class="bars">${buckets.map(([a, b], i) => `<div class="bar"><b>${b > 1e8 ? "ab " + a / 1000 + "k" : a / 1000 + "–" + Math.round(b / 1000) + "k"}</b><span style="width:${cnt[i] / top * 100}%"></span>${cnt[i]}</div>`).join("")}</div>`;
 }
 
 /* ================= π-Party ================= */
