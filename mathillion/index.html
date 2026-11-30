@@ -131,8 +131,9 @@
   .players li button { background: none; border: var(--line); border-radius: 6px; width: 2.4rem; }
   .setting { display: flex; align-items: center; gap: .6rem; margin: .4rem 0; flex-wrap: wrap; }
   .setting input[type=number] { width: 4.5rem; padding: .25rem .4rem; border: var(--line); border-radius: 6px; }
-  .stage { display: grid; place-items: center; height: 15rem; position: relative; }
-  .balloon { width: 9rem; transform-origin: 50% 60%; transition: transform .4s ease-out; }
+  .stage { display: grid; place-items: center; height: 11rem; position: relative; }
+  .sea--party { height: min(60vh, 460px); margin-top: 1rem; }
+  .balloon { width: 7rem; transform-origin: 50% 60%; transition: transform .4s ease-out; }
   .balloon .body { animation: wobble var(--speed, 1.2s) ease-in-out infinite; transform-origin: 50% 50%; transform-box: fill-box; }
   @keyframes wobble { 50% { transform: scale(1.04, .97) rotate(2deg); } }
   .boom { position: absolute; inset: 0; display: grid; place-items: center; font-size: 3rem; font-weight: 700; color: var(--bad); animation: boom .9s ease-out forwards; pointer-events: none; }
@@ -489,21 +490,28 @@ function persist() {
 
 function seaHTML() {
   const d = data(G.cat), named = new Set(G.ans.map(a => a.n)), found = G.ans.some(a => a.gem);
-  const zones = TIERS.map((z, i) => `<div class="zone" style="top:${i * 18 + 2}%"><span>${z.name}</span><b>${i ? meters(z.lo) : ""}</b></div>`).join("");
+  const zones = zonesHTML();
   const balls = G.ans.map((a, i) => ballHTML(a.n, dive(a.p), XS[i % XS.length], a.gem, i === G.fresh, false)).join("");
   const ghosts = G.done ? d.byFam.slice().reverse().filter(n => !named.has(n)).slice(0, 3).map((n, i) => ballHTML(n, dive(d.rank.get(n)), [70, 52, 34][i], false, false, true)).join("") : "";
   const chest = found ? `💎<small>gefunden</small>` : G.done ? `💎<small>${fmt(G.gem.n)}</small>` : `🧰<small>Mathillion?</small>`;
   return `<div class="sea" id="sea"><div class="wave"></div>${zones}<div class="floor"></div>
     <div class="depthmeter" id="dm">${meters(deepest())}</div>${balls}${ghosts}<div class="chest">${chest}</div></div>`;
 }
-function ballHTML(n, dv, x, gem, fresh, ghost) {
-  const y = 2 + dv.y * 90;
-  return `<div class="ball ${TIERS[dv.zone].cls}${gem ? " gem" : ""}" ${fresh ? `data-fresh data-y="${y}"` : ""} style="left:${x}%;top:${fresh ? -6 : y}%;--dur:${(1.2 + 3.2 * dv.y).toFixed(2)}s;${ghost ? "opacity:.45" : ""}">
-    <span class="orb">${gem ? "💎" : ""}${fmt(n)}</span><span class="m">${meters(dv.m)}</span></div>`;
+const zonesHTML = () => TIERS.map((z, i) => `<div class="zone" style="top:${i * 18 + 2}%"><span>${z.name}</span><b>${i ? meters(z.lo) : ""}</b></div>`).join("");
+function ballHTML(n, dv, x, gem, fresh, ghost, tag = "", fade = 1) {
+  const y = 4.5 + dv.y * 88;
+  return `<div class="ball ${TIERS[dv.zone].cls}${gem ? " gem" : ""}" ${fresh ? `data-fresh data-y="${y}"` : ""} style="left:${x}%;top:${fresh ? -6 : y}%;--dur:${(1.2 + 3.2 * dv.y).toFixed(2)}s;opacity:${ghost ? .45 : fade}">
+    <span class="orb">${gem ? "💎" : ""}${fmt(n)}</span><span class="m">${tag ? esc(tag) + " · " : ""}${meters(dv.m)}</span></div>`;
 }
 function sink() {
-  const b = $("#sea [data-fresh]"); if (!b) return;
-  const sea = $("#sea"), target = +b.dataset.y, a = G.ans[G.fresh], dm = $("#dm"), dur = parseFloat(b.style.getPropertyValue("--dur")) * 1000, t0 = performance.now(), before = Math.max(0, ...G.ans.slice(0, -1).map(x => x.m));
+  if (G.fresh < 0) return;
+  sinkFresh($("#sea"), G.ans[G.fresh].m, Math.max(0, ...G.ans.slice(0, -1).map(x => x.m)));
+  G.fresh = -1;
+}
+/* lässt die frisch gezeichnete Kugel absinken, mit Luftblasen und mitlaufendem Tiefenmesser */
+function sinkFresh(sea, m, before) {
+  const b = sea && sea.querySelector("[data-fresh]"); if (!b) return;
+  const target = +b.dataset.y, dm = sea.querySelector(".depthmeter"), dur = parseFloat(b.style.getPropertyValue("--dur")) * 1000, t0 = performance.now(), a = { m };
   requestAnimationFrame(() => requestAnimationFrame(() => { b.style.top = target + "%"; }));
   const fz = setInterval(() => {
     const r = b.getBoundingClientRect(), s = sea.getBoundingClientRect();
@@ -513,10 +521,9 @@ function sink() {
   }, 90);
   (function count() {
     const k = Math.min(1, (performance.now() - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-    dm.textContent = meters(Math.max(before, Math.round(a.m * e)));
-    if (k < 1) requestAnimationFrame(count); else clearInterval(fz);
+    if (dm) dm.textContent = meters(Math.max(before, Math.round(a.m * e)));
+    if (k < 1 && b.isConnected) requestAnimationFrame(count); else clearInterval(fz);
   })();
-  G.fresh = -1;
 }
 
 function renderGame() {
@@ -661,7 +668,7 @@ function renderPartySetup() {
     const num = (id, lo, hi, def) => Math.min(hi, Math.max(lo, parseInt($(id).value) || def));
     P.lives = num("#s-lives", 1, 5, 2); P.fmin = num("#s-fmin", 5, 60, 10); P.fmax = Math.max(P.fmin, num("#s-fmax", 5, 90, 30)); P.floor = num("#s-floor", 3, 20, 8);
     const ps = P.players.map((n, i) => n.trim() || "Person " + (i + 1));
-    P.live = { ps: ps.map(name => ({ name, lives: P.lives, found: 0 })), turn: 0, cat: null, used: [], deadline: 0, start: 0, raf: 0, paused: true };
+    P.live = { ps: ps.map(name => ({ name, lives: P.lives, found: 0, meters: 0 })), turn: 0, cat: null, used: [], deadline: 0, start: 0, raf: 0, paused: true };
     partyRound(0);
   });
 }
@@ -669,7 +676,7 @@ function alive() { return P.live.ps.filter(p => p.lives > 0); }
 function partyRound(starter) {
   const L = P.live, prev = L.cat;
   do L.cat = PLAYABLE[Math.floor(Math.random() * PLAYABLE.length)]; while (PLAYABLE.length > 1 && L.cat === prev || data(L.cat).arr.length < 25);
-  L.used = []; L.turn = starter; L.paused = true;
+  L.used = []; L.log = []; L.fresh = false; L.turn = starter; L.paused = true;
   renderParty(`<b>${esc(L.ps[starter].name)}</b> beginnt. Bereit?`);
 }
 function renderParty(note) {
@@ -680,9 +687,13 @@ function renderParty(note) {
     <p class="msg" id="msg" aria-live="polite">${note || ""}</p>
     ${L.paused ? `<div class="row" style="justify-content:center"><button class="btn" id="fuse">Zündschnur anzünden</button></div>`
       : `<form class="guess" autocomplete="off"><input id="inp" placeholder="${esc(L.ps[L.turn].name)}: Zahl oder Term" aria-label="Antwort"><button class="btn">Weitergeben</button></form><div class="preview" id="pv"></div>`}
-    <p class="sub">Schon genannt (${L.used.length}):</p><div class="used">${L.used.map(n => `<span>${fmt(n)}</span>`).join("")}</div>
+    <div class="sea sea--party" id="psea"><div class="wave"></div>${zonesHTML()}<div class="floor"></div>
+      <div class="depthmeter">${meters(Math.max(0, ...L.log.map(x => x.m)))}</div>
+      ${L.log.map((e, i) => ballHTML(e.n, e.dv, 26 + hash(String(e.n)) % 48, false, L.fresh && i === L.log.length - 1, false, e.who, i < L.log.length - 8 ? .3 : 1)).join("")}</div>
+    <p class="sub">Tauchmeter: ${L.ps.map(p => `${esc(p.name)} ${meters(p.meters)}`).join(" · ")}</p>
     <div class="row"><button class="btn btn--ghost" id="quit">Party beenden</button></div>`;
   $("#quit").addEventListener("click", () => { cancelAnimationFrame(L.raf); P.live = null; renderPartySetup(); });
+  if (L.fresh) { L.fresh = false; sinkFresh($("#psea"), L.log.at(-1).m, Math.max(0, ...L.log.slice(0, -1).map(x => x.m))); }
   if (L.paused) { $("#fuse").addEventListener("click", () => { L.paused = false; L.start = performance.now(); L.deadline = L.start + 1000 * (P.fmin + Math.random() * (P.fmax - P.fmin)); renderParty(); tick(); }); $("#fuse").focus(); return; }
   const inp = $("#inp"); inp.focus();
   inp.addEventListener("input", () => { try { const r = evaluate(inp.value); $("#pv").textContent = r.plain ? "" : "= " + fmt(r.n); } catch { $("#pv").textContent = ""; } });
@@ -694,12 +705,13 @@ function partyGuess(raw) {
   const n = r.n;
   if (!data(L.cat).set.has(n)) return flash(fmt(n) + " passt nicht. " + (n >= 1 && n <= 1e7 ? profile(n) : ""), true), ($("#inp").value = "");
   if (L.used.includes(n)) return flash(fmt(n) + " wurde schon genannt!", true), ($("#inp").value = "");
-  L.used.push(n); L.ps[L.turn].found++;
+  const dv = dive(data(L.cat).rank.get(n));
+  L.used.push(n); L.ps[L.turn].found++; L.ps[L.turn].meters += dv.m;
+  L.log.push({ n, dv, m: dv.m, who: L.ps[L.turn].name }); L.fresh = true;
   const now = performance.now(); if (L.deadline - now < P.floor * 1000) L.deadline = now + P.floor * 1000;
   const who = L.ps[L.turn].name;
   do L.turn = (L.turn + 1) % L.ps.length; while (L.ps[L.turn].lives <= 0);
-  const rare = tierOf(data(L.cat).rank.get(n));
-  renderParty(`${esc(who)}: <b>${fmt(n)}</b> <span class="chip ${rare.cls}">${rare.name}</span> → weiter an <b>${esc(L.ps[L.turn].name)}</b>`);
+  renderParty(`${esc(who)}: <b>${fmt(n)}</b> sinkt auf ${meters(dv.m)} <span class="chip ${TIERS[dv.zone].cls}">${TIERS[dv.zone].name}</span> → weiter an <b>${esc(L.ps[L.turn].name)}</b>`);
 }
 function tick() {
   const L = P.live; if (!L || L.paused) return;
@@ -717,10 +729,11 @@ function popBalloon() {
     const w = left[0];
     $("#v-party").innerHTML = `<p class="kicker">π-Party</p><h1 class="prompt">💥 ${esc(loser.name)} ist raus.</h1>
       <div class="end"><h2>🏆 ${esc(w ? w.name : "Niemand")} gewinnt!</h2>
-      <ul class="mini">${L.ps.slice().sort((a, b) => b.lives - a.lives || b.found - a.found).map(p => `<li><b>${esc(p.name)}</b> ${p.found} Zahlen genannt</li>`).join("")}</ul>
+      <p class="sub">Am tiefsten getaucht: <b>${esc(L.ps.slice().sort((a, b) => b.meters - a.meters)[0].name)}</b></p>
+      <ul class="mini">${L.ps.slice().sort((a, b) => b.lives - a.lives || b.meters - a.meters).map(p => `<li><b>${esc(p.name)}</b> ${p.found} Zahlen · ${meters(p.meters)} getaucht</li>`).join("")}</ul>
       <div class="row"><button class="btn" id="again">Nochmal mit denselben Leuten</button><button class="btn btn--ghost" id="setup">Einstellungen</button></div></div>`;
     confetti("π");
-    $("#again").addEventListener("click", () => { L.ps.forEach(p => { p.lives = P.lives; p.found = 0; }); partyRound(Math.floor(Math.random() * L.ps.length)); });
+    $("#again").addEventListener("click", () => { L.ps.forEach(p => { p.lives = P.lives; p.found = 0; p.meters = 0; }); partyRound(Math.floor(Math.random() * L.ps.length)); });
     $("#setup").addEventListener("click", () => { P.live = null; renderPartySetup(); });
     return;
   }
