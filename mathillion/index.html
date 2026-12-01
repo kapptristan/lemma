@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d0d0f">
+<meta name="theme-color" content="#fbfaf6">
 <title>Mathillion – nenne, was sonst niemand nennt</title>
-<meta name="description" content="Ein Mathe-Ratespiel von Lemma: Nenne die Antwort, die sonst niemand nennt. Je seltener, desto weiter fliegt sie hinaus. Dazu Gleichungen und Mathe-Wissen auf Zeit.">
+<meta name="description" content="Ein Mathe-Ratespiel von Lemma: Nenne die Antwort, die sonst niemand nennt. Je seltener, desto weiter fliegt sie hinaus.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="../logos/2_L_qed_weiss.png">
 <link rel="preload" href="../fonts/cmunrm.woff" as="font" type="font/woff" crossorigin>
@@ -14,228 +14,243 @@
 @font-face { font-family: "CMU"; src: url("../fonts/cmunrm.woff") format("woff"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "CMU"; src: url("../fonts/cmunti.woff") format("woff"); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: "CMU"; src: url("../fonts/cmunbx.woff") format("woff"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "CMU"; src: url("../fonts/cmunbi.woff") format("woff"); font-weight: 700; font-style: italic; font-display: swap; }
 @font-face { font-family: "CMUT"; src: url("../fonts/cmuntt.woff") format("woff"); font-weight: 400; font-style: normal; font-display: swap; }
 :root {
-  --bg: #0d0d0f; --bg2: #151518; --ink: #efebe3; --dim: #8e8a83; --faint: #4a4844;
-  --line: rgba(239,235,227,.13); --acc: #ff5a1f; --gold: #f2c94c; --good: #7fd6a4; --bad: #ff6b5a;
+  --paper: #fbfaf6; --white: #fff; --ink: #141414; --dim: #6b6a66; --line: #141414;
+  --acc: #ff4f1f; --gold: #d99a00;
+  --t0: #8b95a1; --t1: #13a89e; --t2: #2d6cdf; --t3: #7b3fe4; --t4: #ff4f1f;
   --serif: "CMU", "Latin Modern Roman", Georgia, serif;
   --mono: "CMUT", "Latin Modern Mono", ui-monospace, monospace;
+  --shadow: 5px 5px 0 var(--ink);
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
-body { background: var(--bg); color: var(--ink); font-family: var(--serif); overflow: hidden; height: 100dvh;
+body { background: var(--paper); color: var(--ink); font-family: var(--serif); overflow: hidden; height: 100dvh;
   -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; user-select: none; }
 button { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
 #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 .mono { font-family: var(--mono); }
-kbd { font-family: var(--mono); font-size: .78em; opacity: .6; margin-left: .6em; }
+kbd { font-family: var(--mono); font-size: .75em; opacity: .65; margin-left: .55em; }
+.card { background: var(--white); border: 2px solid var(--ink); border-radius: 8px; box-shadow: var(--shadow); }
 
-/* ---------- Knöpfe ---------- */
-.btn { display: inline-flex; align-items: baseline; gap: .2em; background: var(--ink); color: var(--bg); border: 0; border-radius: 2px;
-  padding: .75rem 1.25rem; font-size: 1.05rem; cursor: pointer; transition: transform .12s, background .15s; }
-.btn:hover { background: #fff; }
-.btn:active { transform: translateY(1px); }
-.btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
-.btn.ghost:hover { box-shadow: inset 0 0 0 1px var(--ink); }
-.link { background: none; border: 0; padding: .4rem 0; color: var(--dim); cursor: pointer; font-size: .95rem; text-decoration: underline; text-underline-offset: .25em; text-decoration-color: var(--faint); }
-.link:hover { color: var(--ink); }
-.icon { background: none; border: 0; color: var(--dim); cursor: pointer; font-family: var(--mono); font-size: .85rem; padding: .5rem .6rem; }
-.icon:hover { color: var(--ink); }
+/* Seltenheits-Farben */
+.t0 { --c: var(--t0); } .t1 { --c: var(--t1); } .t2 { --c: var(--t2); } .t3 { --c: var(--t3); } .t4 { --c: var(--t4); } .tg { --c: var(--gold); }
+.tier { display: inline-block; font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: var(--c); padding: .2rem .5rem; border-radius: 4px; border: 1.5px solid var(--ink); vertical-align: middle; }
+.scale { display: flex; height: 10px; border: 2px solid var(--ink); border-radius: 3px; overflow: hidden; }
+.scale i { flex: 1; background: var(--c); }
+.scale i + i { border-left: 2px solid var(--ink); }
 
-/* ---------- Bildschirme ---------- */
-.screen { position: fixed; inset: 0; overflow-y: auto; padding: clamp(1.25rem, 4vw, 3.5rem); display: flex; flex-direction: column; }
-.screen .inner { width: 100%; max-width: 44rem; }
-.wordmark { font-size: clamp(3rem, 11vw, 7.5rem); line-height: .9; letter-spacing: -.02em; margin: 0; font-weight: 400; }
-.wordmark i { color: var(--acc); font-style: italic; }
-.byline { font-family: var(--mono); font-size: .8rem; color: var(--dim); margin: 1.2rem 0 0; letter-spacing: .04em; }
-.byline a { color: inherit; }
-.tagline { font-size: clamp(1.15rem, 2.4vw, 1.5rem); font-style: italic; color: var(--ink); margin: 1.6rem 0 0; max-width: 30rem; line-height: 1.35; }
-.menu { margin-top: auto; padding-top: 2.5rem; max-width: 36rem; }
-.menu button { display: grid; grid-template-columns: 2.6rem 1fr auto; align-items: baseline; gap: .5rem; width: 100%; padding: 1rem 0;
-  background: none; border: 0; border-top: 1px solid var(--line); text-align: left; cursor: pointer; }
-.menu button:last-child { border-bottom: 1px solid var(--line); }
-.menu .n { font-family: var(--mono); color: var(--dim); font-size: .8rem; }
-.menu .t { font-size: clamp(1.35rem, 3vw, 1.75rem); transition: color .15s, transform .2s; }
+/* Knöpfe */
+.btn { display: inline-flex; align-items: baseline; background: var(--ink); color: #fff; border: 2px solid var(--ink); border-radius: 6px;
+  padding: .7rem 1.2rem; font-size: 1.05rem; cursor: pointer; box-shadow: 3px 3px 0 var(--acc); transition: transform .08s, box-shadow .08s; }
+.btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--acc); }
+.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--acc); }
+.btn.ghost { background: var(--white); color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+.btn.ghost:hover { box-shadow: 4px 4px 0 var(--ink); }
+.link { background: none; border: 0; padding: .3rem 0; color: var(--ink); cursor: pointer; font-size: 1rem; text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1.5px; }
+.icon { background: var(--white); border: 2px solid var(--ink); border-radius: 6px; cursor: pointer; font-family: var(--mono); font-size: .8rem; padding: .3rem .55rem; box-shadow: 2px 2px 0 var(--ink); }
+.icon:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+
+/* Bildschirme */
+.screen { position: fixed; inset: 0; overflow-y: auto; padding: clamp(1.1rem, 4vw, 3rem); }
+.screen.sheet { background: rgba(251,250,246,.94); }
+.wrap { width: 100%; max-width: 46rem; margin: 0 auto; }
+#s-title { display: flex; flex-direction: column; justify-content: center; }
+#s-title .wrap { margin: 0; max-width: 34rem; }
+.wordmark { font-weight: 700; font-size: clamp(3.2rem, 10vw, 6.4rem); line-height: .92; letter-spacing: -.025em; margin: 0; }
+.wordmark + .scale { width: min(100%, 22rem); margin: 1rem 0 .9rem; }
+.byline { font-family: var(--mono); font-size: .8rem; color: var(--dim); margin: 0; }
+.byline a { color: var(--ink); }
+.tagline { font-size: clamp(1.15rem, 2.3vw, 1.4rem); margin: 1.3rem 0 1.6rem; line-height: 1.35; }
+.tagline i { background: linear-gradient(transparent 62%, rgba(255,79,31,.28) 62%); font-style: italic; }
+.menu { padding: .35rem; }
+.menu button { display: grid; grid-template-columns: 2.4rem 1fr auto 1rem; align-items: center; gap: .8rem; width: 100%; padding: .85rem .8rem;
+  background: none; border: 0; border-radius: 5px; text-align: left; cursor: pointer; transition: background .12s; }
+.menu button + button { border-top: 1.5px dashed rgba(20,20,20,.18); border-radius: 0; }
+.menu button:hover, .menu button:focus-visible { background: #f2efe6; outline: none; }
+.menu .n { width: 2.1rem; height: 2.1rem; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 6px; background: var(--c); color: #fff; font-family: var(--mono); font-size: .8rem; }
+.menu .t { font-size: 1.45rem; font-weight: 700; }
 .menu .d { color: var(--dim); font-size: .9rem; text-align: right; }
-.menu button:hover .t, .menu button:focus-visible .t { color: var(--acc); transform: translateX(.35rem); }
-.menu button:focus-visible { outline: none; }
-.foot { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; margin-top: 1.4rem; font-family: var(--mono); font-size: .78rem; color: var(--dim); }
-.foot b { color: var(--ink); font-weight: 400; }
-h2.h { font-weight: 400; font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 1.5rem; line-height: 1.05; }
-h2.h i { color: var(--acc); }
-.back { margin-bottom: 1.5rem; }
-.prose { font-size: 1.1rem; line-height: 1.55; color: var(--ink); }
-.prose p { margin: 0 0 1rem; }
-.prose .k { font-family: var(--mono); font-size: .8rem; color: var(--dim); letter-spacing: .05em; display: block; margin-bottom: .2rem; }
-.prose b { font-weight: 400; color: var(--acc); }
-.rule { border: 0; border-top: 1px solid var(--line); margin: 1.4rem 0; }
+.menu .ar { font-family: var(--mono); transition: transform .15s; }
+.menu button:hover .ar { transform: translateX(3px); }
+.foot { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.3rem; }
+.chip { font-family: var(--mono); font-size: .75rem; background: var(--white); border: 1.5px solid var(--ink); border-radius: 99px; padding: .25rem .65rem; }
+.chip b { font-weight: 400; color: var(--acc); }
+h2.h { font-weight: 700; font-size: clamp(2rem, 5vw, 2.8rem); margin: .4rem 0 1.2rem; line-height: 1.05; letter-spacing: -.015em; }
+h2.h i { font-weight: 400; color: var(--acc); }
+.prose { font-size: 1.08rem; line-height: 1.5; }
+.prose .blk { padding: 1rem 1.2rem; margin-bottom: 1rem; }
+.prose .blk b { font-family: var(--mono); font-weight: 400; font-size: .75rem; letter-spacing: .06em; display: block; margin-bottom: .25rem; color: var(--acc); }
 
-/* ---------- Spiel ---------- */
+/* Spiel */
 #game { position: fixed; inset: 0; pointer-events: none; }
 #game > * { pointer-events: auto; }
-.topbar { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 1rem; padding: .7rem clamp(.8rem, 3vw, 1.6rem);
-  font-family: var(--mono); font-size: .8rem; color: var(--dim); }
+.topbar { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: .7rem; padding: .7rem clamp(.7rem, 3vw, 1.4rem); }
 .topbar .sp { flex: 1; }
-.topbar > span { white-space: nowrap; }
-@media (max-width: 600px) { .topbar .long { display: none; } .topbar { gap: .4rem; } #ask { top: 2.6rem; } }
-.topbar b { color: var(--ink); font-weight: 400; }
-#ask { position: absolute; left: 50%; transform: translateX(-50%); top: 3rem; width: min(46rem, calc(100% - 2rem)); text-align: center; }
-#qkind { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em; color: var(--dim); text-transform: uppercase; }
-#qkind .tag { color: var(--acc); }
-#qkind .tag.blitz { color: var(--gold); }
-#qtext { text-wrap: balance; font-size: clamp(1.35rem, 3.4vw, 2.3rem); line-height: 1.2; margin: .5rem 0 .3rem; font-weight: 400; }
-#qtext .eq { font-style: italic; white-space: nowrap; }
-#qsub { color: var(--dim); font-style: italic; font-size: 1rem; min-height: 1.2em; margin: 0; }
-#dock { position: absolute; left: 50%; transform: translateX(-50%); bottom: max(1rem, env(safe-area-inset-bottom)); width: min(34rem, calc(100% - 2rem)); }
-#form { display: flex; align-items: flex-end; gap: .75rem; }
-#inp { flex: 1; min-width: 0; background: transparent; border: 0; border-bottom: 1px solid var(--dim); color: var(--ink); caret-color: var(--acc);
-  font-family: var(--mono); font-size: clamp(1.5rem, 4vw, 2rem); padding: .35rem 0; outline: none; border-radius: 0; user-select: text; }
-#inp:focus { border-bottom-color: var(--ink); }
-#inp::placeholder { color: var(--faint); }
-#go { width: 3rem; height: 3rem; flex: none; background: var(--ink); color: var(--bg); border: 0; border-radius: 2px; font-family: var(--mono); font-size: 1.2rem; cursor: pointer; }
-#go:active { transform: translateY(1px); }
-#msg { min-height: 1.5em; margin-top: .55rem; font-size: .95rem; color: var(--dim); }
-#msg.bad { color: var(--bad); }
-#msg.good { color: var(--good); }
+.topbar .mode { font-weight: 700; font-size: 1.05rem; white-space: nowrap; }
+.topbar .mode small { font-weight: 400; font-family: var(--mono); font-size: .72rem; color: var(--dim); margin-left: .4rem; }
+#pips { display: flex; gap: 5px; }
+#pips i { width: 14px; height: 14px; border: 2px solid var(--ink); border-radius: 3px; background: var(--white); }
+#pips i.now { background: var(--ink); }
+#pips i.done { background: var(--c); }
+#pips i.miss { background: repeating-linear-gradient(45deg, #fff 0 3px, #bbb 3px 5px); }
+#ask { position: absolute; left: 50%; transform: translateX(-50%); top: 3.6rem; width: min(44rem, calc(100% - 1.6rem)); padding: .9rem 1.3rem 1rem; text-align: center; }
+#qkind { display: flex; justify-content: center; align-items: center; gap: .6rem; font-family: var(--mono); font-size: .75rem; color: var(--dim); }
+#qkind .tag { background: var(--ink); color: #fff; padding: .15rem .5rem; border-radius: 4px; letter-spacing: .06em; text-transform: uppercase; }
+#qkind .tag.Gleichung { background: var(--t2); }
+#qkind .tag.Wissen { background: var(--t3); }
+#qtext { font-size: clamp(1.25rem, 3vw, 1.9rem); line-height: 1.22; margin: .5rem 0 .25rem; font-weight: 700; text-wrap: balance; }
+#qsub { color: var(--dim); font-style: italic; font-size: 1rem; margin: 0; }
+#dock { position: absolute; left: 50%; transform: translateX(-50%); bottom: max(.9rem, env(safe-area-inset-bottom)); width: min(32rem, calc(100% - 1.6rem)); }
+#form { display: flex; align-items: center; gap: .6rem; padding: .45rem .45rem .45rem 1rem; }
+#inp { flex: 1; min-width: 0; background: transparent; border: 0; color: var(--ink); caret-color: var(--acc);
+  font-family: var(--mono); font-size: clamp(1.4rem, 4vw, 1.8rem); padding: .3rem 0; outline: none; user-select: text; }
+#inp::placeholder { color: #b9b6ae; }
+#go { height: 3rem; padding: 0 1rem; flex: none; background: var(--ink); color: #fff; border: 2px solid var(--ink); border-radius: 6px; font-family: var(--mono); font-size: 1rem; cursor: pointer; box-shadow: 2px 2px 0 var(--acc); }
+#go:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--acc); }
+#msg { min-height: 1.4em; margin-top: .7rem; font-size: .95rem; text-align: center; color: var(--dim); }
+#msg.bad { color: #d62d00; }
 .shake { animation: shake .32s; }
 @keyframes shake { 20% { transform: translateX(-7px); } 45% { transform: translateX(6px); } 70% { transform: translateX(-3px); } }
-#locked, #result { text-align: center; }
-#locked .big { font-family: var(--mono); font-size: 1.8rem; }
-#locked .s { color: var(--dim); font-size: .95rem; margin: .3rem 0 .8rem; }
-#result .line { display: flex; justify-content: center; align-items: baseline; gap: .8rem; flex-wrap: wrap; }
-#result .ans { font-family: var(--mono); font-size: 1.6rem; }
-#result .pts { font-family: var(--mono); font-size: 1.6rem; color: var(--acc); }
-#result .pts.gold { color: var(--gold); }
-#result .note { color: var(--dim); font-size: .98rem; margin: .4rem auto .8rem; max-width: 32rem; line-height: 1.4; min-height: 1.4em; }
-#result .note b { color: var(--ink); font-weight: 400; }
-#result .fact { color: var(--gold); font-style: italic; }
-.bar { height: 2px; background: var(--line); margin-top: .8rem; overflow: hidden; }
-.bar > i { display: block; height: 100%; background: var(--dim); width: 0; }
-#board { position: absolute; right: clamp(.8rem, 3vw, 1.6rem); top: 50%; transform: translateY(-50%); width: 13.5rem; font-size: .95rem; }
-#board .row { display: grid; grid-template-columns: .9rem 1fr auto; gap: .5rem; align-items: baseline; padding: .45rem 0; border-top: 1px solid var(--line); transition: background .3s; }
-#board .row:last-child { border-bottom: 1px solid var(--line); }
-#board .dot { width: .55rem; height: .55rem; border-radius: 50%; display: inline-block; }
-#board .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#board .nm small { color: var(--dim); font-family: var(--mono); font-size: .7rem; margin-left: .3rem; }
-#board .sc { font-family: var(--mono); font-size: .85rem; }
-#board .me .nm { color: var(--acc); }
-#board .st { font-family: var(--mono); font-size: .7rem; color: var(--dim); display: block; }
-@media (max-width: 980px) { #board { display: none; } }
+#stamp { position: fixed; pointer-events: none; transform: translate(-50%, -50%); font-weight: 700; font-style: italic; font-size: clamp(1.4rem, 4vw, 2.2rem);
+  color: var(--c); background: var(--white); border: 3px solid var(--c); border-radius: 8px; padding: .15rem .8rem; white-space: nowrap; box-shadow: 4px 4px 0 var(--ink); opacity: 0; }
+#stamp small { display: block; font-family: var(--mono); font-style: normal; font-weight: 400; font-size: .8rem; color: var(--ink); text-align: center; }
+#board { position: absolute; right: clamp(.7rem, 2.5vw, 1.4rem); top: 50%; transform: translateY(-50%); width: 14rem; padding: .7rem .9rem; }
+#board h4 { margin: 0 0 .3rem; font-family: var(--mono); font-weight: 400; font-size: .72rem; letter-spacing: .06em; color: var(--dim); }
+#board .row { padding: .45rem 0; }
+#board .row + .row { border-top: 1.5px dashed rgba(20,20,20,.15); }
+#board .nm { display: flex; align-items: center; gap: .45rem; font-size: .98rem; }
+#board .nm .d { width: .7rem; height: .7rem; border-radius: 50%; border: 1.5px solid var(--ink); }
+#board .nm .s { margin-left: auto; font-family: var(--mono); font-size: .72rem; color: var(--dim); }
+#board .me .nm { font-weight: 700; }
+#board .prog { height: 6px; border: 1.5px solid var(--ink); border-radius: 3px; margin-top: .3rem; overflow: hidden; }
+#board .prog i { display: block; height: 100%; background: var(--ink); transition: width .3s; }
+@media (max-width: 1000px) { #board { display: none; } }
+@media (max-width: 600px) { .topbar .mode small { display: none; } #pips i { width: 10px; height: 10px; border-width: 1.5px; } #ask { top: 3.1rem; padding: .7rem .9rem .8rem; } }
 
-/* ---------- Ende ---------- */
-table.rank { width: 100%; border-collapse: collapse; font-size: 1.05rem; }
-table.rank td { padding: .6rem .3rem; border-top: 1px solid var(--line); vertical-align: baseline; }
-table.rank tr:last-child td { border-bottom: 1px solid var(--line); }
-table.rank .pl { font-family: var(--mono); color: var(--dim); width: 2.2rem; font-size: .85rem; }
-table.rank .pt { font-family: var(--mono); text-align: right; }
-table.rank .me td { color: var(--acc); }
-table.rank .sub { color: var(--dim); font-size: .85rem; }
-.stat { display: flex; gap: 2.2rem; flex-wrap: wrap; margin: 0 0 1.6rem; }
-.stat div { font-family: var(--mono); font-size: .75rem; color: var(--dim); letter-spacing: .05em; }
-.stat b { display: block; font-family: var(--serif); font-weight: 400; font-size: 2.2rem; color: var(--ink); letter-spacing: 0; }
-.stat b.acc { color: var(--acc); }
-.liga { margin: 1.4rem 0; font-size: 1rem; color: var(--dim); }
-.liga .track { height: 2px; background: var(--line); margin: .6rem 0 .3rem; position: relative; }
-.liga .track i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--acc); }
-.liga b { color: var(--ink); font-weight: 400; }
-.row-btns { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1.8rem; align-items: center; }
-.album { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
-.album div { background: var(--bg); padding: .8rem; min-height: 5.5rem; }
-.album .l { font-family: var(--mono); font-size: 1.05rem; }
-.album .f { font-size: .82rem; color: var(--dim); margin-top: .35rem; line-height: 1.3; }
-.album .no .l { color: var(--faint); }
-#lobby .players { margin-top: 1.5rem; }
-#lobby .p { display: flex; align-items: baseline; gap: .8rem; padding: .6rem 0; border-top: 1px solid var(--line); animation: in .4s both; }
-#lobby .p:last-child { border-bottom: 1px solid var(--line); }
-#lobby .p .dot { width: .6rem; height: .6rem; border-radius: 50%; align-self: center; }
-#lobby .p .r { margin-left: auto; font-family: var(--mono); font-size: .8rem; color: var(--dim); }
+/* Lobby, Ende, Sammlung */
+#lobby .players { padding: .3rem 1rem; margin-top: 1rem; }
+#lobby .p { display: flex; align-items: center; gap: .7rem; padding: .65rem 0; animation: in .35s both; }
+#lobby .p + .p { border-top: 1.5px dashed rgba(20,20,20,.15); }
+#lobby .p .d { width: .8rem; height: .8rem; border-radius: 50%; border: 1.5px solid var(--ink); }
+#lobby .p .r { margin-left: auto; font-family: var(--mono); font-size: .78rem; color: var(--dim); }
 #lobby .wait { font-family: var(--mono); font-size: .8rem; color: var(--dim); margin-top: 1rem; }
 @keyframes in { from { opacity: 0; transform: translateY(6px); } }
-#count { position: fixed; inset: 0; display: grid; place-items: center; font-size: clamp(6rem, 20vw, 12rem); font-family: var(--serif); pointer-events: none; }
-#count span { animation: pop .9s both; }
-@keyframes pop { from { opacity: 0; transform: scale(1.4); } 30% { opacity: 1; transform: scale(1); } to { opacity: 0; } }
-.screen.over { background: rgba(13,13,15,.92); }
+#count { position: fixed; inset: 0; display: grid; place-items: center; font-size: clamp(6rem, 22vw, 12rem); font-weight: 700; pointer-events: none; }
+#count span { animation: pop .75s both; }
+@keyframes pop { from { opacity: 0; transform: scale(1.5) rotate(-6deg); } 30% { opacity: 1; transform: scale(1); } to { opacity: 0; } }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); margin-bottom: 1.4rem; gap: 2px; background: var(--ink); overflow: hidden; }
+.stats div { background: var(--white); }
+.stats div { padding: .8rem 1rem; font-family: var(--mono); font-size: .72rem; color: var(--dim); letter-spacing: .05em; }
+.stats b { display: block; font-family: var(--serif); font-weight: 700; font-size: 2rem; color: var(--ink); letter-spacing: 0; margin-top: .15rem; }
+.stats b.acc { color: var(--acc); }
+table.rank { width: 100%; border-collapse: collapse; }
+table.rank td { padding: .6rem .9rem; vertical-align: middle; }
+table.rank tr + tr td { border-top: 1.5px dashed rgba(20,20,20,.15); }
+table.rank .pl { font-family: var(--mono); width: 2.6rem; }
+table.rank .pt { font-family: var(--mono); text-align: right; }
+table.rank .me td { font-weight: 700; background: #fff3ee; }
+table.rank .sub { color: var(--dim); font-size: .85rem; font-weight: 400; }
+.liga { padding: .9rem 1.1rem; margin: 1.2rem 0; }
+.liga .track { height: 10px; border: 2px solid var(--ink); border-radius: 3px; margin: .6rem 0 .35rem; overflow: hidden; }
+.liga .track i { display: block; height: 100%; background: var(--acc); }
+.liga small { font-family: var(--mono); color: var(--dim); }
+.row-btns { display: flex; gap: .9rem; flex-wrap: wrap; align-items: center; margin: 1.4rem 0; }
+h3.sec { font-size: 1.5rem; margin: 2.2rem 0 .3rem; }
+.legend { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0 1rem; }
+.qa { padding: 1rem 1.2rem; margin-bottom: 1.1rem; }
+.qa .qh { display: flex; gap: .7rem; align-items: baseline; }
+.qa .qh .no { font-family: var(--mono); font-size: .8rem; color: var(--dim); }
+.qa .qh h4 { margin: 0; font-size: 1.12rem; line-height: 1.3; }
+.qa .mine { margin: .6rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.qa .mine .a { font-family: var(--mono); font-size: 1.15rem; }
+.qa .mine .pts { margin-left: auto; font-family: var(--mono); }
+.qa .others { margin-top: .45rem; font-size: .9rem; color: var(--dim); line-height: 1.7; }
+.qa .others span { white-space: nowrap; margin-right: .7rem; }
+.qa .others em { font-style: normal; font-family: var(--mono); color: var(--c); }
+.qa .gem { margin-top: .6rem; padding: .55rem .75rem; background: #fff8e1; border: 1.5px solid var(--gold); border-radius: 6px; font-size: .95rem; line-height: 1.4; }
+.qa .gem b { font-family: var(--mono); font-weight: 400; }
+.qa details { margin-top: .6rem; }
+.qa summary { cursor: pointer; font-family: var(--mono); font-size: .8rem; }
+.sol { display: flex; flex-wrap: wrap; gap: 4px; margin-top: .6rem; max-height: 18rem; overflow-y: auto; }
+.sol span { font-family: var(--mono); font-size: .78rem; padding: .12rem .38rem; border-radius: 3px; background: color-mix(in srgb, var(--c) 18%, white); border: 1px solid color-mix(in srgb, var(--c) 55%, white); }
+.sol span.me { background: var(--c); color: #fff; border: 2px solid var(--ink); }
+.sol span.gm { border: 2px solid var(--gold); background: #fff3c4; }
+.album { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .8rem; }
+.album div { padding: .8rem; min-height: 5.5rem; }
+.album .l { font-family: var(--mono); font-size: 1.05rem; color: var(--gold); }
+.album .f { font-size: .82rem; color: var(--dim); margin-top: .35rem; line-height: 1.3; }
+.album .no { box-shadow: none; border-style: dashed; background: transparent; }
+.album .no .l { color: #bbb; }
 </style>
 </head>
 <body>
 <canvas id="stage"></canvas>
 
-<!-- Titel -->
 <section class="screen" id="s-title">
-  <div class="inner">
-    <h1 class="wordmark">Mathil<i>l</i>ion</h1>
-    <p class="byline">ein Spiel von <a href="../">Lemma</a> □</p>
-    <p class="tagline">Nenne die Antwort, die sonst niemand nennt. Je seltener sie ist, desto weiter fliegt sie hinaus.</p>
+  <div class="wrap">
+    <h1 class="wordmark">Mathillion</h1>
+    <div class="scale"><i class="t0"></i><i class="t1"></i><i class="t2"></i><i class="t3"></i><i class="t4"></i></div>
+    <p class="byline">ein Mathe-Spiel von <a href="../">Lemma</a> □</p>
+    <p class="tagline">Nenne die Antwort, die <i>sonst niemand</i> nennt. Je seltener sie ist, desto weiter fliegt sie hinaus.</p>
+    <nav class="menu card" id="menu">
+      <button id="b-race"><span class="n t4">01</span><span class="t">Rennen</span><span class="d">gegen 5 · 8 Fragen</span><span class="ar">→</span></button>
+      <button id="b-daily"><span class="n t2">02</span><span class="t">Tagesrunde</span><span class="d" id="dailyd">10 Fragen</span><span class="ar">→</span></button>
+      <button id="b-album"><span class="n tg">03</span><span class="t">Sammlung</span><span class="d" id="albumd"></span><span class="ar">→</span></button>
+      <button id="b-help"><span class="n t1">04</span><span class="t">So geht’s</span><span class="d"></span><span class="ar">→</span></button>
+    </nav>
+    <div class="foot" id="foot"></div>
   </div>
-  <nav class="menu" id="menu">
-    <button id="b-race"><span class="n">01</span><span class="t">Rennen</span><span class="d">6 Spielende · 8 Runden</span></button>
-    <button id="b-daily"><span class="n">02</span><span class="t">Tagesrunde</span><span class="d" id="dailyd">10 Fragen</span></button>
-    <button id="b-album"><span class="n">03</span><span class="t">Sammlung</span><span class="d" id="albumd"></span></button>
-    <button id="b-help"><span class="n">04</span><span class="t">So geht’s</span><span class="d"></span></button>
-  </nav>
-  <div class="foot" id="foot"></div>
 </section>
 
-<!-- Anleitung -->
-<section class="screen over" id="s-help" hidden>
-  <div class="inner">
-    <button class="link back" data-back>← zurück</button>
+<section class="screen sheet" id="s-help" hidden>
+  <div class="wrap">
+    <button class="link" data-back>← zurück</button>
     <h2 class="h">So geht’s</h2>
     <div class="prose">
-      <p><span class="k">SELTEN</span>Eine offene Frage, z. B. «Nenne eine Primzahl unter 100». Jede richtige Antwort zählt – aber je seltener sie ist, desto weiter fliegt sie aus der Mitte hinaus und desto mehr Punkte gibt es (bis 1000). 7 nennt jede, 89 kaum jemand.</p>
-      <p><span class="k">BLITZ</span>Eine Gleichung oder eine Wissensfrage mit genau einer Lösung. Hier zählt Tempo: je schneller richtig, desto mehr Punkte.</p>
-      <p><span class="k">ZEIT</span>Jede Frage dauert 25 Sekunden. Ist eine Antwort falsch, bleibt die Frage stehen – kein Abzug, einfach nochmal versuchen. Terme wie <span class="mono">7·13</span> oder <span class="mono">2^10</span> sind erlaubt.</p>
-      <p><span class="k">MATHILLION</span>In jeder Selten-Frage versteckt sich eine besondere Antwort mit einer Geschichte. Wer sie trifft, bekommt <b>+500</b> und sie landet in der Sammlung.</p>
-      <p><span class="k">RENNEN</span>Sechs Spielende, acht Runden, dieselben Fragen. Nennen zwei dasselbe, bekommen beide nur die Hälfte. Wer gewinnt, steigt in der Liga auf – und die Gegner werden stärker. Die Mitspielenden werden vom Spiel simuliert.</p>
+      <div class="blk card"><b>DIE IDEE</b>Jede Frage hat viele richtige Antworten – z. B. «Nenne eine Primzahl unter 100». Gesucht ist eine richtige Antwort, die möglichst <em>selten</em> genannt wird. 7 nennt jede, 89 kaum jemand.</div>
+      <div class="blk card"><b>SELTENHEIT</b>Nach jeder Antwort siehst du nur, wie selten sie war: häufig, eher selten, selten, sehr selten oder extrem selten. Punkte, Mathillions und alle Lösungen gibt’s erst am Ende.</div>
+      <div class="blk card"><b>TEMPO</b>Pro Frage hast du höchstens 25 Sekunden. Sobald du eine richtige Antwort abgibst, kommt die nächste Frage. Falsche Antworten kosten nichts – die Frage bleibt, einfach nochmal. Terme wie <span class="mono">7·13</span> oder <span class="mono">2^10</span> sind erlaubt.</div>
+      <div class="blk card"><b>MATHILLION</b>In jeder Frage versteckt sich eine besondere Antwort mit einer Geschichte. Triffst du sie, gibt’s +500 Punkte und sie kommt in deine Sammlung.</div>
+      <div class="blk card"><b>RENNEN</b>Sechs Spielende, dieselben acht Fragen. Nennen zwei dasselbe, bekommen beide nur die Hälfte. Gewinnen bringt Liga-Punkte – und stärkere Gegner. Die Mitspielenden werden vom Spiel simuliert.</div>
     </div>
   </div>
 </section>
 
-<!-- Sammlung -->
-<section class="screen over" id="s-album" hidden>
-  <div class="inner" style="max-width:60rem">
-    <button class="link back" data-back>← zurück</button>
-    <h2 class="h">Sammlung <span class="mono" id="albumn" style="font-size:.45em;color:var(--dim)"></span></h2>
+<section class="screen sheet" id="s-album" hidden>
+  <div class="wrap" style="max-width:62rem">
+    <button class="link" data-back>← zurück</button>
+    <h2 class="h">Sammlung <i id="albumn"></i></h2>
     <div class="album" id="albumgrid"></div>
   </div>
 </section>
 
-<!-- Lobby -->
-<section class="screen over" id="s-lobby" hidden>
-  <div class="inner" id="lobby"></div>
-</section>
+<section class="screen sheet" id="s-lobby" hidden><div class="wrap" id="lobby"></div></section>
+<section class="screen sheet" id="s-end" hidden><div class="wrap" id="endbody"></div></section>
 
-<!-- Ende -->
-<section class="screen over" id="s-end" hidden>
-  <div class="inner" id="endbody"></div>
-</section>
-
-<!-- Spiel -->
 <div id="game" hidden>
   <div class="topbar">
-    <span id="tb-left"></span><span class="sp"></span><span id="tb-right"></span>
+    <span class="mode" id="tb-mode"></span><span class="sp"></span><span id="pips"></span><span class="sp"></span>
     <button class="icon" id="mute" title="Ton an/aus">Ton</button>
     <button class="icon" id="quit" title="Beenden">✕</button>
   </div>
-  <div id="ask">
+  <div id="ask" class="card">
     <div id="qkind"></div>
     <h2 id="qtext"></h2>
     <p id="qsub"></p>
   </div>
-  <aside id="board"></aside>
+  <aside id="board" class="card"></aside>
   <div id="dock">
-    <div id="askdock">
-      <form id="form" autocomplete="off">
-        <input id="inp" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="Antwort">
-        <button id="go" type="submit" aria-label="Abschicken">↵</button>
-      </form>
-      <div id="msg"></div>
-    </div>
-    <div id="locked" hidden></div>
-    <div id="result" hidden></div>
+    <form id="form" class="card" autocomplete="off">
+      <input id="inp" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="Antwort">
+      <button id="go" type="submit">OK ↵</button>
+    </form>
+    <div id="msg"></div>
   </div>
 </div>
+<div id="stamp"></div>
 <div id="count" hidden></div>
 
 <script>
@@ -745,168 +760,126 @@ const ALBUM = (() => {
 const albumFact = key => (ALBUM.find(a => a.key === key) || {}).fact || "";
 
 /* ================================================================
-   Blitz-Fragen: Gleichungen, Kopfrechnen und Mathe-Wissen
-   Genau eine Lösung – hier zählt das Tempo.
+   Weitere Fragen – immer mit vielen richtigen Antworten
+   Gleichungen & Ungleichungen mit vielen Lösungen, dazu Mathe-Wissen.
    ================================================================ */
-const ri = (r, a, b) => a + Math.floor(r() * (b - a + 1));
-const M = n => n < 0 ? "−" + (-n) : String(n);
-const pts$ = n => Math.round(n).toLocaleString("de-CH");
-function poly(terms) {
-  let s = "";
-  for (const [c, v] of terms) {
-    if (!c) continue;
-    const a = Math.abs(c), body = (a === 1 && v ? "" : a) + v;
-    s += s ? (c < 0 ? " − " : " + ") + body : (c < 0 ? "−" : "") + body;
-  }
-  return s || "0";
-}
-const lin = (a, b) => poly([[a, "x"], [b, ""]]);
-
-function makeEquation(r, lvl) {
-  const types = lvl === 1 ? [0, 0, 1, 2, 6] : [0, 2, 3, 3, 4, 4, 5, 6, 7];
-  const t = types[Math.floor(r() * types.length)];
-  let x = ri(r, lvl === 1 ? 1 : -9, 12); if (x === 0) x = 4;
-  let eq, sub = "Gib x ein.", ans = [x], pre = "Löse";
-  if (t === 0) { const a = ri(r, 2, 9), b = ri(r, -20, 20) || 7; eq = lin(a, b) + " = " + M(a * x + b); }
-  else if (t === 1) { const a = ri(r, 2, 6), k = ri(r, 1, 9), b = ri(r, 1, 15); x = a * k; ans = [x]; eq = "x/" + a + " + " + b + " = " + (k + b); }
-  else if (t === 2) { const a = ri(r, 2, 7), b = ri(r, 1, 9); eq = a + "(x − " + b + ") = " + M(a * (x - b)); }
-  else if (t === 3) { let a = ri(r, 2, 9), c = ri(r, 1, 8); if (a === c) a++; const b = ri(r, -15, 15), d = (a - c) * x + b; eq = lin(a, b) + " = " + lin(c, d); }
-  else if (t === 4) { const p = ri(r, -6, 9); let q = ri(r, -6, 9); if (q === p) q = p + 3; eq = poly([[1, "x²"], [-(p + q), "x"], [p * q, ""]]) + " = 0"; ans = [p, q]; sub = "Eine Lösung genügt."; }
-  else if (t === 5) { const b = r() < .6 ? 2 : 3; x = ri(r, 2, b === 2 ? 10 : 6); ans = [x]; eq = b + "ˣ = " + fmt(b ** x); }
-  else if (t === 6) { x = ri(r, 2, 15); ans = [x, -x]; eq = "x² = " + x * x; sub = "Eine Lösung genügt."; }
-  else { const y = ri(r, -5, 10); eq = "x + y = " + M(x + y) + " und x − y = " + M(x - y); pre = "Löse das System"; sub = "Wie gross ist x?"; }
-  return mkBlitz({ html: pre + " <span class=eq>" + eq + "</span>", sub, ans, lvl, tag: "Gleichung", neg: true });
-}
-function makeArithmetic(r, lvl) {
-  const t = ri(r, 0, lvl === 1 ? 2 : 4);
-  if (t === 0) { const a = ri(r, 12, 29), b = ri(r, 3, 9); return mkBlitz({ html: "Wie viel ist <span class=eq>" + a + " · " + b + "</span>?", ans: [a * b], lvl, tag: "Kopfrechnen" }); }
-  if (t === 1) { const p = [10, 20, 25, 50, 75][ri(r, 0, 4)], b = ri(r, 2, 24) * 20; return mkBlitz({ html: "Wie viel sind <span class=eq>" + p + " % von " + b + "</span>?", ans: [p * b / 100], lvl, tag: "Prozent" }); }
-  if (t === 2) { const k = ri(r, 11, 25); return mkBlitz({ html: "Wie viel ist <span class=eq>" + k + "²</span>?", ans: [k * k], lvl, tag: "Kopfrechnen" }); }
-  if (t === 3) { const g = ri(r, 2, 12), a = g * ri(r, 2, 9), b = g * ri(r, 2, 9), G = gcd(a, b); return mkBlitz({ html: "Was ist der <span class=eq>ggT(" + a + ", " + b + ")</span>?", sub: "grösster gemeinsamer Teiler", ans: [G], lvl, tag: "Teilbarkeit" }); }
-  const a = ri(r, 2, 12), b = ri(r, 3, 15); return mkBlitz({ html: "Was ist das <span class=eq>kgV(" + a + ", " + b + ")</span>?", sub: "kleinstes gemeinsames Vielfaches", ans: [a * b / gcd(a, b)], lvl, tag: "Teilbarkeit" });
-}
-/* Mathe-Wissen: Zahl (ans) oder Wort (text: "Hauptname|Alias|…") */
-const KNOW = [
-  { q: "Wie viele Kanten hat ein Würfel?", ans: [12], lvl: 1 },
-  { q: "Wie viele Ecken hat ein Oktaeder?", ans: [6], lvl: 2 },
-  { q: "Wie viele Flächen hat ein Dodekaeder?", ans: [12], lvl: 2, fact: "Dodeka heisst zwölf – zwölf regelmässige Fünfecke." },
-  { q: "Wie viele platonische Körper gibt es?", ans: [5], lvl: 2, fact: "Tetraeder, Würfel, Oktaeder, Dodekaeder, Ikosaeder – mehr geht nicht, das wusste schon Euklid." },
-  { q: "Wie gross ist die Winkelsumme im Fünfeck (in Grad)?", ans: [540], lvl: 2, sub: "(n − 2) · 180°" },
-  { q: "Wie gross ist die Winkelsumme im Viereck (in Grad)?", ans: [360], lvl: 1 },
-  { q: "Wie viele Diagonalen hat ein Sechseck?", ans: [9], lvl: 2, fact: "n-Eck: n(n − 3)/2 Diagonalen." },
-  { q: "Wie viele Primzahlen gibt es unter 20?", ans: [8], lvl: 1, fact: "2, 3, 5, 7, 11, 13, 17, 19." },
-  { q: "Wie viele Teiler hat 36?", ans: [9], lvl: 2, fact: "1, 2, 3, 4, 6, 9, 12, 18, 36 – Quadratzahlen haben immer ungerade viele Teiler." },
-  { q: "Was ist 0! (null Fakultät)?", ans: [1], lvl: 2, fact: "0! = 1, damit n! = n · (n − 1)! auch für n = 1 stimmt." },
-  { q: "Was ist 2¹⁰?", ans: [1024], lvl: 1 },
-  { q: "Was ist 5! ?", ans: [120], lvl: 1, fact: "5! = 120 – so viele Reihenfolgen gibt es für fünf Dinge." },
-  { q: "Was ist √169?", ans: [13], lvl: 1 },
-  { q: "Wie viele Nullen hat eine Milliarde?", ans: [9], lvl: 1 },
-  { q: "Wie heisst die nächste Fibonacci-Zahl: 8, 13, 21, …?", ans: [34], lvl: 1 },
-  { q: "Ecken − Kanten + Flächen = ? (bei jedem konvexen Polyeder)", ans: [2], lvl: 2, fact: "Eulers Polyedersatz: E − K + F = 2." },
-  { q: "Wie viel ist 1 + 2 + 3 + … + 100?", ans: [5050], lvl: 2, fact: "Der junge Gauss soll das in Sekunden gerechnet haben: 50 Paare mit Summe 101." },
-  { q: "Auf wie viele Arten kann man 2 aus 5 auswählen?", ans: [10], lvl: 2, sub: "5 tief 2" },
-  { q: "Was ist log₂(64)?", ans: [6], lvl: 2 },
-  { q: "Was ist log₁₀(1000)?", ans: [3], lvl: 1 },
-  { q: "Was ist i², wenn i die imaginäre Einheit ist?", ans: [-1], lvl: 2, neg: true },
-  { q: "Was ist sin(90°)?", ans: [1], lvl: 2 },
-  { q: "Was ist cos(180°)?", ans: [-1], lvl: 2, neg: true },
-  { q: "Welche Steigung hat x³ an der Stelle x = 2?", ans: [12], lvl: 2, sub: "f′(x) = 3x²" },
-  { q: "Wie viel ist das Integral von 2x von 0 bis 3?", ans: [9], lvl: 2 },
-  { q: "Was ist die kleinste Primzahl über 100?", ans: [101], lvl: 1 },
-  { q: "Wie viele Grad hat ein Innenwinkel im regelmässigen Sechseck?", ans: [120], lvl: 2 },
-  { q: "Wie heisst ein Vieleck mit acht Ecken?", text: "Achteck|Oktagon", lvl: 1 },
-  { q: "Wie heisst die längste Seite eines rechtwinkligen Dreiecks?", text: "Hypotenuse", lvl: 1 },
-  { q: "Wie heisst das Ergebnis einer Division?", text: "Quotient", lvl: 1 },
-  { q: "Wie heisst das Ergebnis einer Multiplikation?", text: "Produkt", lvl: 1 },
-  { q: "Welcher Körper besteht aus 20 gleichseitigen Dreiecken?", text: "Ikosaeder", lvl: 2 },
-  { q: "Wer zeigte mit 19 Jahren, dass das 17-Eck konstruierbar ist?", text: "Gauss|Gauß|Carl Friedrich Gauss", lvl: 2 },
-  { q: "Nach welchem Basler Mathematiker ist die Zahl e benannt?", text: "Euler|Leonhard Euler", lvl: 1, fact: "Leonhard Euler, 1707 in Basel geboren – einer der produktivsten Mathematiker aller Zeiten." },
-  { q: "Wie heisst das Verhältnis 1,618…?", text: "Goldener Schnitt|Goldene Zahl|Phi", lvl: 2 },
-  { q: "Wie heisst ein Viereck mit genau einem Paar paralleler Seiten?", text: "Trapez", lvl: 1 },
-  { q: "Wie heisst der Graph einer quadratischen Funktion?", text: "Parabel", lvl: 1 },
-  { q: "Wie heisst die Umkehrfunktion der Exponentialfunktion?", text: "Logarithmus|ln|Logarithmusfunktion|natürlicher Logarithmus", lvl: 2 },
-  { q: "Wie heisst eine Zahl, die gleich der Summe ihrer echten Teiler ist (wie 6 oder 28)?", text: "vollkommene Zahl|vollkommen|perfekte Zahl|perfekt", lvl: 2 },
-  { q: "Welcher Satz sagt a² + b² = c²?", text: "Pythagoras|Satz des Pythagoras", lvl: 1 },
-  { q: "Wie heisst die Kreiszahl mit griechischem Buchstaben?", text: "Pi", lvl: 1 },
-  { q: "Wie nennt man ein Dreieck mit drei gleich langen Seiten?", text: "gleichseitig|gleichseitiges Dreieck", lvl: 1 },
-  { q: "Wie nennt man eine Zahl, die nur durch 1 und sich selbst teilbar ist?", text: "Primzahl|prim", lvl: 1 },
-  { q: "Wie heisst die Menge aller Punkte, die von einem Punkt gleich weit entfernt sind (in der Ebene)?", text: "Kreis|Kreislinie", lvl: 2 },
+const constructible = n => { if (n < 3) return false; let m = n; while (m % 2 === 0) m /= 2; for (const p of [3, 5, 17]) if (m % p === 0) m /= p; return m === 1; };
+const EQCATS = [
+  { q: "Nenne eine natürliche Zahl x unter 100 mit 3x − 7 > 50.", sub: "Ungleichung: erst umformen", lo: 1, hi: 99, t: x => 3 * x - 7 > 50, lvl: 1 },
+  { q: "Nenne eine natürliche Zahl x mit x² < 500.", sub: "x = 1, 2, 3, …", lo: 1, hi: 500, t: x => x * x < 500, lvl: 1 },
+  { q: "Nenne eine natürliche Zahl x mit (x − 3)(x − 40) < 0.", sub: "Wann ist ein Produkt negativ?", lo: 1, hi: 200, t: x => (x - 3) * (x - 40) < 0, lvl: 1 },
+  { q: "Nenne eine natürliche Zahl x mit |x − 50| < 20.", sub: "Abstand von 50 kleiner als 20", lo: 1, hi: 200, t: x => Math.abs(x - 50) < 20, lvl: 1 },
+  { q: "Es gilt a + b = 20 mit natürlichen Zahlen a, b. Nenne einen möglichen Wert von a · b.", sub: "z. B. a = 1, b = 19", lo: 1, hi: 100, gen: () => range(1, 19, () => true).map(a => a * (20 - a)), lvl: 1 },
+  { q: "Nenne ein x unter 100, für das 7x + 3 durch 5 teilbar ist.", sub: "eine lineare Kongruenz", lo: 1, hi: 99, t: x => (7 * x + 3) % 5 === 0, lvl: 2 },
+  { q: "2x + 3y = 60 mit natürlichen Zahlen x, y ≥ 1. Nenne ein mögliches x.", sub: "eine diophantische Gleichung", lo: 1, hi: 30, t: x => x < 30 && (60 - 2 * x) % 3 === 0, lvl: 2 },
+  { q: "Nenne ein n unter 100, für das n² + n + 41 eine Primzahl ist.", sub: "Eulers berühmtes Polynom", lo: 0, hi: 99, t: n => isPrime(n * n + n + 41), lvl: 2 },
+  { q: "Nenne einen ganzzahligen Winkel x zwischen 0° und 360° mit sin x > 0,5.", sub: "Einheitskreis", lo: 1, hi: 359, t: x => Math.sin(x * Math.PI / 180) > .5 + 1e-12, lvl: 2 },
+  { q: "Nenne eine natürliche Zahl n unter 50 mit 2ⁿ > n³.", sub: "Wann überholt die Exponentialfunktion?", lo: 1, hi: 49, t: n => 2 ** n > n ** 3, lvl: 2 },
+  { q: "Nenne ein x unter 200 mit x mod 3 = 2 und x mod 4 = 3.", sub: "zwei Bedingungen gleichzeitig", lo: 1, hi: 199, t: x => x % 3 === 2 && x % 4 === 3, lvl: 2 },
+  { q: "Nenne ein n unter 100, für das man das regelmässige n-Eck mit Zirkel und Lineal konstruieren kann.", sub: "z. B. das Sechseck", lo: 3, hi: 99, t: constructible, lvl: 2 },
+  { q: "Die Gleichung x² + y² = n hat eine Lösung mit natürlichen x, y. Nenne ein n unter 150.", sub: "z. B. 3² + 4² = 25", lo: 1, hi: 149, t: n => !!sumTwoSq(n), lvl: 2 },
+  { q: "Nenne eine Lösung von x² − 1 = 0 modulo 24, also ein x unter 100 mit x² mod 24 = 1.", sub: "z. B. x = 5: 25 mod 24 = 1", lo: 1, hi: 99, t: x => x * x % 24 === 1, lvl: 2 },
 ];
-function mkBlitz(s) {
-  const items = s.text ? [{ label: s.text.split("|")[0], al: s.text.split("|").map(norm) }] : null;
-  return { kind: "blitz", html: s.html || esc(s.q), plain: s.q || "", sub: s.sub || "", lvl: s.lvl || 1, tag: s.tag || "Wissen",
-    textInput: !!items, neg: !!s.neg, fact: s.fact || "",
-    solution: items ? items[0].label : s.ans.map(M).join(" oder "),
-    check(raw) {
-      if (items) return matchText(raw, items) === 0 ? { ok: true, key: "b", label: items[0].label } : { ok: false, label: raw.trim() };
-      const t = String(raw).trim().replace(/^[a-z]\s*=\s*/i, "");
-      if (/^[a-zäöü\s]+$/i.test(t)) throw new Error("Hier ist eine Zahl gesucht.");
-      const r = evaluate(t);
-      return s.ans.includes(r.n) ? { ok: true, key: "b", label: M(r.n) } : { ok: false, label: M(r.n) };
-    },
-    botLabel() { return items ? items[0].label : M(s.ans[0]); } };
-}
-function makeBlitz(r, lvl, used) {
-  const u = r();
-  if (u < .5) return makeEquation(r, lvl);
-  if (u < .65) return makeArithmetic(r, lvl);
-  let pool = KNOW.filter(k => !used.has(k) && k.lvl <= lvl + (lvl === 1 ? 0 : 1));
-  if (!pool.length) return makeEquation(r, lvl);
-  const k = pool[Math.floor(r() * pool.length)]; used.add(k);
-  return mkBlitz(Object.assign({ tag: "Wissen" }, k));
+EQCATS.forEach(c => c.tag = "Gleichung");
+const EXTRA_TEXT = [
+  { q: "Nenne eine mathematische Konstante.", sub: "z. B. π", lvl: 2, tag: "Wissen",
+    items: "Pi|π;e|Eulersche Zahl|Eulerzahl;Goldener Schnitt|Phi|φ|goldene Zahl;Wurzel 2|√2|Wurzel aus 2|sqrt2;i|imaginäre Einheit;Null|0;Eins|1;Unendlich|∞;Euler-Mascheroni-Konstante|Euler-Mascheroni|Mascheroni;Feigenbaum-Konstante|Feigenbaum;Apéry-Konstante|Apery|Apéry|Zeta 3;Catalan-Konstante|Catalan;Silberner Schnitt|Silberne Zahl;Plastische Zahl;Chaitin-Konstante|Chaitin|Chaitins Omega;Khintchin-Konstante|Khintchin|Chintschin;Liouville-Zahl|Liouville;Champernowne-Zahl|Champernowne",
+    gem: "Champernowne-Zahl", fact: "Die Champernowne-Zahl 0,123456789101112… enthält jede endliche Ziffernfolge – irgendwo steckt auch dein Geburtsdatum." },
+  { q: "Nenne eine Art von Funktion.", sub: "z. B. lineare Funktion", lvl: 1, tag: "Wissen",
+    items: "lineare Funktion|linear|Gerade;quadratische Funktion|quadratisch|Parabel;Exponentialfunktion|exponentiell|Exponential;Sinusfunktion|Sinus|sin;Kosinusfunktion|Kosinus|Cosinus|cos;Tangensfunktion|Tangens|tan;Logarithmusfunktion|Logarithmus|log|ln;Wurzelfunktion|Wurzel;Polynomfunktion|Polynom|ganzrationale Funktion;Betragsfunktion|Betrag;konstante Funktion|konstant;gebrochenrationale Funktion|rationale Funktion;Potenzfunktion|Potenz;Hyperbel;Kubische Funktion|kubisch;Signumfunktion|Signum|Vorzeichenfunktion;Abrundungsfunktion|Gaussklammer|Floor;Sinus hyperbolicus|sinh;Gammafunktion|Gamma;Dirichlet-Funktion|Dirichlet;Weierstrass-Funktion|Weierstrass",
+    gem: "Weierstrass-Funktion", fact: "Die Weierstrass-Funktion ist überall stetig, aber nirgends differenzierbar – 1872 ein Schock für die Mathematik." },
+  { q: "Nenne eine Zahlenmenge oder eine Art von Zahlen.", sub: "z. B. die natürlichen Zahlen", lvl: 1, tag: "Wissen",
+    items: "natürliche Zahlen|natürlich|N;ganze Zahlen|ganz|Z;rationale Zahlen|rational|Brüche|Bruchzahlen|Q;reelle Zahlen|reell|R;komplexe Zahlen|komplex|C;Primzahlen|Primzahl;gerade Zahlen|gerade;ungerade Zahlen|ungerade;irrationale Zahlen|irrational;Quadratzahlen;negative Zahlen|negativ;Dezimalzahlen;imaginäre Zahlen|imaginär;transzendente Zahlen|transzendent;algebraische Zahlen|algebraisch;Quaternionen;Oktonionen;hyperreelle Zahlen|hyperreell;p-adische Zahlen|p-adisch;surreale Zahlen|surreal",
+    gem: "surreale Zahlen", fact: "Surreale Zahlen (Conway, 1970er) enthalten alle reellen Zahlen und dazu unendlich grosse und unendlich kleine – entdeckt beim Analysieren von Spielen wie Go." },
+  { q: "Nenne einen Begriff aus der Geometrie.", sub: "z. B. Winkel", lvl: 1, tag: "Wissen",
+    items: "Dreieck;Kreis;Winkel;Gerade;Punkt;Strecke;Fläche;Umfang;Radius;Durchmesser;Quadrat;Rechteck;Parallele|parallel;Senkrechte|senkrecht|Lot;Diagonale;Höhe;Hypotenuse;Kathete;Mittelpunkt;Tangente;Sekante;Sehne;Symmetrie|Achsensymmetrie;Spiegelung;Drehung|Rotation;Kongruenz|kongruent;Ähnlichkeit|ähnlich;Vektor;Ebene;Schwerpunkt;Inkreis;Umkreis;Winkelhalbierende;Mittelsenkrechte;Seitenhalbierende;Thaleskreis;Bogenmass;Kreissektor;Kreisbogen;Polygon;Polyeder;Ellipse;Kegelschnitt;Torus;Geodäte;Euler-Gerade|Eulergerade;Feuerbachkreis|Neunpunktekreis",
+    gem: "Feuerbachkreis", fact: "Der Feuerbachkreis geht durch neun besondere Punkte jedes Dreiecks gleichzeitig – darum heisst er auch Neunpunktekreis." },
+  { q: "Nenne einen Begriff aus der Wahrscheinlichkeitsrechnung oder Statistik.", sub: "z. B. Zufall", lvl: 2, tag: "Wissen",
+    items: "Wahrscheinlichkeit;Zufall;Mittelwert|Durchschnitt|arithmetisches Mittel;Median;Würfel;Ereignis;Erwartungswert;Varianz;Standardabweichung;Stichprobe;Häufigkeit|relative Häufigkeit;Modus|Modalwert;Baumdiagramm;Laplace|Laplace-Experiment;Zufallsvariable;Binomialverteilung|Binomial;Normalverteilung|Gaussverteilung|Glockenkurve;Korrelation;Regression;Quartil;Boxplot;Histogramm;Kombinatorik;Permutation;Hypothesentest|Hypothese;Signifikanz;Bayes|Satz von Bayes;Poissonverteilung|Poisson;Gesetz der grossen Zahlen;Markow-Kette|Markow|Markov;Monte-Carlo|Monte Carlo;Ziegenproblem|Monty Hall",
+    gem: "Ziegenproblem", fact: "Ziegenproblem: Wer nach dem Öffnen einer Ziegentür wechselt, gewinnt mit Wahrscheinlichkeit 2/3 – das glaubten selbst Profis lange nicht." },
+];
+const POOL = [
+  ...QUESTIONS.map(q => Object.assign(q, { tag: q.tag || (q.kind === "text" ? "Wissen" : "Zahlen") })),
+  ...EQCATS.filter(c => data(c).arr.length >= 8).map(c => Object.assign(mkNum(c), { tag: "Gleichung" })),
+  ...EXTRA_TEXT.map(t => Object.assign(mkText(t), { tag: "Wissen" }))
+].filter(q => q.size >= 8);
+// Sammlung um die neuen Mathillions ergänzen
+for (const c of EQCATS) { for (const m of data(c).arr) if (FACTS[m] && !ALBUM.some(a => a.key === "n:" + m)) ALBUM.push({ key: "n:" + m, label: fmt(m), fact: FACTS[m] }); }
+for (const t of EXTRA_TEXT) if (!ALBUM.some(a => a.key === "t:" + t.gem)) ALBUM.push({ key: "t:" + t.gem, label: t.gem, fact: t.fact });
+/* alle richtigen Antworten einer Frage, mit Seltenheit */
+function allAnswers(Q) {
+  if (Q.kind === "num") { const d = data(Q.cat); return d.arr.slice().sort((a, b) => a - b).map(n => ({ label: fmt(n), key: "n:" + n, p: d.rank.get(n) })); }
+  const N = Q.items.length; return Q.items.map((it, i) => ({ label: it.label, key: "t:" + it.label, p: N > 1 ? i / (N - 1) : 1 }));
 }
 
 /* ================================================================
    Spielaufbau
    ================================================================ */
-const ROUND_TIME = 25;
-const COLORS = ["#ff5a1f", "#7aa2ff", "#5fd3a8", "#e6c35c", "#d58cff", "#ff8fa3"];
+const QTIME = 25;
+const pts$ = n => Math.round(n).toLocaleString("de-CH");
+const TIER = [
+  { n: "häufig", p: .35, c: "#8b95a1" }, { n: "eher selten", p: .65, c: "#13a89e" }, { n: "selten", p: .85, c: "#2d6cdf" },
+  { n: "sehr selten", p: .97, c: "#7b3fe4" }, { n: "extrem selten", p: 1.01, c: "#ff4f1f" }
+];
+const tierIx = p => TIER.findIndex(t => p < t.p);
+const SHARE = ["⬜", "🟩", "🟦", "🟪", "🟧"];
+const COLORS = ["#ff4f1f", "#2d6cdf", "#13a89e", "#e6a800", "#7b3fe4", "#e84f8a"];
 const BOT_NAMES = ["Lena", "Noah", "Mia", "Luca", "Elin", "Leon", "Sofia", "Nico", "Alina", "Jan", "Emma", "Levin", "Zahlenhai", "PrimFee", "mathe_max", "EulerFan", "x_squared", "NullDivision", "Gauss99", "Sinuskurve", "Wurzelzwerg", "Bruchpilot", "Kommafehler", "QED_Quinn", "tim_rechnet", "Ylvi", "Matteo", "Aurelia", "Flurin", "Seraina", "Gian", "Noemi"];
 const LIGA = [[0, "Punkt"], [100, "Strecke"], [250, "Dreieck"], [500, "Tetraeder"], [800, "Hyperwürfel"], [1200, "Unendlich"], [2000, "Mathillion"]];
 const ligaOf = tp => { let i = 0; LIGA.forEach((l, k) => { if (tp >= l[0]) i = k; }); return i; };
-const RARITY = p => p < .35 ? "häufig" : p < .65 ? "eher selten" : p < .85 ? "selten" : p < .97 ? "sehr selten" : "extrem selten";
 const seltenPts = p => Math.round(50 + 950 * Math.pow(p, 1.5));
-const blitzPts = left => Math.round(100 + 600 * clamp(left / ROUND_TIME, 0, 1));
 
-function buildRounds(seed, n, nBlitz) {
-  const r = rng(seed + "|runden"), used = new Set(), know = new Set(), blitzAt = new Set();
-  while (blitzAt.size < nBlitz) blitzAt.add(1 + Math.floor(r() * (n - 1)));
-  const out = [];
+function buildRounds(seed, n) {
+  const r = rng(seed + "|runden"), used = new Set(), out = [];
   for (let i = 0; i < n; i++) {
     const lvl = i < n * .45 ? 1 : 2;
-    if (blitzAt.has(i)) { out.push(makeBlitz(r, lvl, know)); continue; }
-    let pool = QUESTIONS.filter(q => !used.has(q) && q.lvl === lvl);
-    // nicht zweimal dieselbe Sorte hintereinander
-    const prev = out[out.length - 1], other = pool.filter(q => !prev || q.kind !== prev.kind);
-    if (other.length && r() < .7) pool = other;
-    if (!pool.length) pool = QUESTIONS.filter(q => !used.has(q));
+    let pool = POOL.filter(q => !used.has(q) && q.lvl === lvl);
+    // Abwechslung: nicht zweimal dieselbe Sorte nacheinander
+    const prev = out[out.length - 1], other = pool.filter(q => !prev || q.tag !== prev.tag);
+    if (other.length && r() < .8) pool = other;
+    if (!pool.length) pool = POOL.filter(q => !used.has(q));
     const q = pool[Math.floor(r() * pool.length)]; used.add(q); out.push(q);
   }
   return out;
 }
-/* Wie würde jemand mit Können «skill» antworten? */
-function botPick(Q, skill, u = Math.random()) {
-  const k = 2.4 - 1.6 * skill, idx = Math.min(Q.size - 1, Math.floor(Q.size * Math.pow(u, k)));
+function botPick(Q, skill) {
+  const k = 2.4 - 1.6 * skill, idx = Math.min(Q.size - 1, Math.floor(Q.size * Math.pow(Math.random(), k)));
   return Q.check(Q.sampleRaw(idx));
 }
 
-let G = null;          // laufendes Spiel
-const V = { t: 0, rt: 0, O: { cx: 0, cy: 0, R: 100 }, pulses: [], crowd: [], ambient: [] };
+let G = null;
+const V = { t: 0, O: { cx: 0, cy: 0, R: 0 }, ambient: [] };
 
 function newGame(mode) {
-  const key = dayKey(new Date());
-  const race = mode === "race";
+  const key = dayKey(new Date()), race = mode === "race";
   const seed = race ? "r" + Date.now() + Math.random() : "d" + key;
-  const me = { name: "Du", me: true, col: COLORS[0], total: 0, shown: 0, hist: [], rating: db.rating };
+  const rounds = buildRounds(seed, race ? 8 : 10);
+  const me = { name: "Du", me: true, col: COLORS[0], ans: [], qi: 0, rating: db.rating };
   const players = [me];
   if (race) {
     const names = BOT_NAMES.slice().sort(() => Math.random() - .5), base = clamp(.42 + db.rating / 2500, .42, .9);
-    for (let i = 0; i < 5; i++) players.push({ name: names[i], col: COLORS[i + 1], total: 0, shown: 0, hist: [],
+    for (let i = 0; i < 5; i++) players.push({ name: names[i], col: COLORS[i + 1], ans: [], qi: 0, tq: 0, plan: null,
       skill: clamp(base + (Math.random() - .5) * .3, .3, .95), rating: Math.max(0, Math.round(db.rating + (Math.random() - .5) * 260)) });
   }
-  G = { mode, race, key, seed, official: !race && db.daily[key] == null, players, me,
-    rounds: buildRounds(seed, race ? 8 : 10, race ? 3 : 4), qi: -1, phase: "idle", left: 0, log: [] };
+  G = { mode, race, key, seed, official: !race && db.daily[key] == null, rounds, players, me, phase: "idle", left: QTIME,
+    gems: rounds.map((q, i) => q.pickGem(seed + "|" + i)), fx: [] };
+  for (const p of players) if (!p.me) planBot(p);
   return G;
+}
+function planBot(p) {
+  const Q = G.rounds[p.qi]; if (!Q) { p.plan = null; return; }
+  p.plan = Math.random() < .03 ? null : { at: 2.5 + Math.random() * (6 + (1 - p.skill) * 12), res: botPick(Q, p.skill) };
+}
+/* Mitspielende laufen im eigenen Tempo durch dieselben Fragen */
+function botStep(p, dt) {
+  const n = G.rounds.length;
+  while (dt > 0 && p.qi < n) {
+    const need = (p.plan ? p.plan.at : QTIME) - p.tq;
+    if (dt < need) { p.tq += dt; return; }
+    dt -= need;
+    p.ans[p.qi] = p.plan ? Object.assign({}, p.plan.res, { at: p.plan.at }) : null;
+    p.qi++; p.tq = 0; planBot(p);
+  }
 }
 
 /* ================================================================
@@ -917,14 +890,14 @@ function show(id) {
   $("#game").hidden = id !== null;
 }
 function toTitle() {
-  G = null; V.crowd = []; show("title");
+  if (G) { clearTimeout(G.countT); clearTimeout(G.lobbyT); }
+  G = null; $("#count").hidden = true; show("title");
   const key = dayKey(new Date()), done = db.daily[key];
-  $("#dailyd").textContent = done != null ? "heute: " + pts$(done) + " Punkte" : "Nr. " + dayNo(new Date()) + " · 10 Fragen";
+  $("#dailyd").textContent = done != null ? "heute: " + pts$(done) + " P." : "Nr. " + dayNo(new Date()) + " · 10 Fragen";
   const found = ALBUM.filter(a => db.album[a.key]).length;
   $("#albumd").textContent = found + " / " + ALBUM.length;
-  const li = ligaOf(db.rating);
-  $("#foot").innerHTML = `<span>Liga <b>${LIGA[li][1]}</b> · ${db.rating} TP</span><span>Rennen <b>${db.races}</b> · Siege <b>${db.wins}</b></span><span>Serie <b>${streak()}</b> ${streak() === 1 ? "Tag" : "Tage"}</span>`;
-  $("#b-race").focus({ preventScroll: true });
+  const li = ligaOf(db.rating), st = streak();
+  $("#foot").innerHTML = `<span class="chip">Liga <b>${LIGA[li][1]}</b> · ${db.rating} TP</span><span class="chip">Siege <b>${db.wins}</b> / ${db.races}</span><span class="chip">Serie <b>${st}</b> ${st === 1 ? "Tag" : "Tage"}</span>`;
 }
 function streak() {
   let n = 0; const d = new Date();
@@ -936,481 +909,332 @@ function renderAlbum() {
   const found = ALBUM.filter(a => db.album[a.key]).length;
   $("#albumn").textContent = found + " / " + ALBUM.length;
   $("#albumgrid").innerHTML = ALBUM.map(a => db.album[a.key]
-    ? `<div><div class="l">${esc(a.label)}</div><div class="f">${esc(a.fact)}</div></div>`
-    : `<div class="no"><div class="l">?</div></div>`).join("");
+    ? `<div class="card"><div class="l">◆ ${esc(a.label)}</div><div class="f">${esc(a.fact)}</div></div>`
+    : `<div class="card no"><div class="l">?</div></div>`).join("");
   show("album");
 }
-
-/* ---------- Lobby fürs Rennen ---------- */
 function startRace() {
   newGame("race"); show("lobby");
   const li = ligaOf(db.rating);
-  const L = $("#lobby");
-  L.innerHTML = `<button class="link back" id="lobbyback">← zurück</button><h2 class="h">Rennen</h2>
-    <p class="prose" style="color:var(--dim);margin:0">Liga ${LIGA[li][1]} · 8 Runden à 25 Sekunden</p>
-    <div class="players" id="lp"></div><div class="wait" id="lw">suche Mitspielende …</div>`;
-  $("#lobbyback").onclick = () => { clearTimeout(G && G.lobbyT); toTitle(); };
-  const lp = $("#lp"); let i = 0;
+  $("#lobby").innerHTML = `<button class="link" id="lobbyback">← zurück</button><h2 class="h">Rennen <i>· Liga ${LIGA[li][1]}</i></h2>
+    <p class="prose" style="margin:0;color:var(--dim)">Alle bekommen dieselben 8 Fragen. Wer am seltensten antwortet, gewinnt.</p>
+    <div class="players card" id="lp"></div><div class="wait" id="lw">suche Mitspielende …</div>`;
+  $("#lobbyback").onclick = toTitle;
+  let i = 0;
   const add = () => {
     if (!G || G.mode !== "race") return;
     const p = G.players[i];
-    lp.insertAdjacentHTML("beforeend", `<div class="p"><span class="dot" style="background:${p.col}"></span><span>${esc(p.me ? "Du" : p.name)}</span><span class="r">${LIGA[ligaOf(p.rating)][1]} · ${p.rating} TP</span></div>`);
+    $("#lp").insertAdjacentHTML("beforeend", `<div class="p"><span class="d" style="background:${p.col}"></span><b>${esc(p.name)}</b><span class="r">${LIGA[ligaOf(p.rating)][1]} · ${p.rating} TP</span></div>`);
     SFX.join(); i++;
-    if (i < G.players.length) G.lobbyT = setTimeout(add, 300 + Math.random() * 450);
-    else { $("#lw").textContent = "alle da"; G.lobbyT = setTimeout(countdown, 700); }
+    if (i < G.players.length) G.lobbyT = setTimeout(add, 280 + Math.random() * 420);
+    else { $("#lw").textContent = "alle da – los geht’s"; G.lobbyT = setTimeout(countdown, 800); }
   };
   G.lobbyT = setTimeout(add, 250);
 }
 function startDaily() { newGame("daily"); countdown(); }
 function countdown() {
   if (!G) return;
-  show(null); layoutGame(); prepGameUI();
+  show(null); $("#ask").style.visibility = "hidden"; $("#dock").style.visibility = "hidden";
+  $("#board").hidden = !G.race; renderTop(); renderBoard(); layout(true);
   const el = $("#count"); el.hidden = false; let n = 3;
   const step = () => {
     if (!G) { el.hidden = true; return; }
-    if (n === 0) { el.hidden = true; startRound(); return; }
-    el.innerHTML = `<span>${n}</span>`; SFX.count(n); n--; G.countT = setTimeout(step, 750);
+    if (n === 0) { el.hidden = true; G.phase = "play"; $("#ask").style.visibility = ""; $("#dock").style.visibility = ""; startQuestion(); return; }
+    el.innerHTML = `<span>${n}</span>`; SFX.count(n); n--; G.countT = setTimeout(step, 700);
   };
   step();
 }
-function prepGameUI() {
-  $("#ask").style.visibility = "hidden"; $("#askdock").hidden = true; $("#locked").hidden = true; $("#result").hidden = true;
-  $("#board").hidden = !G.race; renderBoard(); topbar();
-}
 
 /* ================================================================
-   Runden
+   Fragen
    ================================================================ */
-function startRound() {
-  G.qi++;
-  const Q = G.Q = G.rounds[G.qi];
-  G.phase = "ask"; G.left = ROUND_TIME; G.lastSec = ROUND_TIME;
-  G.gem = Q.kind === "blitz" ? null : Q.pickGem(G.seed + "|" + G.qi);
-  for (const p of G.players) { p.ans = null; p.round = null; if (!p.me) planBot(p, Q); }
-  V.crowd = [];
-  const blitz = Q.kind === "blitz";
-  $("#qkind").innerHTML = blitz ? `<span class="tag blitz">Blitz</span> · ${esc(Q.tag)} · je schneller, desto mehr`
-    : `<span class="tag">Selten</span> · je seltener, desto weiter`;
-  $("#qtext").innerHTML = blitz ? Q.html : esc(Q.q);
+function startQuestion() {
+  const me = G.me;
+  if (me.qi >= G.rounds.length) return finish();
+  const Q = G.Q = G.rounds[me.qi];
+  G.left = QTIME; G.lastSec = QTIME;
+  $("#qkind").innerHTML = `<span class="tag ${Q.tag}">${esc(Q.tag)}</span><span>Frage ${me.qi + 1} von ${G.rounds.length}</span>`;
+  $("#qtext").textContent = Q.q;
   $("#qsub").textContent = Q.sub || "";
-  $("#ask").style.visibility = "visible";
-  $("#ask").animate([{ opacity: 0, transform: "translate(-50%, 8px)" }, { opacity: 1, transform: "translate(-50%, 0)" }], { duration: 350, easing: "ease-out" });
-  $("#askdock").hidden = false; $("#locked").hidden = true; $("#result").hidden = true;
-  const inp = $("#inp"); inp.value = ""; inp.disabled = false;
-  const textual = Q.kind === "text" || Q.textInput || Q.neg;
-  inp.inputMode = textual ? "text" : "numeric";
-  inp.placeholder = Q.kind === "text" || Q.textInput ? "Antwort" : "Zahl oder Term";
+  $("#ask").animate([{ opacity: 0, transform: "translate(-50%, 10px) rotate(-.6deg)" }, { opacity: 1, transform: "translate(-50%, 0)" }], { duration: 280, easing: "cubic-bezier(.2,.8,.3,1.2)" });
+  const inp = $("#inp"); inp.value = "";
+  inp.inputMode = Q.kind === "text" ? "text" : "numeric";
+  inp.placeholder = Q.kind === "text" ? "Antwort" : "Zahl oder Term";
   msg("");
-  topbar(); renderBoard();
-  if (!TOUCH || G.qi > 0) inp.focus({ preventScroll: true });
-  SFX.start();
-}
-function planBot(p, Q) {
-  const u = Math.random();
-  if (Q.kind === "blitz") {
-    const T = (3 + (1 - p.skill) * 15) * (.6 + .8 * u) * (Q.lvl === 2 ? 1.25 : 1);
-    p.plan = T > ROUND_TIME - .4 ? null : { at: T, res: { ok: true, key: "b", label: Q.botLabel() } };
-  } else {
-    if (Math.random() < .03) { p.plan = null; return; }
-    p.plan = { at: 2 + u * (7 + (1 - p.skill) * 12), res: botPick(Q, p.skill) };
-  }
+  renderTop(); renderBoard();
+  if (!TOUCH || me.qi > 0) inp.focus({ preventScroll: true });
 }
 function msg(text, cls = "") { const m = $("#msg"); m.textContent = text; m.className = cls; }
 function shake() { const f = $("#form"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); }
-
 function submit(raw) {
-  if (!G || G.phase !== "ask" || G.me.ans) return;
+  if (!G || G.phase !== "play") return;
   raw = raw.trim(); if (!raw) return;
   const Q = G.Q; let res;
-  try { res = Q.check(raw); } catch (e) { msg(/^Unbekanntes Zeichen/.test(e.message) ? "Hier ist eine Zahl gesucht (Terme wie 7·13 gehen auch)." : e.message, "bad"); shake(); SFX.bad(); return; }
+  try { res = Q.check(raw); }
+  catch (e) { msg(/^Unbekanntes Zeichen/.test(e.message) ? "Hier ist eine Zahl gesucht (Terme wie 7·13 gehen auch)." : e.message, "bad"); shake(); SFX.bad(); return; }
   if (!res.ok) {
-    let t;
-    if (Q.kind === "blitz") t = "Leider nein – die Frage bleibt, versuch’s nochmal.";
-    else if (Q.kind === "text") t = "«" + res.label + "» passt hier nicht. Nochmal!";
-    else t = res.label + " passt nicht" + (res.why ? " – " + res.why : "") + ".";
-    msg(t, "bad"); shake(); SFX.bad(); $("#inp").select(); return;
+    msg(Q.kind === "text" ? "«" + res.label + "» passt nicht. Die Frage bleibt – nochmal!" : res.label + " passt nicht" + (res.why && Q.tag !== "Gleichung" ? " (" + res.why + ")" : "") + ". Nochmal!", "bad");
+    shake(); SFX.bad(); $("#inp").select(); return;
   }
-  G.me.ans = Object.assign({}, res, { at: ROUND_TIME - G.left, left: G.left });
-  SFX.lock(); V.pulses.push({ p: G.me, t: 0 });
-  $("#inp").blur(); $("#askdock").hidden = true;
-  const L = $("#locked"); L.hidden = false;
-  L.innerHTML = `<div class="big">${esc(res.label)}</div><div class="s" id="lockt"></div>` +
-    (G.race ? "" : `<button class="btn ghost" id="b-reveal">Auflösen<kbd>↵</kbd></button>`);
-  if (!G.race) $("#b-reveal").onclick = reveal;
-  lockText(); renderBoard();
+  record(Object.assign({}, res, { at: QTIME - G.left }));
 }
-function lockText() {
-  const el = $("#lockt"); if (!el) return;
-  const s = Math.ceil(G.left);
-  el.textContent = G.race ? `eingeloggt · Auflösung in ${s} s` : `eingeloggt · oder warte ${s} s`;
+function record(a) {
+  const me = G.me, i = me.qi;
+  me.ans[i] = a;
+  G.fx.push({ i, t: 0 });
+  if (a) { const k = tierIx(a.p); stamp(TIER[k].n, "t" + k, a.label); SFX.good(k); }
+  else { stamp("Zeit um", "t0", ""); SFX.bad(); }
+  me.qi++;
+  startQuestion();
 }
-function tickAsk(dt) {
+function stamp(text, cls, sub) {
+  const s = $("#stamp"), O = V.O;
+  s.className = cls; s.innerHTML = esc(text) + (sub ? `<small>${esc(sub)}</small>` : "");
+  s.style.left = O.cx + "px"; s.style.top = (O.cy + O.R * .42) + "px";
+  s.getAnimations().forEach(a => a.cancel());
+  s.animate([
+    { opacity: 0, transform: "translate(-50%, -50%) scale(1.7) rotate(-10deg)" },
+    { opacity: 1, transform: "translate(-50%, -50%) scale(1) rotate(-5deg)", offset: .18 },
+    { opacity: 1, transform: "translate(-50%, -50%) scale(1) rotate(-5deg)", offset: .75 },
+    { opacity: 0, transform: "translate(-50%, -62%) scale(.95) rotate(-5deg)" }
+  ], { duration: 1150, easing: "ease-out" });
+}
+function tick(dt) {
   G.left -= dt;
-  const el = ROUND_TIME - G.left;
-  for (const p of G.players) if (!p.me && !p.ans && p.plan && el >= p.plan.at) {
-    p.ans = Object.assign({}, p.plan.res, { at: p.plan.at, left: ROUND_TIME - p.plan.at });
-    V.pulses.push({ p, t: 0 }); SFX.other(); renderBoard();
-  }
+  if (G.race) for (const p of G.players) if (!p.me) { const before = p.qi; botStep(p, dt); if (p.qi !== before) renderBoard(); }
   const sec = Math.ceil(G.left);
-  if (sec !== G.lastSec) { G.lastSec = sec; if (sec <= 5 && sec > 0) SFX.tick(sec); lockText(); }
-  // Die Frage bleibt 25 s stehen. Nur im Rennen geht es früher weiter, wenn wirklich alle fertig sind.
-  if (G.left <= 0 || (G.race && G.players.every(p => p.ans))) reveal();
+  if (sec !== G.lastSec) { G.lastSec = sec; if (sec <= 5 && sec > 0) SFX.tick(sec); }
+  if (G.left <= 0) record(null);
 }
-
-/* ---------- Auflösung ---------- */
-function reveal() {
-  if (!G || G.phase !== "ask") return;
-  G.phase = "reveal"; V.rt = 0;
-  const Q = G.Q, blitz = Q.kind === "blitz";
-  if (!G.me.ans) { $("#inp").blur(); $("#askdock").hidden = true; }
-  const counts = {};
-  G.players.forEach(p => { if (p.ans) counts[p.ans.key] = (counts[p.ans.key] || 0) + 1; });
-  for (const p of G.players) {
-    const a = p.ans;
-    if (!a) { p.round = { pts: 0, f: 0, label: "—", none: true }; continue; }
-    let pts = blitz ? blitzPts(a.left) : seltenPts(a.p);
-    const dup = !blitz && G.race && counts[a.key] > 1;
-    if (dup) pts = Math.round(pts / 2);
-    const f = clamp(pts / 1000, 0, 1);
-    const gem = !!(G.gem && a.key === G.gem.key);
-    if (gem) pts += 500;
-    p.round = { pts, f: gem ? 1.1 : f, label: a.label, dup, gem, time: a.at, p: a.p };
-  }
-  // langweiligste zuerst, beste zuletzt
-  const order = G.players.slice().sort((a, b) => a.round.pts - b.round.pts || (a.me ? 1 : -1));
-  const crowdT = G.race ? 0 : .9;
-  order.forEach((p, i) => { p.round.start = crowdT + i * .7; p.round.landed = false; });
-  G.revealEnd = crowdT + order.length * .7 + .9;
-  G.auto = G.revealEnd + (G.race ? 4.5 : 30);
-  if (!G.race) buildCrowd(Q);
-  // eigenes Ergebnis
-  const me = G.me, r = me.round;
-  G.log.push({ q: blitz ? Q.html.replace(/<[^>]+>/g, "") : Q.q, label: r.label, pts: r.pts, gem: r.gem });
-  if (r.gem) { db.album[G.gem.key] = db.album[G.gem.key] || dayKey(new Date()); save(); }
-  const R = $("#result"); R.hidden = false; $("#locked").hidden = true;
-  let note = "";
-  if (blitz) note = r.none ? `Nicht gelöst. Lösung: <b>${esc(Q.solution)}</b>` : `Richtig nach ${r.time.toFixed(1).replace(".", ",")} s.`;
-  else if (r.none) note = `Keine Antwort. Selten wäre z. B. <b>${esc(Q.rareExample(Math.random()))}</b> gewesen.`;
-  else note = `<b>${RARITY(r.p)}</b>` + (r.dup ? " · doppelt genannt, halbe Punkte" : "");
-  if (!G.race && V.crowdInfo) note += "<br>" + V.crowdInfo;
-  let extra = "";
-  if (G.gem) extra = r.gem ? `<div class="fact">Mathillion! ${esc(G.gem.fact)}</div>` : `<div>Die Mathillion war <b>${esc(G.gem.label)}</b>: <span class="fact">${esc(G.gem.fact)}</span></div>`;
-  else if (Q.fact) extra = `<div class="fact">${esc(Q.fact)}</div>`;
-  const last = G.qi === G.rounds.length - 1;
-  R.innerHTML = `<div class="line"><span class="ans">${esc(r.label)}</span><span class="pts ${r.gem ? "gold" : ""}" id="mypts">+0</span></div>
-    <div class="note">${note}${extra ? "<br>" + extra : ""}</div>
-    <button class="btn" id="b-next">${last ? "Zum Ergebnis" : "Nächste Frage"}<kbd>↵</kbd></button>
-    <div class="bar"><i id="autobar"></i></div>`;
-  $("#b-next").onclick = nextRound;
-  renderBoard();
-}
-function buildCrowd(Q) {
-  V.crowd = []; V.crowdInfo = "";
-  const blitz = Q.kind === "blitz", n = 160, counts = new Map();
-  let faster = 0, tot = 0;
-  for (let i = 0; i < n; i++) {
-    const skill = .3 + Math.random() * .55;
-    let pts, label;
-    if (blitz) {
-      const T = (3 + (1 - skill) * 15) * (.6 + .8 * Math.random()) * (Q.lvl === 2 ? 1.25 : 1);
-      if (T > ROUND_TIME) { pts = 0; } else { pts = blitzPts(ROUND_TIME - T); tot++; if (G.me.ans && T > G.me.ans.at) faster++; }
-    } else {
-      const res = botPick(Q, skill); pts = seltenPts(res.p); label = res.label;
-      counts.set(label, (counts.get(label) || 0) + 1);
-    }
-    if (i < 90) V.crowd.push({ f: clamp(pts / 1000, 0, 1), a: Math.random() * Math.PI * 2, d: Math.random() * .5 });
-  }
-  if (blitz) { if (G.me.ans) V.crowdInfo = `Schneller als rund ${Math.round(100 * faster / n)} % (Schätzung).`; }
-  else {
-    const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
-    V.crowdInfo = "Am häufigsten genannt (Schätzung): " + top.map(([l, c]) => `${esc(l)} <span class="mono">${Math.round(100 * c / n)} %</span>`).join(" · ") + ".";
-  }
-}
-function tickReveal(dt) {
-  V.rt += dt;
-  for (const p of G.players) {
-    const r = p.round;
-    if (!r.landed && V.rt >= r.start + .8) {
-      r.landed = true; p.total += r.pts; p.hist.push({ f: r.f, gem: r.gem });
-      if (r.gem) SFX.gem(); else if (!r.none) SFX.land(r.f, p.me);
-      if (p.me) countUp($("#mypts"), r.pts);
-      renderBoard();
-    }
-  }
-  G.auto -= dt;
-  const bar = $("#autobar");
-  if (bar && V.rt > G.revealEnd) bar.style.width = clamp(100 * (1 - G.auto / ((G.race ? 4.5 : 30) + 0.001)) + 0, 0, 100) + "%";
-  if (G.auto <= 0) nextRound();
-}
-function countUp(el, to) {
-  if (!el) return; const t0 = performance.now();
-  const step = now => { const k = clamp((now - t0) / 600, 0, 1); el.textContent = "+" + pts$(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
-  requestAnimationFrame(step);
-}
-function nextRound() {
-  if (!G || G.phase !== "reveal") return;
-  // noch fliegende Punkte sofort landen lassen
-  for (const p of G.players) if (!p.round.landed) { p.round.landed = true; p.total += p.round.pts; p.hist.push({ f: p.round.f, gem: p.round.gem }); }
-  if (G.qi >= G.rounds.length - 1) return endGame();
-  startRound();
-}
-
-/* ---------- Kopfzeile & Rangliste ---------- */
-function topbar() {
+function renderTop() {
   if (!G) return;
-  const n = G.rounds.length, i = Math.max(0, G.qi) + 1;
-  $("#tb-left").innerHTML = (G.race ? "Rennen" : '<span class="long">Tagesrunde </span>Nr. ' + dayNo(new Date())) + ` · <b>${i} / ${n}</b>`;
-  $("#tb-right").innerHTML = `<b>${pts$(G.me.total)}</b> Punkte`;
+  $("#tb-mode").innerHTML = G.race ? "Rennen<small>Liga " + LIGA[ligaOf(db.rating)][1] + "</small>" : "Tagesrunde<small>Nr. " + dayNo(new Date()) + "</small>";
+  $("#pips").innerHTML = G.rounds.map((_, i) => {
+    const a = G.me.ans[i];
+    if (i < G.me.qi) return a ? `<i class="done t${tierIx(a.p)}" title="${esc(TIER[tierIx(a.p)].n)}"></i>` : `<i class="miss"></i>`;
+    return `<i class="${i === G.me.qi && G.phase === "play" ? "now" : ""}"></i>`;
+  }).join("");
   $("#mute").textContent = db.sound ? "Ton" : "Ton aus";
 }
 function renderBoard() {
-  topbar();
   if (!G || !G.race) return;
-  const rows = G.players.slice().sort((a, b) => b.total - a.total);
-  $("#board").innerHTML = rows.map(p => {
-    let st = "";
-    if (G.phase === "ask") st = p.ans ? "✓ fertig" : "tippt …";
-    else if (G.phase === "reveal" && p.round && p.round.landed) st = p.round.none ? "keine Antwort" : `${p.round.label} · +${pts$(p.round.pts)}${p.round.dup ? " ½" : ""}`;
-    return `<div class="row ${p.me ? "me" : ""}"><span class="dot" style="background:${p.col}"></span><span class="nm">${esc(p.name)}<span class="st">${esc(st)}</span></span><span class="sc">${pts$(p.total)}</span></div>`;
-  }).join("");
+  const n = G.rounds.length;
+  $("#board").innerHTML = `<h4>MITSPIELENDE</h4>` + G.players.map(p => `<div class="row ${p.me ? "me" : ""}">
+    <div class="nm"><span class="d" style="background:${p.col}"></span>${esc(p.name)}<span class="s">${Math.min(p.qi, n)}/${n}</span></div>
+    <div class="prog"><i style="width:${100 * Math.min(p.qi, n) / n}%"></i></div></div>`).join("");
 }
 
-/* ---------- Ende ---------- */
-function endGame() {
+/* ================================================================
+   Ende: Punkte, Rangliste und alle Lösungen
+   ================================================================ */
+function finish() {
   G.phase = "end";
-  const E = $("#endbody");
+  $("#stamp").getAnimations().forEach(a => a.cancel());
+  if (G.race) for (const p of G.players) if (!p.me) botStep(p, 1e9);
+  const n = G.rounds.length;
+  for (const p of G.players) { p.pts = []; p.gemHit = []; p.total = 0; }
+  for (let i = 0; i < n; i++) {
+    const counts = {};
+    G.players.forEach(p => { const a = p.ans[i]; if (a) counts[a.key] = (counts[a.key] || 0) + 1; });
+    for (const p of G.players) {
+      const a = p.ans[i]; let v = 0, gem = false, dup = false;
+      if (a) {
+        v = seltenPts(a.p);
+        dup = G.race && counts[a.key] > 1; if (dup) v = Math.round(v / 2);
+        gem = !!(G.gems[i] && a.key === G.gems[i].key); if (gem) v += 500;
+      }
+      p.pts[i] = { v, gem, dup }; p.total += v;
+      if (p.me && gem) db.album[G.gems[i].key] = db.album[G.gems[i].key] || dayKey(new Date());
+    }
+  }
+  save();
+  const E = $("#endbody"), me = G.me, found = me.pts.filter(x => x.gem).length;
+  let head = "";
   if (G.race) {
-    const rank = G.players.slice().sort((a, b) => b.total - a.total), place = rank.indexOf(G.me);
-    const delta = [30, 20, 10, 0, -5, -10][place], before = db.rating, liBefore = ligaOf(before);
+    const rank = G.players.slice().sort((a, b) => b.total - a.total), place = rank.indexOf(me);
+    const delta = [30, 20, 10, 0, -5, -10][place], liBefore = ligaOf(db.rating);
     db.rating = Math.max(0, db.rating + delta); db.races++; if (place === 0) db.wins++; save();
     const li = ligaOf(db.rating), next = LIGA[li + 1];
     const prog = next ? (db.rating - LIGA[li][0]) / (next[0] - LIGA[li][0]) : 1;
-    const head = place === 0 ? "Sieg." : place < 3 ? `Platz ${place + 1}.` : `Platz ${place + 1}.`;
-    const sub = place === 0 ? "Niemand hat seltener gedacht als du." : place < 3 ? "Knapp – aufs Treppchen hat’s gereicht." : "Nächstes Mal seltener denken.";
-    E.innerHTML = `<h2 class="h">${head} <i>${sub}</i></h2>
-      <div class="stat"><div>PUNKTE<b>${pts$(G.me.total)}</b></div><div>PLATZ<b>${place + 1} / 6</b></div><div>LIGA-PUNKTE<b class="${delta > 0 ? "acc" : ""}">${delta > 0 ? "+" : ""}${delta}</b></div></div>
-      <table class="rank">${rank.map((p, i) => `<tr class="${p.me ? "me" : ""}"><td class="pl">${i + 1}.</td><td>${esc(p.name)} <span class="sub">${LIGA[ligaOf(p.rating)][1]}</span></td><td class="pt">${pts$(p.total)}</td></tr>`).join("")}</table>
-      <div class="liga">Liga <b>${LIGA[li][1]}</b> · ${db.rating} TP${li !== liBefore ? (li > liBefore ? " · <b>aufgestiegen!</b>" : " · abgestiegen") : ""}
-        <div class="track"><i style="width:${(prog * 100).toFixed(1)}%"></i></div>${next ? `noch ${next[0] - db.rating} TP bis ${next[1]}` : "höchste Liga"}</div>
+    head = `<h2 class="h">${place === 0 ? "Sieg!" : "Platz " + (place + 1) + "."} <i>${place === 0 ? "Niemand hat seltener gedacht." : place < 3 ? "Aufs Treppchen hat’s gereicht." : "Nächstes Mal seltener denken."}</i></h2>
+      <div class="stats card"><div>PUNKTE<b>${pts$(me.total)}</b></div><div>PLATZ<b>${place + 1} / 6</b></div><div>LIGA-PUNKTE<b class="${delta > 0 ? "acc" : ""}">${delta > 0 ? "+" : ""}${delta}</b></div><div>MATHILLIONS<b>${found}</b></div></div>
+      <table class="rank card">${rank.map((p, i) => `<tr class="${p.me ? "me" : ""}"><td class="pl">${i + 1}.</td><td><span style="color:${p.col}">●</span> ${esc(p.name)} <span class="sub">${LIGA[ligaOf(p.rating)][1]}</span></td><td class="pt">${pts$(p.total)}</td></tr>`).join("")}</table>
+      <div class="liga card">Liga <b>${LIGA[li][1]}</b> · ${db.rating} TP${li > liBefore ? " · <b style='color:var(--acc)'>aufgestiegen!</b>" : li < liBefore ? " · abgestiegen" : ""}
+        <div class="track"><i style="width:${(prog * 100).toFixed(1)}%"></i></div><small>${next ? "noch " + (next[0] - db.rating) + " TP bis " + next[1] : "höchste Liga"}</small></div>
       <div class="row-btns"><button class="btn" id="e-again">Nochmal<kbd>↵</kbd></button><button class="btn ghost" id="e-menu">Menü</button></div>`;
-    if (place === 0) SFX.win(); else SFX.end();
-    $("#e-again").onclick = startRace;
+    place === 0 ? SFX.win() : SFX.end();
   } else {
-    const total = G.me.total, official = G.official;
-    if (official) { db.daily[G.key] = total; save(); }
-    const marks = G.log.map(l => l.gem ? "◆" : l.pts >= 700 ? "■" : l.pts >= 350 ? "▪" : l.pts > 0 ? "·" : "×").join(" ");
-    const share = `Mathillion Nr. ${dayNo(new Date())}: ${pts$(total)} Punkte\n${marks}\nlemmamathe.ch/mathillion`;
-    E.innerHTML = `<h2 class="h">Tagesrunde Nr. ${dayNo(new Date())}. <i>${pts$(total)} Punkte.</i></h2>
-      ${official ? "" : `<p class="prose" style="color:var(--dim)">Heute schon gespielt – diese Runde zählt nicht (gewertet: ${pts$(db.daily[G.key])}).</p>`}
-      <table class="rank">${G.log.map((l, i) => `<tr><td class="pl">${i + 1}.</td><td>${esc(l.q)}<div class="sub mono">${esc(l.label)}${l.gem ? " · Mathillion" : ""}</div></td><td class="pt">${pts$(l.pts)}</td></tr>`).join("")}</table>
-      <p class="mono" style="color:var(--dim);margin-top:1.2rem;font-size:.85rem">${marks}</p>
+    if (G.official) { db.daily[G.key] = me.total; save(); }
+    const marks = G.rounds.map((_, i) => me.pts[i].gem ? "💎" : me.ans[i] ? SHARE[tierIx(me.ans[i].p)] : "✖️").join("");
+    G.share = `Mathillion Nr. ${dayNo(new Date())} · ${pts$(me.total)} Punkte\n${marks}\nlemmamathe.ch/mathillion`;
+    head = `<h2 class="h">Tagesrunde Nr. ${dayNo(new Date())} <i>· ${pts$(me.total)} Punkte</i></h2>
+      ${G.official ? "" : `<p class="prose" style="color:var(--dim)">Heute schon gespielt – gewertet bleibt ${pts$(db.daily[G.key])}.</p>`}
+      <div class="stats card"><div>PUNKTE<b>${pts$(me.total)}</b></div><div>SEHR SELTEN+<b>${me.ans.filter(a => a && a.p >= .85).length}</b></div><div>MATHILLIONS<b>${found}</b></div><div>SERIE<b>${streak()}</b></div></div>
+      <p class="mono" style="font-size:1.3rem;letter-spacing:.1em">${marks}</p>
       <div class="row-btns"><button class="btn" id="e-share">Ergebnis kopieren</button><button class="btn ghost" id="e-menu">Menü<kbd>↵</kbd></button></div>`;
     SFX.end();
-    $("#e-share").onclick = async () => { try { await navigator.clipboard.writeText(share); $("#e-share").textContent = "Kopiert ✓"; } catch { prompt("Zum Kopieren:", share); } };
   }
-  $("#e-menu").onclick = toTitle;
-  show("end");
+  const legend = `<div class="legend">${TIER.map((t, k) => `<span class="tier t${k}">${t.n}</span>`).join("")}<span class="tier tg">◆ Mathillion</span></div>`;
+  const qa = G.rounds.map((Q, i) => {
+    const a = me.ans[i], pt = me.pts[i], gem = G.gems[i];
+    const mine = a ? `<span class="a">${esc(a.label)}</span><span class="tier t${tierIx(a.p)}">${TIER[tierIx(a.p)].n}</span>${pt.dup ? `<span class="sub">doppelt – halbe Punkte</span>` : ""}`
+      : `<span class="a" style="color:var(--dim)">keine Antwort</span>`;
+    const others = G.race ? `<div class="others">${G.players.filter(p => !p.me).map(p => { const b = p.ans[i]; return `<span>${esc(p.name)}: ${b ? `<em class="t${tierIx(b.p)}">${esc(b.label)}</em>${p.pts[i].dup ? " ½" : ""}${p.pts[i].gem ? " ◆" : ""}` : "–"}</span>`; }).join("")}</div>` : "";
+    const gm = gem ? `<div class="gem">◆ Die Mathillion war <b>${esc(gem.label)}</b>${pt.gem ? " – <b style='color:var(--acc)'>gefunden!</b>" : ""}. ${esc(gem.fact)}</div>` : "";
+    return `<article class="qa card"><div class="qh"><span class="no">${String(i + 1).padStart(2, "0")}</span><h4>${esc(Q.q)}</h4></div>
+      <div class="mine">${mine}<span class="pts">+${pts$(pt.v)}</span></div>${others}${gm}
+      <details data-i="${i}"><summary>Alle ${Q.size} richtigen Antworten ansehen</summary><div class="sol"></div></details></article>`;
+  }).join("");
+  E.innerHTML = head + `<h3 class="sec">Alle Lösungen</h3><p class="prose" style="margin:0;color:var(--dim)">Jede richtige Antwort, gefärbt nach Seltenheit. Deine ist dunkel umrandet.</p>` + legend + qa +
+    `<div class="row-btns"><button class="btn ghost" id="e-menu2">Zum Menü</button></div>`;
+  E.querySelectorAll("details").forEach(d => d.addEventListener("toggle", () => {
+    const box = d.querySelector(".sol"); if (!d.open || box.childElementCount) return;
+    const i = +d.dataset.i, Q = G.rounds[i], myKey = me.ans[i] && me.ans[i].key, gk = G.gems[i] && G.gems[i].key;
+    box.innerHTML = allAnswers(Q).map(x => `<span class="t${tierIx(x.p)}${x.key === myKey ? " me" : ""}${x.key === gk ? " gm" : ""}">${x.key === gk ? "◆ " : ""}${esc(x.label)}</span>`).join("");
+  }));
+  $("#e-menu").onclick = toTitle; $("#e-menu2").onclick = toTitle;
+  if ($("#e-again")) $("#e-again").onclick = startRace;
+  if ($("#e-share")) $("#e-share").onclick = async () => { try { await navigator.clipboard.writeText(G.share); $("#e-share").textContent = "Kopiert ✓"; } catch { prompt("Zum Kopieren:", G.share); } };
+  show("end"); $("#s-end").scrollTop = 0;
 }
 
 /* ================================================================
    Ton
    ================================================================ */
 const SFX = {
-  lock() { tone(660, .09, "sine", .12); tone(990, .16, "sine", .08, .06); },
-  other() { tone(520 + Math.random() * 120, .05, "sine", .03); },
+  good(k) { const b = 420 + k * 130; tone(b, .12, "sine", .12); tone(b * 1.5, .2, "sine", .08, .07); if (k >= 3) tone(b * 2, .25, "triangle", .06, .14); },
   bad() { tone(190, .16, "triangle", .09, 0, .7); },
   tick(s) { tone(s <= 3 ? 1100 : 900, .04, "square", .025); },
-  land(f, me) { const b = 260 + f * 620; tone(b, .28, "sine", me ? .14 : .06); tone(b * 1.5, .3, "sine", me ? .06 : .02, .05); },
-  gem() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .45, "triangle", .11, i * .07)); },
-  start() { tone(440, .1, "sine", .07); tone(660, .16, "sine", .07, .08); },
   count(n) { tone(n === 1 ? 880 : 660, .1, "sine", .1); },
   join() { tone(700 + Math.random() * 200, .06, "sine", .05); },
   win() { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, .3, "triangle", .1, i * .1)); },
-  end() { [523, 392, 330, 262].forEach((f, i) => tone(f, .35, "sine", .08, i * .12)); }
+  end() { [392, 523, 659].forEach((f, i) => tone(f, .3, "sine", .08, i * .12)); }
 };
 
 /* ================================================================
-   Bühne: Polardiagramm. Mitte = häufig, aussen = selten.
+   Bühne: Karopapier und Seltenheits-Scheibe
    ================================================================ */
 const cv = $("#stage"), ctx = cv.getContext("2d");
-let CW = 0, CH = 0, DPR = 1;
+let CW = 0, CH = 0;
 function resize() {
-  DPR = Math.min(2, devicePixelRatio || 1); CW = innerWidth; CH = innerHeight;
-  cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  layoutGame(true);
+  const dpr = Math.min(2, devicePixelRatio || 1); CW = innerWidth; CH = innerHeight;
+  cv.width = Math.round(CW * dpr); cv.height = Math.round(CH * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  layout(true);
 }
 function target() {
   if ($("#game").hidden) {
-    const wide = CW > 860;
-    return wide ? { cx: CW * .7, cy: CH * .5, R: Math.min(CH * .44, CW * .3) } : { cx: CW * .78, cy: CH * .3, R: Math.min(CW * .55, CH * .3) };
+    return CW > 900 ? { cx: CW * .72, cy: CH * .5, R: Math.min(CH * .42, CW * .26) } : { cx: CW * .86, cy: CH * .17, R: Math.min(CW * .42, 190) };
   }
   const a = $("#ask").getBoundingClientRect(), d = $("#dock").getBoundingClientRect();
-  const top = a.bottom + 14, bot = d.top - 14, side = CW > 980 ? 2 * 250 : 40;
-  return { cx: CW / 2, cy: (top + bot) / 2, R: Math.max(70, Math.min((bot - top) / 2, (CW - side) / 2)) };
+  const top = a.bottom + 18, bot = d.top - 18, side = CW > 1000 ? 2 * 260 : 30;
+  return { cx: CW / 2, cy: (top + bot) / 2, R: Math.max(60, Math.min((bot - top) / 2, (CW - side) / 2)) };
 }
-function layoutGame(snap) {
+function layout(snap) {
   const t = target(), O = V.O;
   if (snap || !O.R) Object.assign(O, t);
-  else { O.cx = lerp(O.cx, t.cx, .14); O.cy = lerp(O.cy, t.cy, .14); O.R = lerp(O.R, t.R, .14); }
+  else { O.cx = lerp(O.cx, t.cx, .15); O.cy = lerp(O.cy, t.cy, .15); O.R = lerp(O.R, t.R, .15); }
 }
-const angOf = (i, n) => Math.PI / 2 + i * Math.PI * 2 / n;
-const easeOutBack = k => { const c = 1.5; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
-const CSS = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const INK = "239,235,227";
+const easeOutBack = k => { const c = 1.6; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+function haloText(t, x, y) { ctx.lineWidth = 4; ctx.strokeStyle = "#fbfaf6"; ctx.lineJoin = "round"; ctx.strokeText(t, x, y); ctx.fillText(t, x, y); }
 
 function draw() {
   ctx.clearRect(0, 0, CW, CH);
-  const O = V.O, { cx, cy, R } = O, r0 = R * .14, rOf = f => r0 + clamp(f, 0, 1.12) * (R * .86 - r0);
-  const idle = !G || G.phase === "idle" || G.phase === "end";
-  const rot = idle ? V.t * .05 : 0;
-
-  // Raster aus feinen Punkten
-  ctx.fillStyle = `rgba(${INK},.045)`;
-  for (let x = 14; x < CW; x += 28) for (let y = 14; y < CH; y += 28) ctx.fillRect(x, y, 1, 1);
-
-  // Ringe
+  // Karopapier
   ctx.lineWidth = 1;
-  [.25, .5, .75, 1].forEach(f => {
-    ctx.strokeStyle = `rgba(${INK},${f === 1 ? .22 : .1})`;
-    ctx.beginPath(); ctx.arc(cx, cy, rOf(f), 0, Math.PI * 2); ctx.stroke();
-  });
-  // Mathillion-Ring
-  ctx.save(); ctx.setLineDash([2, 5]); ctx.strokeStyle = "rgba(242,201,76,.35)";
-  ctx.beginPath(); ctx.arc(cx, cy, rOf(1.1), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-  // Winkelskala
-  for (let k = 0; k < 72; k++) {
-    const a = rot + k * Math.PI / 36, l = k % 6 === 0 ? 7 : 3, rr = rOf(1);
-    ctx.strokeStyle = `rgba(${INK},${k % 6 === 0 ? .3 : .14})`;
-    ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); ctx.lineTo(cx + Math.cos(a) * (rr + l), cy + Math.sin(a) * (rr + l)); ctx.stroke();
+  for (let x = .5; x < CW; x += 22) { ctx.strokeStyle = Math.round(x / 22) % 5 === 0 ? "rgba(45,108,223,.11)" : "rgba(45,108,223,.055)"; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, CH); ctx.stroke(); }
+  for (let y = .5; y < CH; y += 22) { ctx.strokeStyle = Math.round(y / 22) % 5 === 0 ? "rgba(45,108,223,.11)" : "rgba(45,108,223,.055)"; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(CW, y); ctx.stroke(); }
+
+  const { cx, cy, R } = V.O, r0 = R * .17, rOf = p => r0 + clamp(p, 0, 1) * (R - r0);
+  const playing = G && G.phase === "play", n = G ? G.rounds.length : 10;
+  // Bänder der Seltenheit
+  for (let k = TIER.length - 1; k >= 0; k--) {
+    const ro = rOf(Math.min(1, TIER[k].p));
+    ctx.beginPath(); ctx.arc(cx, cy, ro, 0, Math.PI * 2);
+    ctx.fillStyle = "#fbfaf6"; ctx.fill(); ctx.fillStyle = TIER[k].c + "24"; ctx.fill();
   }
-  // Beschriftung der Ringe
-  if (R > 110) {
-    ctx.font = "10px CMUT, monospace"; ctx.fillStyle = `rgba(${INK},.32)`; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
-    // zwischen zwei Speichen, damit nichts mit den Namen kollidiert
-    const la = -Math.PI / 3, lc = Math.cos(la), ls = Math.sin(la);
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    [.25, .5, .75, 1].forEach(f => { const rr = rOf(f); ctx.fillStyle = "#0d0d0f"; ctx.fillRect(cx + lc * rr - 13, cy + ls * rr - 6, 26, 12); ctx.fillStyle = `rgba(${INK},.32)`; ctx.fillText(String(f * 1000), cx + lc * rr, cy + ls * rr); });
-    ctx.fillStyle = "rgba(242,201,76,.5)"; ctx.textAlign = "left"; ctx.fillText("MATHILLION", cx + lc * rOf(1.1) + 6, cy + ls * rOf(1.1) - 4);
+  // Grenzlinien
+  TIER.forEach((t, k) => { ctx.strokeStyle = t.c; ctx.lineWidth = k === TIER.length - 1 ? 2.5 : 1.2; ctx.beginPath(); ctx.arc(cx, cy, rOf(Math.min(1, t.p)), 0, Math.PI * 2); ctx.stroke(); });
+  ctx.lineWidth = 2; ctx.strokeStyle = "#141414"; ctx.beginPath(); ctx.arc(cx, cy, R + 4, 0, Math.PI * 2); ctx.stroke();
+  // Winkelskala aussen
+  for (let k = 0; k < 60; k++) {
+    const a = k * Math.PI / 30 + (G ? 0 : V.t * .04), l = k % 5 === 0 ? 8 : 4;
+    ctx.strokeStyle = "#141414"; ctx.lineWidth = k % 5 === 0 ? 1.6 : 1;
+    ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * (R + 4), cy + Math.sin(a) * (R + 4)); ctx.lineTo(cx + Math.cos(a) * (R + 4 + l), cy + Math.sin(a) * (R + 4 + l)); ctx.stroke();
+  }
+  // Beschriftung der Bänder (zwischen zwei Antwort-Speichen)
+  if (R > 120) {
+    const la = -Math.PI / 2 + Math.PI / n;
+    ctx.font = "10px CMUT, monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    TIER.forEach((t, k) => {
+      const p0 = k ? TIER[k - 1].p : 0, mid = rOf((p0 + Math.min(1, t.p)) / 2);
+      if (k === 4 && R < 200) return;
+      ctx.fillStyle = t.c; haloText(t.n.toUpperCase(), cx + Math.cos(la) * mid, cy + Math.sin(la) * mid);
+    });
   }
   // Mitte
-  ctx.strokeStyle = `rgba(${INK},.25)`; ctx.beginPath(); ctx.arc(cx, cy, r0, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cx, cy, r0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-  if (idle) return drawAmbient(cx, cy, rOf, r0);
+  if (!G || G.phase !== "play" && G.phase !== "idle") { if (!G) drawAmbient(cx, cy, rOf); return; }
 
-  const n = G.players.length, ask = G.phase === "ask";
-  // Radar-Strahl
-  if (ask) {
-    const a = V.t * 1.1;
-    const g = ctx.createConicGradient ? ctx.createConicGradient(a - .9, cx, cy) : null;
-    if (g) {
-      g.addColorStop(0, "rgba(255,90,31,0)"); g.addColorStop(.143, "rgba(255,90,31,.07)"); g.addColorStop(.1431, "rgba(255,90,31,0)"); g.addColorStop(1, "rgba(255,90,31,0)");
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, rOf(1), 0, Math.PI * 2); ctx.fill();
-    }
-    // Zeit als Bogen um die Mitte
-    const k = clamp(G.left / ROUND_TIME, 0, 1), urgent = G.left <= 5;
-    ctx.lineWidth = 2; ctx.strokeStyle = urgent ? "#ff5a1f" : `rgba(${INK},.85)`;
-    ctx.beginPath(); ctx.arc(cx, cy, r0, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1;
-    ctx.fillStyle = urgent ? "#ff5a1f" : `rgb(${INK})`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.font = `${Math.round(r0 * .78)}px CMUT, monospace`; ctx.fillText(String(Math.max(0, Math.ceil(G.left))), cx, cy + 1);
-  } else if (G.phase === "reveal") {
-    ctx.fillStyle = `rgba(${INK},.5)`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.font = `${Math.round(r0 * .32)}px CMU, serif`; ctx.fillText(G.Q.kind === "blitz" ? "schnell" : "häufig", cx, cy);
+  // Zeitbogen
+  const k = clamp(G.left / QTIME, 0, 1), urgent = G.left <= 5 && playing;
+  if (playing) {
+    ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.strokeStyle = urgent ? "#ff4f1f" : "#141414";
+    ctx.beginPath(); ctx.arc(cx, cy, r0 - 7, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); ctx.stroke(); ctx.lineCap = "butt";
   }
+  ctx.fillStyle = urgent ? "#ff4f1f" : "#141414"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = `700 ${Math.round(r0 * .62)}px CMU, serif`; ctx.fillText(playing ? String(Math.max(0, Math.ceil(G.left))) : "", cx, cy + 2);
 
-  // Menge (nur allein): geschätzte Antworten der anderen
-  if (G.phase === "reveal" && V.crowd.length) {
-    for (const c of V.crowd) {
-      const k = clamp((V.rt - c.d) / .5, 0, 1); if (!k) continue;
-      const rr = lerp(r0, rOf(c.f), easeOutBack(k));
-      ctx.fillStyle = `rgba(${INK},${.28 * k})`;
-      ctx.beginPath(); ctx.arc(cx + Math.cos(c.a) * rr, cy + Math.sin(c.a) * rr, 1.8, 0, Math.PI * 2); ctx.fill();
-    }
+  // Speiche der aktuellen Frage
+  const me = G.me, angOf = i => -Math.PI / 2 + i * Math.PI * 2 / n;
+  if (playing) {
+    const a = angOf(me.qi);
+    ctx.setLineDash([4, 5]); ctx.strokeStyle = "rgba(20,20,20,.45)"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); ctx.stroke(); ctx.setLineDash([]);
   }
-
-  G.players.forEach((p, i) => {
-    const a = angOf(i, n), ca = Math.cos(a), sa = Math.sin(a);
-    // Speiche
-    if (G.race) { ctx.strokeStyle = `rgba(${INK},.06)`; ctx.beginPath(); ctx.moveTo(cx + ca * r0, cy + sa * r0); ctx.lineTo(cx + ca * rOf(1), cy + sa * rOf(1)); ctx.stroke(); }
-    // frühere Runden
-    p.hist.forEach((h, k) => {
-      const aa = a + (k - (G.rounds.length - 1) / 2) * .045, rr = rOf(h.f);
-      ctx.globalAlpha = .38; ctx.fillStyle = h.gem ? "#f2c94c" : p.col;
-      ctx.beginPath(); ctx.arc(cx + Math.cos(aa) * rr, cy + Math.sin(aa) * rr, 2.3, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
-    });
-    let rr = r0 + 12, filled = !!p.ans, label = null, sub = null, landed = false;
-    if (G.phase === "reveal" && p.round) {
-      const r = p.round, k = clamp((V.rt - r.start) / .8, 0, 1);
-      rr = lerp(r0 + 12, rOf(r.f), r.none ? 0 : easeOutBack(k));
-      landed = r.landed;
-      if (k > 0 && !r.none) {
-        ctx.strokeStyle = p.col; ctx.globalAlpha = .45; ctx.beginPath(); ctx.moveTo(cx + ca * (r0 + 12), cy + sa * (r0 + 12)); ctx.lineTo(cx + ca * rr, cy + sa * rr); ctx.stroke(); ctx.globalAlpha = 1;
-      }
-      if (landed) { label = r.label; sub = r.none ? "" : "+" + pts$(r.pts) + (r.dup ? " · doppelt" : "") + (r.gem ? " · Mathillion" : ""); filled = !r.none; }
-      if (r.gem && landed) {
-        const g = (V.t * 1.5) % 1; ctx.strokeStyle = `rgba(242,201,76,${1 - g})`; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(cx + ca * rr, cy + sa * rr, 8 + g * 22, 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1;
-      }
+  // meine Antworten
+  for (let i = 0; i < me.qi; i++) {
+    const a = me.ans[i], ang = angOf(i), fx = G.fx.find(f => f.i === i), e = fx ? easeOutBack(clamp(fx.t / .7, 0, 1)) : 1;
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    if (!a) {
+      ctx.strokeStyle = "#999"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx + ca * (r0 + 10), cy + sa * (r0 + 10), 4, 0, Math.PI * 2); ctx.stroke(); continue;
     }
-    const x = cx + ca * rr, y = cy + sa * rr, rad = p.me ? 6.5 : 5;
-    ctx.fillStyle = p.round && p.round.gem && landed ? "#f2c94c" : p.col; ctx.strokeStyle = p.col; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); filled ? ctx.fill() : (ctx.fillStyle = "#0d0d0f", ctx.fill(), ctx.stroke()); ctx.lineWidth = 1;
-    // Puls beim Einloggen
-    for (const pu of V.pulses) if (pu.p === p) {
-      ctx.strokeStyle = p.col; ctx.globalAlpha = Math.max(0, 1 - pu.t / .7);
-      ctx.beginPath(); ctx.arc(x, y, rad + pu.t * 28, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
-    }
-    // Beschriftung
-    const lx = x + ca * 14, ly = y + sa * 14, right = ca > .25, left = ca < -.25;
-    ctx.textAlign = right ? "left" : left ? "right" : "center";
-    const below = sa > .3;
-    if (G.phase === "ask") {
-      if (G.race || !p.me) {
-        ctx.font = "13px CMU, serif"; ctx.fillStyle = p.me ? p.col : `rgba(${INK},.7)`; ctx.textBaseline = below ? "top" : "bottom";
-        ctx.fillText(p.name + (p.ans ? "  ✓" : ""), lx, ly + (below ? 2 : -2));
-      }
-    } else if (label != null) {
-      ctx.textBaseline = below ? "top" : "bottom";
-      const what = G.Q.kind === "blitz" && !p.round.none ? p.round.time.toFixed(1).replace(".", ",") + " s" : label;
-      const l1 = p.me || !G.race ? what : p.name + " · " + what;
-      ctx.font = (p.me ? "15px" : "13px") + " CMUT, monospace"; ctx.fillStyle = p.me ? p.col : `rgba(${INK},.85)`;
-      const y1 = ly + (below ? 2 : -18);
-      ctx.fillText(l1, lx, below ? y1 : y1);
-      ctx.font = "11px CMUT, monospace"; ctx.fillStyle = p.round.gem ? "#f2c94c" : `rgba(${INK},.5)`;
-      ctx.fillText(sub, lx, below ? y1 + 17 : y1 + 16);
-    }
-  });
+    const rr = lerp(r0, rOf(a.p), e), x = cx + ca * rr, y = cy + sa * rr, col = TIER[tierIx(a.p)].c;
+    ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(cx + ca * r0, cy + sa * r0); ctx.lineTo(x, y); ctx.stroke();
+    ctx.fillStyle = col; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.font = "13px CMUT, monospace"; ctx.fillStyle = "#141414";
+    ctx.textAlign = ca > .3 ? "left" : ca < -.3 ? "right" : "center"; ctx.textBaseline = sa > .3 ? "top" : sa < -.3 ? "bottom" : "middle";
+    haloText(a.label.length > 14 ? a.label.slice(0, 13) + "…" : a.label, x + ca * 13, y + sa * 13);
+  }
 }
-function drawAmbient(cx, cy, rOf, r0) {
+function drawAmbient(cx, cy, rOf) {
   if (!V.ambient.length) {
-    const labels = ["89", "1729", "φ", "97", "π", "e", "6174", "28", "Ikosaeder", "Noether", "137", "Googol", "561", "73"];
-    V.ambient = labels.map((l, i) => ({ l, f: .15 + Math.random() * .95, a: Math.random() * 7, w: (.03 + Math.random() * .06) * (i % 2 ? 1 : -1), acc: i === 0 }));
+    const labels = ["89", "1729", "φ", "97", "Torus", "6174", "28", "Ikosaeder", "Noether", "137", "Googol", "561", "73", "17"];
+    V.ambient = labels.map((l, i) => ({ l, p: Math.random(), a: Math.random() * 7, w: (.03 + Math.random() * .05) * (i % 2 ? 1 : -1) }));
   }
+  ctx.font = "12px CMUT, monospace"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
   for (const d of V.ambient) {
-    const a = d.a + V.t * d.w, rr = rOf(d.f), x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
-    ctx.fillStyle = d.acc ? "#ff5a1f" : d.f > 1 ? "#f2c94c" : `rgba(${INK},.5)`;
-    ctx.beginPath(); ctx.arc(x, y, d.acc ? 4.5 : 2.6, 0, Math.PI * 2); ctx.fill();
-    ctx.font = "12px CMUT, monospace"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-    ctx.fillStyle = d.acc ? "#ff5a1f" : `rgba(${INK},.35)`; ctx.fillText(d.l, x + 8, y);
+    const a = d.a + V.t * d.w, rr = rOf(d.p), x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+    ctx.fillStyle = TIER[tierIx(d.p)].c; ctx.strokeStyle = "#141414"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#141414"; haloText(d.l, x + 9, y);
   }
 }
 
 /* ================================================================
-   Takt
+   Takt & Bedienung
    ================================================================ */
 let lastT = performance.now();
 function frame(now) {
   const dt = Math.min(.05, (now - lastT) / 1000); lastT = now; V.t += dt;
-  V.pulses = V.pulses.filter(p => (p.t += dt) < .8);
-  layoutGame(false);
-  if (G && G.phase === "ask") tickAsk(dt);
-  else if (G && G.phase === "reveal") tickReveal(dt);
+  if (G) G.fx = G.fx.filter(f => (f.t += dt) < 1);
+  layout(false);
+  if (G && G.phase === "play") tick(dt);
   draw();
   requestAnimationFrame(frame);
 }
-
-/* ================================================================
-   Bedienung
-   ================================================================ */
 $("#form").addEventListener("submit", e => { e.preventDefault(); submit($("#inp").value); });
 $("#inp").addEventListener("input", () => { if ($("#msg").className === "bad") msg(""); });
 $("#b-race").onclick = startRace;
@@ -1418,23 +1242,18 @@ $("#b-daily").onclick = startDaily;
 $("#b-album").onclick = renderAlbum;
 $("#b-help").onclick = () => show("help");
 document.querySelectorAll("[data-back]").forEach(b => b.onclick = toTitle);
-$("#mute").onclick = () => { db.sound = !db.sound; save(); topbar(); };
-$("#quit").onclick = () => { if (G) { clearTimeout(G.countT); clearTimeout(G.lobbyT); } $("#count").hidden = true; toTitle(); };
+$("#mute").onclick = () => { db.sound = !db.sound; save(); renderTop(); };
+$("#quit").onclick = toTitle;
 addEventListener("keydown", e => {
-  if (e.key === "Escape") { if (!$("#game").hidden) $("#quit").click(); else if ($("#s-title").hidden) toTitle(); return; }
-  if (e.key !== "Enter") return;
-  if (G && G.phase === "reveal") { e.preventDefault(); nextRound(); }
-  else if (G && G.phase === "ask" && G.me.ans && !G.race) { e.preventDefault(); reveal(); }
-  else if (G && G.phase === "end" && document.activeElement === document.body) { e.preventDefault(); (G.race ? $("#e-again") : $("#e-menu")).click(); }
+  if (e.key === "Escape") { if ($("#s-title").hidden) toTitle(); return; }
+  if (e.key === "Enter" && G && G.phase === "end" && !/INPUT|BUTTON|SUMMARY/.test(document.activeElement.tagName)) { e.preventDefault(); (G.race ? $("#e-again") : $("#e-menu")).click(); }
 });
-// Bildschirmtastatur auf dem Handy: Spielfläche an den sichtbaren Bereich anpassen
 if (window.visualViewport) {
   const fit = () => { const g = $("#game"); g.style.height = visualViewport.height + "px"; g.style.top = visualViewport.offsetTop + "px"; g.style.bottom = "auto"; };
   visualViewport.addEventListener("resize", fit); visualViewport.addEventListener("scroll", fit); fit();
 }
 addEventListener("resize", resize);
 resize(); toTitle(); requestAnimationFrame(frame);
-document.fonts && document.fonts.load("16px CMUT").then(() => document.fonts.load("16px CMU"));
 </script>
 </body>
 </html>
