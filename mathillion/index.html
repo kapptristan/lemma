@@ -70,11 +70,15 @@ kbd { font-family: var(--mono); font-size: .75em; opacity: .65; margin-left: .55
 .example .ans { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; font-family: var(--mono); font-size: .9rem; }
 .example .ans span { white-space: nowrap; }
 .example .ans b { font-weight: 400; font-size: 1.15rem; color: var(--c); margin-right: .35rem; }
-.start { width: 100%; justify-content: space-between; padding: 1rem 1.3rem; font-size: 1.35rem; }
-.start small { font-family: var(--mono); font-weight: 400; font-size: .8rem; opacity: .75; margin-left: auto; }
-.start .ar { font-family: var(--mono); font-weight: 400; transition: transform .15s; }
+.starts { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+.start { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: .35rem; min-height: 7.2rem; padding: 1rem 1.1rem; text-align: left; position: relative; }
+.start .st { font-size: 1.45rem; line-height: 1.05; }
+.start small { font-family: var(--mono); font-weight: 400; font-size: .75rem; opacity: .8; line-height: 1.35; padding-right: 1.4rem; }
+.start .ar { position: absolute; right: 1rem; bottom: .9rem; font-family: var(--mono); font-weight: 400; transition: transform .15s; }
 .start:hover .ar { transform: translateX(4px); }
-.more { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 2px solid var(--ink); }
+.start.hotz { background: var(--acc); border-color: var(--acc); }
+.start.hotz:hover, .start.hotz:focus-visible { background: var(--ink); border-color: var(--ink); }
+.more { margin-top: .7rem; display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 2px solid var(--ink); }
 .more button { background: none; border: 0; border-right: 1.5px solid rgba(20,20,20,.18); padding: .85rem .2rem .8rem; text-align: left; cursor: pointer; }
 .more button + button { padding-left: .9rem; }
 .more button:last-child { border-right: 0; }
@@ -86,8 +90,8 @@ kbd { font-family: var(--mono); font-size: .75em; opacity: .65; margin-left: .55
 .foot b { font-weight: 400; color: var(--ink); }
 .foot span + span::before { content: " · "; }
 @media (max-width: 900px) { #s-title { justify-content: flex-end; } }
-.start { white-space: nowrap; } @media (max-width: 600px) { .start { font-size: 1.15rem; padding: .9rem 1rem; gap: .6rem; } .start small { font-size: .7rem; } }
-@media (max-width: 600px) { .more { grid-template-columns: 1fr 1fr; } .more button { border-right: 0; } .more button:nth-child(odd) { padding-left: 0; border-right: 1.5px solid rgba(20,20,20,.18); } .more button:nth-child(n+3) { border-top: 1.5px solid rgba(20,20,20,.18); } }
+@media (max-width: 600px) { .start { min-height: 6.4rem; padding: .85rem .9rem; } .start .st { font-size: 1.2rem; } .start small { font-size: .68rem; } }
+@media (max-width: 600px) { .more button + button { padding-left: .6rem; } .more .t { font-size: 1rem; } }
 h2.h { font-weight: 700; font-size: clamp(2rem, 5vw, 2.8rem); margin: .4rem 0 1.2rem; line-height: 1.05; letter-spacing: -.015em; }
 h2.h i { font-weight: 400; color: var(--acc); }
 .prose { font-size: 1.08rem; line-height: 1.5; }
@@ -123,6 +127,14 @@ h2.h i { font-weight: 400; color: var(--acc); }
 #go:active { transform: translateY(1px); }
 #msg { min-height: 1.4em; margin-top: .7rem; font-size: .95rem; text-align: center; color: var(--dim); }
 #msg.bad { color: #d62d00; }
+#msg.hot { color: var(--acc); font-weight: 700; }
+#form.hot { border-color: var(--acc); box-shadow: 5px 5px 0 var(--acc); }
+#pips .lives { display: flex; gap: 5px; }
+#pips .lives i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink); background: var(--white); }
+#pips .lives i.on { background: var(--acc); }
+.qa .said { line-height: 1.9; }
+.qa .said .mine-s em { font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+.qa .boomline { margin-top: .4rem; font-family: var(--mono); font-size: .82rem; color: #d62d00; }
 .shake { animation: shake .32s; }
 @keyframes shake { 20% { transform: translateX(-7px); } 45% { transform: translateX(6px); } 70% { transform: translateX(-3px); } }
 #stamp { position: fixed; pointer-events: none; transform: translate(-50%, -50%); font-weight: 700; font-style: italic; font-size: clamp(1.4rem, 4vw, 2.2rem);
@@ -224,9 +236,11 @@ h3.sec { font-size: 1.5rem; margin: 2.2rem 0 .3rem; }
       <div class="ans"><span class="t0"><b>7</b>häufig</span><span class="t2"><b>61</b>selten</span><span class="t4"><b>89</b>extrem selten</span></div>
     </div>
     <nav id="menu">
-      <button class="btn start" id="b-race">Rennen starten <small>gegen 5 · 8 Fragen</small><span class="ar">→</span></button>
+      <div class="starts">
+        <button class="btn start" id="b-daily"><span class="st">Tagesrunde</span><small id="dailyd"></small><span class="ar">→</span></button>
+        <button class="btn start hotz" id="b-null"><span class="st">Heisse Null</span><small>gegen 5 · weitergeben, bevor sie platzt</small><span class="ar">→</span></button>
+      </div>
       <div class="more">
-        <button id="b-daily"><span class="t">Tagesrunde</span><span class="d" id="dailyd"></span></button>
         <button id="b-arch"><span class="t">Archiv</span><span class="d">frühere Runden</span></button>
         <button id="b-album"><span class="t">Sammlung</span><span class="d" id="albumd"></span></button>
         <button id="b-help"><span class="t">So geht’s</span><span class="d">Regeln</span></button>
@@ -243,9 +257,9 @@ h3.sec { font-size: 1.5rem; margin: 2.2rem 0 .3rem; }
     <div class="prose">
       <div class="blk card"><b>DIE IDEE</b>Jede Frage hat viele richtige Antworten – z. B. «Nenne eine Primzahl unter 100». Gesucht ist eine richtige Antwort, die möglichst <em>selten</em> genannt wird. 7 nennt jede, 89 kaum jemand.</div>
       <div class="blk card"><b>SELTENHEIT</b>Nach jeder Antwort siehst du nur, wie selten sie war: häufig, eher selten, selten, sehr selten oder extrem selten. Punkte, Mathillions und alle Lösungen gibt’s erst am Ende.</div>
-      <div class="blk card"><b>TEMPO</b>Pro Frage hast du höchstens 25 Sekunden. Sobald du eine richtige Antwort abgibst, kommt die nächste Frage. Falsche Antworten kosten nichts – die Frage bleibt, einfach nochmal. Terme wie <span class="mono">7·13</span> oder <span class="mono">2^10</span> sind erlaubt.</div>
+      <div class="blk card"><b>TAGESRUNDE</b>Jeden Tag zehn neue Fragen, gratis. Pro Frage hast du höchstens 25 Sekunden. Sobald du eine richtige Antwort abgibst, kommt die nächste Frage. Falsche Antworten kosten nichts – die Frage bleibt, einfach nochmal. Terme wie <span class="mono">7·13</span> oder <span class="mono">2^10</span> sind erlaubt.</div>
       <div class="blk card"><b>MATHILLION</b>In jeder Frage versteckt sich eine besondere Antwort mit einer Geschichte. Welche es ist, verrät dir niemand. Triffst du sie, gibt’s +500 Punkte und sie kommt in deine Sammlung.</div>
-      <div class="blk card"><b>RENNEN</b>Sechs Spielende, dieselben acht Fragen. Nennen zwei dasselbe, bekommen beide nur die Hälfte. Gewinnen bringt Liga-Punkte – und stärkere Gegner. Die Mitspielenden werden vom Spiel simuliert.</div>
+      <div class="blk card"><b>HEISSE NULL</b>Sechs Spielende sitzen im Kreis, eine glühende Null geht reihum. Wer sie hält, nennt schnell eine richtige Antwort, die in dieser Runde noch niemand genannt hat – dann wandert sie weiter. Irgendwann teilt sie durch null. Wer sie dann hält, verliert ein Leben; nach zwei ist man raus. Wer übrig bleibt, gewinnt Liga-Punkte. Die Mitspielenden werden vom Spiel simuliert.</div>
     </div>
   </div>
 </section>
@@ -869,6 +883,271 @@ function allAnswers(Q) {
 }
 
 /* ================================================================
+   Heisse Null – die Null geht reihum. Wer sie hält, muss eine richtige,
+   noch nicht genannte Antwort geben. Irgendwann teilt sie durch null:
+   Wer sie dann hält, verliert ein Leben.
+   ================================================================ */
+const NULL_LIVES = 2;
+function newNull() {
+  const seed = "n" + Date.now() + Math.random();
+  const me = { name: "Du", me: true, col: COLORS[0], lives: NULL_LIVES, out: 0, pts: 0, n: 0, best: -1, rating: db.rating };
+  const players = [me];
+  const names = BOT_NAMES.slice().sort(() => Math.random() - .5), base = clamp(.42 + db.rating / 2500, .42, .9);
+  for (let i = 0; i < 5; i++) players.push({ name: names[i], col: COLORS[i + 1], lives: NULL_LIVES, out: 0, pts: 0, n: 0, best: -1,
+    skill: clamp(base + (Math.random() - .5) * .3, .3, .95), rating: Math.max(0, Math.round(db.rating + (Math.random() - .5) * 260)) });
+  G = { mode: "null", race: false, seed, players, me, phase: "idle", rounds: [], R: null, holder: Math.floor(Math.random() * 6),
+    anim: null, fx: [], elim: [], used: new Set(), pause: 0, left: 0 };
+  return G;
+}
+function startNull() {
+  newNull(); show("lobby");
+  const li = ligaOf(db.rating);
+  $("#lobby").innerHTML = `<button class="link" id="lobbyback">← zurück</button><h2 class="h">Heisse Null <i>· Liga ${LIGA[li][1]}</i></h2>
+    <p class="prose" style="margin:0;color:var(--dim)">Die Null geht reihum. Wer sie hält, nennt schnell eine richtige Antwort, die noch niemand genannt hat – dann wandert sie weiter. Irgendwann teilt sie durch null. Wer sie dann hält, verliert ein Leben.</p>
+    <div class="players card" id="lp"></div><div class="wait" id="lw">suche Mitspielende …</div>`;
+  $("#lobbyback").onclick = toTitle;
+  let i = 0;
+  const add = () => {
+    if (!G || G.mode !== "null") return;
+    const p = G.players[i];
+    $("#lp").insertAdjacentHTML("beforeend", `<div class="p"><span class="d" style="background:${p.col}"></span><b>${esc(p.name)}</b><span class="r">${LIGA[ligaOf(p.rating)][1]} · ${p.rating} TP</span></div>`);
+    SFX.join(); i++;
+    if (i < G.players.length) G.lobbyT = setTimeout(add, 260 + Math.random() * 380);
+    else { $("#lw").textContent = "alle da – los geht’s"; G.lobbyT = setTimeout(countdown, 800); }
+  };
+  G.lobbyT = setTimeout(add, 250);
+}
+const alive = () => G.players.filter(p => !p.out);
+function nextAlive(i) { const n = G.players.length; let j = i; do j = (j + 1) % n; while (G.players[j].out && j !== i); return j; }
+
+/* eine Runde = eine Frage, eine Zündschnur */
+function nullStart() {
+  const k = G.rounds.length;
+  let pool = POOL.filter(q => q.size >= 20 && !G.used.has(q) && (k < 2 ? q.lvl === 1 : true));
+  if (!pool.length) pool = POOL.filter(q => q.size >= 20);
+  const Q = pool[Math.floor(Math.random() * pool.length)]; G.used.add(Q);
+  const fuse = (k === 0 ? 16 : 11) + Math.random() * 15;
+  G.R = { Q, fuse, el: 0, said: new Map(), log: [], gem: Q.pickGem(G.seed + "|" + k), boom: null, nextTick: 0 };
+  G.rounds.push(G.R);
+  G.phase = "play";
+  $("#qkind").innerHTML = `<span class="tag ${Q.tag}">${esc(Q.tag)}</span><span>Runde ${k + 1}</span>`;
+  $("#qtext").textContent = Q.q;
+  $("#qsub").textContent = Q.sub || "";
+  $("#ask").animate([{ opacity: 0, transform: "translate(-50%, 10px) rotate(-.6deg)" }, { opacity: 1, transform: "translate(-50%, 0)" }], { duration: 280, easing: "cubic-bezier(.2,.8,.3,1.2)" });
+  const inp = $("#inp"); inp.value = "";
+  inp.inputMode = Q.kind === "text" ? "text" : "numeric";
+  if (G.players[G.holder].out) G.holder = nextAlive(G.holder);
+  giveTo(G.holder, true);
+}
+function giveTo(i, first) {
+  const from = G.holder; G.holder = i;
+  G.anim = { from: first ? i : from, to: i, t: first ? 1 : 0 };
+  const p = G.players[i], inp = $("#inp");
+  if (p.me) {
+    inp.placeholder = G.R.Q.kind === "text" ? "Schnell – Antwort!" : "Schnell – Zahl!";
+    msg("Du hast die Null!", "hot"); $("#form").classList.add("hot");
+    if (!TOUCH || G.rounds.length > 1 || !first) inp.focus({ preventScroll: true });
+  } else {
+    inp.placeholder = "warte …"; $("#form").classList.remove("hot");
+    msg(p.name + " hat die Null …");
+    p.botAt = G.R.el + .9 + Math.random() * (4.6 - 3.4 * p.skill) + (first ? .6 : 0);
+  }
+  nullTop();
+}
+function accept(pi, res) {
+  const R = G.R, p = G.players[pi], gem = !!(R.gem && res.key === R.gem.key);
+  R.said.set(res.key, pi);
+  R.log.push({ pi, label: res.label, key: res.key, p: res.p, gem });
+  p.pts += seltenPts(res.p) + (gem ? 500 : 0); p.n++; p.best = Math.max(p.best, tierIx(res.p));
+  if (p.me) { const k = tierIx(res.p); stamp(TIER[k].n, "t" + k, res.label); SFX.good(k); $("#inp").value = ""; }
+  else tone(520 + Math.random() * 120, .05, "sine", .04);
+  giveTo(nextAlive(pi));
+}
+function nullSubmit(raw) {
+  if (!G || G.phase !== "play") return;
+  raw = raw.trim(); if (!raw) return;
+  const mi = G.players.indexOf(G.me);
+  if (G.holder !== mi) { msg("Noch nicht – du hast die Null gerade nicht.", "bad"); shake(); return; }
+  const Q = G.R.Q; let res;
+  try { res = Q.check(raw); }
+  catch (e) { msg(/^Unbekanntes Zeichen/.test(e.message) ? "Hier ist eine Zahl gesucht." : e.message, "bad"); shake(); SFX.bad(); return; }
+  if (!res.ok) { msg((Q.kind === "text" ? "«" + res.label + "»" : res.label) + " passt nicht – schnell nochmal!", "bad"); shake(); SFX.bad(); $("#inp").select(); return; }
+  if (G.R.said.has(res.key)) { const w = G.players[G.R.said.get(res.key)]; msg(res.label + " hat " + (w.me ? "du" : w.name) + " schon genannt!", "bad"); shake(); SFX.bad(); $("#inp").select(); return; }
+  accept(mi, res);
+}
+function botTry(p, pi) {
+  const Q = G.R.Q;
+  for (let t = 0; t < 14; t++) {
+    let res; try { res = botPick(Q, p.skill); } catch { continue; }
+    if (res && res.ok && !G.R.said.has(res.key)) return accept(pi, res);
+  }
+  p.botAt = G.R.el + 1 + Math.random() * 1.5; // muss nachdenken
+}
+function nullTick(dt) {
+  if (G.anim && G.anim.t < 1) G.anim.t = Math.min(1, G.anim.t + dt / .38);
+  if (G.phase === "boom") { G.pause -= dt; if (G.pause <= 0) afterBoom(); return; }
+  if (G.phase !== "play") return;
+  const R = G.R; R.el += dt;
+  // Ticken wird schneller, je näher der Knall – die genaue Zeit bleibt geheim
+  const heat = clamp(R.el / R.fuse, 0, 1);
+  if (R.el >= R.nextTick) { tone(heat > .75 ? 1150 : 950, .035, "square", .02 + heat * .02); R.nextTick = R.el + lerp(.95, .16, heat * heat); }
+  if (R.el >= R.fuse) return boom();
+  const pi = G.holder, p = G.players[pi];
+  if (!p.me && R.el >= p.botAt) botTry(p, pi);
+}
+function boom() {
+  const R = G.R, pi = G.holder, p = G.players[pi];
+  R.boom = pi; p.lives--;
+  if (p.lives <= 0) { p.out = G.rounds.length; G.elim.push(p); }
+  G.phase = "boom"; G.pause = 2.3; G.fx.push({ boom: pi, t: 0 });
+  $("#form").classList.remove("hot");
+  stamp("÷ 0", "t4", p.me ? (p.out ? "Du bist raus" : "Du verlierst ein Leben") : p.name + (p.out ? " ist raus" : " verliert ein Leben"));
+  SFX.boom();
+  msg(p.me ? "Die Null ist bei dir geplatzt." : "Bei " + p.name + " geplatzt.", p.me ? "bad" : "");
+  nullTop();
+}
+function afterBoom() {
+  if (G.me.out || alive().length <= 1) return finishNull();
+  nullStart();
+}
+function nullTop() {
+  if (!G) return;
+  $("#tb-mode").innerHTML = "Heisse Null<small>Liga " + LIGA[ligaOf(db.rating)][1] + "</small>";
+  $("#pips").innerHTML = `<span class="lives">${Array.from({ length: NULL_LIVES }, (_, i) => `<i class="${i < G.me.lives ? "on" : ""}"></i>`).join("")}</span>`;
+  $("#mute").textContent = db.sound ? "Ton" : "Ton aus";
+}
+
+/* Bühne: Sitzkreis mit wandernder Null */
+function seatPos(i) {
+  const { cx, cy, R } = V.O, n = G.players.length, a = -Math.PI / 2 + i * Math.PI * 2 / n, rs = R * .8;
+  return [cx + Math.cos(a) * rs, cy + Math.sin(a) * rs * .92, a];
+}
+function drawNull() {
+  const { cx, cy, R } = V.O, n = G.players.length, R0 = G.R;
+  const heat = R0 && G.phase === "play" ? clamp(R0.el / R0.fuse, 0, 1) : G.phase === "boom" ? 1 : 0;
+  // Tisch
+  ctx.fillStyle = "#fbfaf6"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(cx, cy, R * .8, R * .8 * .92, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.setLineDash([3, 6]); ctx.strokeStyle = "rgba(20,20,20,.35)"; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]);
+  // genannte Antworten in der Mitte
+  if (R0) {
+    const lines = R0.log.slice(-Math.max(3, Math.floor(R * .9 / 22))), lh = clamp(R * .1, 15, 21);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = `${Math.round(lh * .55)}px CMUT, monospace`; ctx.fillStyle = "#6b6a66";
+    ctx.fillText(R0.log.length ? R0.log.length + " GENANNT" : "NOCH NICHTS GENANNT", cx, cy - lines.length * lh / 2 - lh * .4);
+    lines.forEach((l, k) => {
+      const y = cy - lines.length * lh / 2 + (k + .5) * lh + lh * .3, fresh = k === lines.length - 1;
+      ctx.globalAlpha = .35 + .65 * ((k + 1) / lines.length);
+      ctx.font = `${fresh ? "700 " : ""}${Math.round(lh * .78)}px CMUT, monospace`; ctx.fillStyle = TIER[tierIx(l.p)].c;
+      const t = l.label.length > 18 ? l.label.slice(0, 17) + "…" : l.label;
+      haloText(t, cx, y);
+    });
+    ctx.globalAlpha = 1;
+  }
+  // Plätze
+  const sr = clamp(R * .11, 15, 24);
+  G.players.forEach((p, i) => {
+    const [x, y, a] = seatPos(i), hold = i === G.holder && !p.out;
+    ctx.beginPath(); ctx.arc(x, y, sr, 0, Math.PI * 2);
+    ctx.fillStyle = p.out ? "#eee" : "#fff"; ctx.fill();
+    ctx.lineWidth = hold ? 4 : 2.5; ctx.strokeStyle = p.out ? "#bbb" : hold ? "#141414" : p.col;
+    if (p.out) ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = p.out ? "#bbb" : p.col; ctx.beginPath(); ctx.arc(x, y, sr * .45, 0, Math.PI * 2); ctx.fill();
+    // Name & Leben aussen
+    const up = Math.sin(a) < -.9, lx = x, ly = up ? y - sr - 6 : y + sr + 6;
+    ctx.textAlign = "center"; ctx.textBaseline = up ? "bottom" : "top";
+    ctx.font = `${p.me ? "700 " : ""}${Math.round(clamp(R * .065, 12, 16))}px CMU, serif`; ctx.fillStyle = p.out ? "#aaa" : "#141414";
+    const lab = p.name + "  " + (p.out ? "raus" : "●".repeat(p.lives) + "○".repeat(NULL_LIVES - p.lives));
+    haloText(lab, lx, ly);
+  });
+  // die Null
+  if (G.anim && R0) {
+    const [x0, y0] = seatPos(G.anim.from), [x1, y1] = seatPos(G.anim.to), e = 1 - Math.pow(1 - G.anim.t, 3);
+    const mx = lerp(x0, x1, .5) + (cx - lerp(x0, x1, .5)) * .45, my = lerp(y0, y1, .5) + (cy - lerp(y0, y1, .5)) * .45;
+    let x = (1 - e) * (1 - e) * x0 + 2 * (1 - e) * e * mx + e * e * x1, y = (1 - e) * (1 - e) * y0 + 2 * (1 - e) * e * my + e * e * y1;
+    // vom Sitz leicht zur Mitte versetzt
+    x += (cx - x) * .28 * e; y += (cy - y) * .28 * e;
+    const fx = G.fx.find(f => f.boom != null);
+    if (G.phase === "boom") {
+      if (!fx) return;
+      const k = clamp(fx.t, 0, 1);
+      for (let r = 0; r < 3; r++) { ctx.strokeStyle = ["#ff4f1f", "#e6a800", "#141414"][r]; ctx.lineWidth = 3 - r * .6; ctx.globalAlpha = 1 - k;
+        ctx.beginPath(); ctx.arc(x, y, 14 + k * (60 + r * 30), 0, Math.PI * 2); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+      ctx.font = `700 ${Math.round(sr * 1.4)}px CMU, serif`; ctx.fillStyle = "#ff4f1f"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      haloText("÷0", x, y);
+      return;
+    }
+    const f = lerp(1.1, 6.5, heat * heat), pulse = 1 + .08 * Math.sin(V.t * f * Math.PI * 2) * (.4 + heat), r = clamp(R * .1, 15, 23) * pulse;
+    // Glut
+    const glow = ctx.createRadialGradient(x, y, r * .6, x, y, r * 2.4);
+    glow.addColorStop(0, `rgba(255,79,31,${.15 + heat * .45})`); glow.addColorStop(1, "rgba(255,79,31,0)");
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, y, r * 2.4, 0, Math.PI * 2); ctx.fill();
+    // Zündschnur mit Funke
+    ctx.strokeStyle = "#141414"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + r * .5, y - r * .85);
+    ctx.quadraticCurveTo(x + r * 1.1, y - r * 1.5, x + r * 1.25, y - r * 1.25); ctx.stroke();
+    const sp = 3 + Math.random() * 3; ctx.fillStyle = Math.random() < .5 ? "#ff4f1f" : "#e6a800";
+    ctx.beginPath(); ctx.arc(x + r * 1.25, y - r * 1.25, sp, 0, Math.PI * 2); ctx.fill();
+    // Körper
+    const hot = Math.round(heat * 255);
+    ctx.fillStyle = `rgb(${20 + hot * .9 | 0},${20 + hot * .2 | 0},20)`; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.font = `700 italic ${Math.round(r * 1.25)}px CMU, serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("0", x, y + r * .06);
+  }
+}
+
+/* Ende */
+function finishNull() {
+  G.phase = "end"; $("#form").classList.remove("hot");
+  $("#stamp").getAnimations().forEach(a => a.cancel());
+  const me = G.me;
+  // wer übrig ist, hat (falls ich raus bin) zufällig weitergespielt
+  const rest = alive().sort((a, b) => b.lives - a.lives || Math.random() - .5);
+  const rank = [...rest, ...G.elim.slice().reverse()], place = rank.indexOf(me);
+  const delta = [30, 20, 10, 0, -5, -10][place], liBefore = ligaOf(db.rating);
+  db.rating = Math.max(0, db.rating + delta); db.races++; if (place === 0) db.wins++;
+  G.rounds.forEach(R => R.log.forEach(l => { if (l.gem && G.players[l.pi].me) l.isNew = !db.album[R.gem.key]; }));
+  G.rounds.forEach(R => R.log.forEach(l => { if (l.gem && G.players[l.pi].me) db.album[R.gem.key] = db.album[R.gem.key] || dayKey(new Date()); }));
+  save();
+  const li = ligaOf(db.rating), next = LIGA[li + 1], prog = next ? (db.rating - LIGA[li][0]) / (next[0] - LIGA[li][0]) : 1;
+  const mine = G.rounds.flatMap(R => R.log.filter(l => G.players[l.pi].me));
+  const best = mine.reduce((b, l) => Math.max(b, l.p), -1);
+  const E = $("#endbody");
+  let html = `<h2 class="h">${place === 0 ? "Gewonnen!" : "Platz " + (place + 1) + "."} <i>${place === 0 ? (me.lives === NULL_LIVES ? "Die Null ist nie bei dir geplatzt." : "Niemand sonst ist mehr übrig.") : me.out ? "Bei dir hat sie durch null geteilt." : "Knapp."}</i></h2>
+    <div class="stats card"><div>PLATZ<b>${place + 1} / 6</b></div><div>LIGA-PUNKTE<b class="${delta > 0 ? "acc" : ""}">${delta > 0 ? "+" : ""}${delta}</b></div><div>ANTWORTEN<b>${mine.length}</b></div><div>SELTENSTE<b style="font-size:1.25rem">${best >= 0 ? TIER[tierIx(best)].n : "–"}</b></div></div>
+    <table class="rank card">${rank.map((p, i) => `<tr class="${p.me ? "me" : ""}"><td class="pl">${i + 1}.</td><td><span style="color:${p.col}">●</span> ${esc(p.name)} <span class="sub">${LIGA[ligaOf(p.rating)][1]}</span></td><td class="pt">${p.out ? "raus in Runde " + p.out : "●".repeat(p.lives) + "○".repeat(NULL_LIVES - p.lives)}</td></tr>`).join("")}</table>
+    <div class="liga card">Liga <b>${LIGA[li][1]}</b> · ${db.rating} TP${li > liBefore ? " · <b style='color:var(--acc)'>aufgestiegen!</b>" : li < liBefore ? " · abgestiegen" : ""}
+      <div class="track"><i style="width:${(prog * 100).toFixed(1)}%"></i></div><small>${next ? "noch " + (next[0] - db.rating) + " TP bis " + next[1] : "höchste Liga"}</small></div>
+    <div class="row-btns"><button class="btn" id="e-again">Nochmal<kbd>↵</kbd></button><button class="btn ghost" id="e-menu">Menü</button></div>
+    <h3 class="sec">Alle Runden</h3><p class="prose" style="margin:0;color:var(--dim)">Wer was genannt hat, gefärbt nach Seltenheit – und alle richtigen Antworten.</p>
+    <div class="legend">${TIER.map((t, k) => `<span class="tier t${k}">${t.n}</span>`).join("")}</div>`;
+  html += G.rounds.map((R, i) => {
+    const known = R.gem && db.album[R.gem.key], myGem = R.log.find(l => l.gem && G.players[l.pi].me);
+    const said = R.log.map(l => { const p = G.players[l.pi]; return `<span class="${p.me ? "mine-s" : ""}"><span style="color:${p.col}">●</span> <em class="t${tierIx(l.p)}">${esc(l.label)}</em>${l.gem && known ? " ◆" : ""}</span>`; }).join("");
+    const gm = !R.gem ? "" : myGem ? `<div class="gem">◆ <b>Mathillion gefunden: ${esc(R.gem.label)}</b>${myGem.isNew ? " – neu in deiner Sammlung" : ""}. ${esc(R.gem.fact)}</div>`
+      : known ? `<div class="gem">◆ Die Mathillion war <b>${esc(R.gem.label)}</b> – die hast du schon in der Sammlung.</div>`
+      : `<div class="gem hid">◆ Hier versteckt sich eine Mathillion. Welche, bleibt geheim – bis du sie selbst findest.</div>`;
+    const bp = R.boom != null ? G.players[R.boom] : null;
+    return `<article class="qa card"><div class="qh"><span class="no">${String(i + 1).padStart(2, "0")}</span><h4>${esc(R.Q.q)}</h4></div>
+      <div class="others said">${said || "<span>niemand hat etwas genannt</span>"}</div>
+      ${bp ? `<div class="boomline">÷0 – geplatzt bei <b>${esc(bp.me ? "dir" : bp.name)}</b></div>` : ""}${gm}
+      <details data-i="${i}"><summary>Alle ${R.Q.size} richtigen Antworten ansehen</summary><div class="sol"></div></details></article>`;
+  }).join("");
+  html += `<div class="row-btns"><button class="btn ghost" id="e-menu2">Zum Menü</button></div>`;
+  E.innerHTML = html;
+  E.querySelectorAll("details").forEach(d => d.addEventListener("toggle", () => {
+    const box = d.querySelector(".sol"); if (!d.open || box.childElementCount) return;
+    const R = G.rounds[+d.dataset.i], gk = R.gem && db.album[R.gem.key] ? R.gem.key : null;
+    const mineK = new Set(R.log.filter(l => G.players[l.pi].me).map(l => l.key));
+    box.innerHTML = allAnswers(R.Q).map(x => `<span class="t${tierIx(x.p)}${mineK.has(x.key) ? " me" : ""}${x.key === gk ? " gm" : ""}">${x.key === gk ? "◆ " : ""}${esc(x.label)}</span>`).join("");
+  }));
+  $("#e-menu").onclick = toTitle; $("#e-menu2").onclick = toTitle; $("#e-again").onclick = startNull;
+  place === 0 ? SFX.win() : SFX.end();
+  show("end"); $("#s-end").scrollTop = 0;
+}
+
+/* ================================================================
    Spielaufbau
    ================================================================ */
 const QTIME = 25;
@@ -947,13 +1226,14 @@ function show(id) {
 }
 function toTitle() {
   if (G) { clearTimeout(G.countT); clearTimeout(G.lobbyT); }
+  $("#form").classList.remove("hot");
   G = null; $("#count").hidden = true; show("title");
   const key = dayKey(new Date()), done = db.daily[key];
-  $("#dailyd").textContent = done != null ? "heute " + pts$(done) + " P." : "Nr. " + dayNo(new Date());
+  $("#dailyd").textContent = done != null ? "Nr. " + dayNo(new Date()) + " · heute " + pts$(done) + " P." : "Nr. " + dayNo(new Date()) + " · gratis";
   const found = ALBUM.filter(a => db.album[a.key]).length;
   $("#albumd").textContent = found + " / " + ALBUM.length;
   const li = ligaOf(db.rating), st = streak();
-  $("#foot").innerHTML = `<span>Liga <b>${LIGA[li][1]}</b> (${db.rating} TP)</span><span>${db.wins} von ${db.races} Rennen gewonnen</span><span>Serie <b>${st}</b> ${st === 1 ? "Tag" : "Tage"}</span>`;
+  $("#foot").innerHTML = `<span>Liga <b>${LIGA[li][1]}</b> (${db.rating} TP)</span><span>${db.wins} von ${db.races} Partien gewonnen</span><span>Serie <b>${st}</b> ${st === 1 ? "Tag" : "Tage"}</span>`;
 }
 function streak() {
   let n = 0; const d = new Date();
@@ -1013,7 +1293,7 @@ function countdown() {
   const el = $("#count"); el.hidden = false; let n = 3;
   const step = () => {
     if (!G) { el.hidden = true; return; }
-    if (n === 0) { el.hidden = true; G.phase = "play"; $("#ask").style.visibility = ""; $("#dock").style.visibility = ""; startQuestion(); return; }
+    if (n === 0) { el.hidden = true; G.phase = "play"; $("#ask").style.visibility = ""; $("#dock").style.visibility = ""; G.mode === "null" ? nullStart() : startQuestion(); return; }
     el.innerHTML = `<span>${n}</span>`; SFX.count(n); n--; G.countT = setTimeout(step, 700);
   };
   step();
@@ -1041,6 +1321,7 @@ function startQuestion() {
 function msg(text, cls = "") { const m = $("#msg"); m.textContent = text; m.className = cls; }
 function shake() { const f = $("#form"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); }
 function submit(raw) {
+  if (G && G.mode === "null") return nullSubmit(raw);
   if (!G || G.phase !== "play") return;
   raw = raw.trim(); if (!raw) return;
   const Q = G.Q; let res;
@@ -1082,6 +1363,7 @@ function tick(dt) {
 }
 function renderTop() {
   if (!G) return;
+  if (G.mode === "null") return nullTop();
   $("#tb-mode").innerHTML = G.race ? "Rennen<small>Liga " + LIGA[ligaOf(db.rating)][1] + "</small>" : (G.archive ? "Archiv" : "Tagesrunde") + "<small>Nr. " + dayNo(G.day) + "</small>";
   $("#pips").innerHTML = G.rounds.map((_, i) => {
     const a = G.me.ans[i];
@@ -1185,6 +1467,7 @@ const SFX = {
   count(n) { tone(n === 1 ? 880 : 660, .1, "sine", .1); },
   join() { tone(700 + Math.random() * 200, .06, "sine", .05); },
   win() { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, .3, "triangle", .1, i * .1)); },
+  boom() { noise(.7, .35, 900); tone(140, .5, "sawtooth", .08, 0, .3); },
   end() { [392, 523, 659].forEach((f, i) => tone(f, .3, "sine", .08, i * .12)); }
 };
 
@@ -1221,6 +1504,7 @@ function draw() {
   for (let x = .5; x < CW; x += 22) { ctx.strokeStyle = Math.round(x / 22) % 5 === 0 ? "rgba(45,108,223,.11)" : "rgba(45,108,223,.055)"; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, CH); ctx.stroke(); }
   for (let y = .5; y < CH; y += 22) { ctx.strokeStyle = Math.round(y / 22) % 5 === 0 ? "rgba(45,108,223,.11)" : "rgba(45,108,223,.055)"; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(CW, y); ctx.stroke(); }
 
+  if (G && G.mode === "null" && G.phase !== "end") return drawNull();
   const { cx, cy, R } = V.O, r0 = R * .17, rOf = p => r0 + clamp(p, 0, 1) * (R - r0);
   const playing = G && G.phase === "play", n = G ? G.rounds.length : 10;
   // Bänder der Seltenheit
@@ -1308,13 +1592,13 @@ function frame(now) {
   const dt = Math.min(.05, (now - lastT) / 1000); lastT = now; V.t += dt;
   if (G) G.fx = G.fx.filter(f => (f.t += dt) < 1);
   layout(false);
-  if (G && G.phase === "play") tick(dt);
+  if (G && G.mode === "null") nullTick(dt); else if (G && G.phase === "play") tick(dt);
   draw();
   requestAnimationFrame(frame);
 }
 $("#form").addEventListener("submit", e => { e.preventDefault(); submit($("#inp").value); });
 $("#inp").addEventListener("input", () => { if ($("#msg").className === "bad") msg(""); });
-$("#b-race").onclick = startRace;
+$("#b-null").onclick = startNull;
 $("#b-daily").onclick = startDaily;
 $("#b-album").onclick = renderAlbum;
 $("#b-help").onclick = () => show("help");
@@ -1324,7 +1608,7 @@ $("#mute").onclick = () => { db.sound = !db.sound; save(); renderTop(); };
 $("#quit").onclick = toTitle;
 addEventListener("keydown", e => {
   if (e.key === "Escape") { if ($("#s-title").hidden) toTitle(); return; }
-  if (e.key === "Enter" && G && G.phase === "end" && !/INPUT|BUTTON|SUMMARY/.test(document.activeElement.tagName)) { e.preventDefault(); (G.race ? $("#e-again") : $("#e-menu")).click(); }
+  if (e.key === "Enter" && G && G.phase === "end" && !/INPUT|BUTTON|SUMMARY/.test(document.activeElement.tagName)) { e.preventDefault(); ($("#e-again") || $("#e-menu")).click(); }
 });
 if (window.visualViewport) {
   const fit = () => { const g = $("#game"); g.style.height = visualViewport.height + "px"; g.style.top = visualViewport.offsetTop + "px"; g.style.bottom = "auto"; };
