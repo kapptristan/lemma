@@ -1080,7 +1080,8 @@ function accept(pi, res) {
 function onSaid(e) {
   const p = G.players[e.pi], k = tierIx(e.p);
   G.fx.push({ say: e.pi, label: e.label, k, jump: e.jump, t: -.8 });
-  if (p === G.me) {
+  if (p === G.me && e.gem) { stamp("◆ Mathillion!", "tg", e.label + " · kommt in deine Sammlung"); SFX.gem(); $("#inp").value = ""; msg(""); }
+  else if (p === G.me) {
     stamp(e.jump ? "Sprung!" : TIER[k].n, "t" + k, e.jump ? TIER[k].n + " – die Null springt weiter" : e.label);
     SFX.good(k); $("#inp").value = ""; msg("");
   } else tone(520 + Math.random() * 120, .05, "sine", .04);
@@ -1159,7 +1160,7 @@ function snap() {
   const R = G.R;
   return { phase: G.phase, holder: G.holder, k: R ? R.k : -1, qi: R ? R.qi : -1, boom: R ? R.boom : null,
     players: G.players.map(p => ({ id: p.id, name: p.name, col: p.col, lives: p.lives, out: p.out, bot: !!p.bot })),
-    log: R ? R.log.map(({ pi, label, key, p, jump }) => ({ pi, label, key, p, jump })) : [] };
+    log: R ? R.log.map(({ pi, label, key, p, jump, gem }) => ({ pi, label, key, p, jump, gem })) : [] };
 }
 function bcast() { if (G && G.net === "host") netAll({ t: "snap", s: snap() }); }
 function applySnap(s) {
@@ -1785,7 +1786,9 @@ function record(a) {
   const me = G.me, i = me.qi;
   me.ans[i] = a;
   G.fx.push({ i, t: 0 });
-  if (a) { const k = tierIx(a.p); stamp(TIER[k].n, "t" + k, a.label); SFX.good(k); }
+  const gem = a && G.gems[i] && a.key === G.gems[i].key;
+  if (gem) { stamp("◆ Mathillion!", "tg", a.label + " · kommt in deine Sammlung"); SFX.gem(); }
+  else if (a) { const k = tierIx(a.p); stamp(TIER[k].n, "t" + k, a.label); SFX.good(k); }
   else { stamp("Zeit um", "t0", ""); SFX.bad(); }
   me.qi++;
   startQuestion();
@@ -1815,7 +1818,7 @@ function renderTop() {
   $("#tb-mode").innerHTML = G.race ? "Rennen<small>Liga " + LIGA[ligaOf(db.rating)][1] + "</small>" : (G.archive ? "Archiv" : "Tagesrunde") + "<small>Nr. " + dayNo(G.day) + "</small>";
   $("#pips").innerHTML = G.rounds.map((_, i) => {
     const a = G.me.ans[i];
-    if (i < G.me.qi) return a ? `<i class="done t${tierIx(a.p)}" title="${esc(TIER[tierIx(a.p)].n)}"></i>` : `<i class="miss"></i>`;
+    if (i < G.me.qi) return a ? `<i class="done ${G.gems[i] && a.key === G.gems[i].key ? "tg" : "t" + tierIx(a.p)}" title="${esc(TIER[tierIx(a.p)].n)}"></i>` : `<i class="miss"></i>`;
     return `<i class="${i === G.me.qi && G.phase === "play" ? "now" : ""}"></i>`;
   }).join("");
   $("#mute").textContent = db.sound ? "Ton" : "Ton aus";
@@ -1915,12 +1918,13 @@ const SFX = {
   count(n) { tone(n === 1 ? 880 : 660, .1, "sine", .1); },
   join() { tone(700 + Math.random() * 200, .06, "sine", .05); },
   win() { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, .3, "triangle", .1, i * .1)); },
+  gem() { [784, 988, 1175, 1568, 1976].forEach((f, i) => tone(f, .35, "triangle", .09, i * .07)); },
   boom() { noise(.7, .35, 900); tone(140, .5, "sawtooth", .08, 0, .3); },
   end() { [392, 523, 659].forEach((f, i) => tone(f, .3, "sine", .08, i * .12)); }
 };
 
 /* ================================================================
-   Bühne: Karopapier und Seltenheits-Scheibe
+   Bühne: Seltenheits-Scheibe
    ================================================================ */
 const cv = $("#stage"), ctx = cv.getContext("2d");
 let CW = 0, CH = 0;
@@ -1947,10 +1951,7 @@ function haloText(t, x, y) { ctx.lineWidth = 4; ctx.strokeStyle = "#fbfaf6"; ctx
 
 function draw() {
   ctx.clearRect(0, 0, CW, CH);
-  // Karopapier
-  ctx.lineWidth = 1;
-  for (let x = .5; x < CW; x += 22) { ctx.strokeStyle = Math.round(x / 22) % 5 === 0 ? "rgba(45,108,223,.11)" : "rgba(45,108,223,.055)"; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, CH); ctx.stroke(); }
-  for (let y = .5; y < CH; y += 22) { ctx.strokeStyle = Math.round(y / 22) % 5 === 0 ? "rgba(45,108,223,.11)" : "rgba(45,108,223,.055)"; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(CW, y); ctx.stroke(); }
+  // schlichtes Papier (Farbe kommt vom Hintergrund der Seite)
 
   if (G && G.mode === "null" && G.phase !== "end") return drawNull();
   const { cx, cy, R } = V.O, r0 = R * .17, rOf = p => r0 + clamp(p, 0, 1) * (R - r0);
@@ -2009,7 +2010,7 @@ function draw() {
     if (!a) {
       ctx.strokeStyle = "#999"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx + ca * (r0 + 10), cy + sa * (r0 + 10), 4, 0, Math.PI * 2); ctx.stroke(); continue;
     }
-    const rr = lerp(r0, rOf(a.p), e), x = cx + ca * rr, y = cy + sa * rr, col = TIER[tierIx(a.p)].c;
+    const rr = lerp(r0, rOf(a.p), e), x = cx + ca * rr, y = cy + sa * rr, col = G.gems && G.gems[i] && a.key === G.gems[i].key ? "#d99a00" : TIER[tierIx(a.p)].c;
     ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(cx + ca * r0, cy + sa * r0); ctx.lineTo(x, y); ctx.stroke();
     ctx.fillStyle = col; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
