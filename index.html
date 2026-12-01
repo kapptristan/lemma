@@ -645,6 +645,12 @@
   .wartung .logo--lg { display: block; margin-bottom: 1.75rem; font-size: 2.25rem; }
   .wartung h1 { margin: 0 0 1rem; font-size: clamp(1.6rem, 5vw, 2.1rem); font-weight: 700; line-height: 1.2; }
   .wartung p { margin: 0 0 1rem; font-size: 1.1rem; line-height: 1.55; }
+  .wartung-pw { margin: 1.75rem auto 0; max-width: 20rem; }
+  .wartung-pw label { display: block; font-size: .95rem; margin-bottom: .4rem; }
+  .wartung-pw div { display: flex; gap: .5rem; }
+  .wartung-pw input { flex: 1; min-width: 0; font: inherit; font-family: var(--mono); font-size: 1.1rem; letter-spacing: .15em; text-align: center; padding: .55rem .8rem; border: var(--line); border-radius: var(--radius); }
+  .wartung-pw .btn { padding: .55rem 1.2rem; }
+  .wartung-fehler { min-height: 1.4em; margin: .5rem 0 0 !important; font-size: .95rem !important; }
   .wartung-kontakt { margin-top: 2rem !important; padding-top: 1.25rem; border-top: var(--line); font-size: 1rem !important; }
 </style>
 </head>
@@ -657,6 +663,11 @@
     <h1 id="wartung-titel">Wartungsarbeiten</h1>
     <p id="wartung-text">Lemma ist gerade wegen Wartungsarbeiten nicht erreichbar.<br>Wann die Seite wieder online ist, steht noch nicht fest.</p>
     <p>Danke für deine Geduld!</p>
+    <form class="wartung-pw" id="wartung-pw" autocomplete="off">
+      <label for="wartung-code">Vorschau-Code</label>
+      <div><input id="wartung-code" type="password" inputmode="numeric" maxlength="12" autocomplete="off"><button class="btn" type="submit">Öffnen</button></div>
+      <p class="wartung-fehler" id="wartung-fehler" role="alert"></p>
+    </form>
     <p class="wartung-kontakt">Fragen? Schreib an <a data-config-mail></a> oder auf <a data-config-instagram-handle target="_blank" rel="noopener"></a>.</p>
   </div>
 </div>
@@ -669,6 +680,7 @@
       <a href="#/labor" data-nav="labor">Labor</a>
       <a href="#/skripte" data-nav="skripte">Skripte</a>
       <a href="#/videos" data-nav="videos">Videos</a>
+      <a href="mathillion/">Spiel</a>
       <a href="#/bestellen" data-nav="bestellen" data-nur-bestellung hidden>Bestellen<span class="cart-count" id="cart-count" hidden aria-label="Skripte im Warenkorb"></span></a>
     </nav>
   </div>
@@ -1200,6 +1212,20 @@ document.querySelectorAll("[data-config-instagram-handle]").forEach(el => {
   el.textContent = "@" + CONFIG.instagram;
 });
 $("#year").textContent = new Date().getFullYear();
+
+// Vorschau trotz Wartung: mit Code (wird nur im Browser geprüft, kein echter Schutz)
+const VORSCHAU = "c03a55bb";
+const vorschauHash = s => { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); };
+const vorschauWeiter = () => { const w = new URLSearchParams(location.search).get("weiter"); if (w && /^mathillion\/(#[A-Za-z]{4})?$/.test(w)) { location.replace(w); return true; } return false; };
+try { if (localStorage.getItem("lemma-vorschau") === VORSCHAU) { if (vorschauWeiter()) throw 0; document.querySelector("body > .wartung")?.remove(); } } catch {}
+$("#wartung-pw")?.addEventListener("submit", e => {
+  e.preventDefault();
+  if (vorschauHash($("#wartung-code").value.trim()) !== VORSCHAU) { $("#wartung-fehler").textContent = "Falscher Code."; $("#wartung-code").select(); return; }
+  try { localStorage.setItem("lemma-vorschau", VORSCHAU); } catch {}
+  if (vorschauWeiter()) return;
+  document.querySelector("body > .wartung")?.remove();
+  [...document.body.children].forEach(el => (el.inert = false));
+});
 
 // Während der Wartung ist alles hinter dem Hinweis unerreichbar (auch per Tab-Taste)
 if (document.querySelector("body > .wartung")) {

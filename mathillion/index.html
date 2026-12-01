@@ -7,6 +7,7 @@
 <title>Mathillion – nenne, was sonst niemand nennt</title>
 <meta name="description" content="Ein Mathe-Ratespiel von Lemma: Nenne die Antwort, die sonst niemand nennt. Je seltener, desto weiter fliegt sie hinaus.">
 <meta name="robots" content="noindex">
+<script>try { if (localStorage.getItem("lemma-vorschau") !== "c03a55bb") location.replace("../?weiter=" + encodeURIComponent("mathillion/" + location.hash)); } catch (e) { location.replace("../"); }</script>
 <link rel="icon" href="../logos/2_L_qed_weiss.png">
 <link rel="preload" href="../fonts/cmunrm.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="../fonts/cmuntt.woff" as="font" type="font/woff" crossorigin>
@@ -215,6 +216,51 @@ h3.sec { font-size: 1.5rem; margin: 2.2rem 0 .3rem; }
 .pay ul { padding-left: 1.1rem; line-height: 1.6; margin: 1rem 0 1.4rem; }
 .pay .btn { width: 100%; justify-content: center; }
 .pay .m { font-family: var(--mono); font-size: .8rem; color: var(--dim); min-height: 1.2em; margin-top: .8rem; }
+.btn[disabled] { opacity: .4; cursor: not-allowed; }
+.btn[disabled]:hover { background: var(--ink); border-color: var(--ink); }
+.pform { padding: 1.2rem 1.3rem 1rem; }
+.fl { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; color: var(--dim); margin-bottom: .35rem; text-transform: uppercase; }
+.fi { font: inherit; font-size: 1.15rem; width: 100%; padding: .6rem .75rem; border: 2px solid var(--ink); border-radius: 2px; background: var(--white); color: var(--ink); outline: none; user-select: text; }
+.fi:focus { border-color: var(--acc); }
+.pgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-top: 1.2rem; padding-top: 1.1rem; border-top: 1.5px dashed rgba(20,20,20,.18); }
+.pgrid .btn { width: 100%; justify-content: center; }
+.jrow { display: flex; gap: .5rem; }
+.code-in { font-family: var(--mono); letter-spacing: .25em; text-transform: uppercase; width: 7.5rem; flex: none; }
+.jrow .btn { flex: 1; }
+.pform .m, .pay .m { font-family: var(--mono); font-size: .8rem; color: var(--dim); min-height: 1.2em; margin-top: .9rem; }
+.pform .m.bad { color: #d62d00; }
+@media (max-width: 600px) { .pgrid { grid-template-columns: 1fr; } }
+.codebox { display: flex; align-items: center; gap: 1.4rem; padding: 1rem 1.3rem; margin: .2rem 0 1.2rem; flex-wrap: wrap; }
+.codebox small { display: block; font-family: var(--mono); font-size: .7rem; color: var(--dim); letter-spacing: .1em; }
+.codebox .code { font-family: var(--mono); font-weight: 400; font-size: 2.8rem; letter-spacing: .18em; line-height: 1; color: var(--acc); }
+.codebox .cb-r { display: flex; flex-direction: column; gap: .4rem; align-items: flex-start; }
+.codebox .m { font-family: var(--mono); font-size: .75rem; color: var(--dim); }
+.lob { display: grid; grid-template-columns: 1fr 1.25fr; gap: 1.2rem; }
+@media (max-width: 700px) { .lob { grid-template-columns: 1fr; } }
+.lh { font-family: var(--mono); font-weight: 400; font-size: .72rem; letter-spacing: .06em; color: var(--dim); margin: 0 0 .45rem; text-transform: uppercase; }
+#lobby .lob .players { margin-top: 0; }
+#lobby .p { position: relative; }
+.pop { position: absolute; right: 3.2rem; top: 0; font-size: 1.5rem; animation: popup 1.6s ease-out both; pointer-events: none; }
+@keyframes popup { from { transform: translateY(10px) scale(.6); opacity: 0; } 15% { transform: translateY(0) scale(1.15); opacity: 1; } 70% { opacity: 1; } to { transform: translateY(-26px); opacity: 0; } }
+.settings { padding: .3rem 1rem; }
+.srow { display: grid; grid-template-columns: 6.5rem 1fr; align-items: center; gap: .3rem .8rem; padding: .6rem 0; }
+.srow + .srow { border-top: 1.5px dashed rgba(20,20,20,.15); }
+.srow > span { font-weight: 700; }
+.srow small { grid-column: 2; font-size: .8rem; color: var(--dim); line-height: 1.3; }
+.seg { display: flex; flex-wrap: wrap; border: 2px solid var(--ink); border-radius: 2px; width: fit-content; }
+.seg button { background: var(--white); border: 0; padding: .35rem .7rem; font-family: var(--mono); font-size: .8rem; cursor: pointer; }
+.seg button + button { border-left: 2px solid var(--ink); }
+.seg button.on { background: var(--ink); color: #fff; }
+.seg button:not([disabled]):not(.on):hover { background: #ffe9e1; }
+.seg button[disabled] { cursor: default; color: var(--ink); }
+.seg button.on[disabled] { color: #fff; }
+.reacts { display: flex; gap: .35rem; margin-top: .7rem; flex-wrap: wrap; }
+.reacts button { background: var(--white); border: 2px solid var(--ink); border-radius: 2px; font-size: 1.15rem; line-height: 1; padding: .3rem .4rem; cursor: pointer; transition: transform .1s; }
+.reacts button:hover { transform: translateY(-2px); }
+.reacts button:active { transform: scale(.9); }
+#reactbar { justify-content: center; margin-top: .4rem; }
+@media (max-width: 600px) { .srow { grid-template-columns: 5.4rem 1fr; } .seg button { padding: .3rem .5rem; font-size: .72rem; } .codebox .code { font-size: 2.2rem; } }
+#reactbar button { font-size: 1rem; padding: .2rem .35rem; border-width: 1.5px; }
 .album { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .8rem; }
 .album div { padding: .8rem; min-height: 5.5rem; }
 .album .l { font-family: var(--mono); font-size: 1.05rem; color: var(--gold); }
@@ -238,7 +284,7 @@ h3.sec { font-size: 1.5rem; margin: 2.2rem 0 .3rem; }
     <nav id="menu">
       <div class="starts">
         <button class="btn start" id="b-daily"><span class="st">Tagesrunde</span><small id="dailyd"></small><span class="ar">→</span></button>
-        <button class="btn start hotz" id="b-null"><span class="st">Heisse Null</span><small>gegen 5 · weitergeben, bevor sie platzt</small><span class="ar">→</span></button>
+        <button class="btn start hotz" id="b-null"><span class="st">Heisse Null</span><small>mit Freunden oder gegen Bots</small><span class="ar">→</span></button>
       </div>
       <div class="more">
         <button id="b-arch"><span class="t">Archiv</span><span class="d">frühere Runden</span></button>
@@ -259,7 +305,7 @@ h3.sec { font-size: 1.5rem; margin: 2.2rem 0 .3rem; }
       <div class="blk card"><b>SELTENHEIT</b>Nach jeder Antwort siehst du nur, wie selten sie war: häufig, eher selten, selten, sehr selten oder extrem selten. Punkte, Mathillions und alle Lösungen gibt’s erst am Ende.</div>
       <div class="blk card"><b>TAGESRUNDE</b>Jeden Tag zehn neue Fragen, gratis. Pro Frage hast du höchstens 25 Sekunden. Sobald du eine richtige Antwort abgibst, kommt die nächste Frage. Falsche Antworten kosten nichts – die Frage bleibt, einfach nochmal. Terme wie <span class="mono">7·13</span> oder <span class="mono">2^10</span> sind erlaubt.</div>
       <div class="blk card"><b>MATHILLION</b>In jeder Frage versteckt sich eine besondere Antwort mit einer Geschichte. Welche es ist, verrät dir niemand. Triffst du sie, gibt’s +500 Punkte und sie kommt in deine Sammlung.</div>
-      <div class="blk card"><b>HEISSE NULL</b>Sechs Spielende sitzen im Kreis, eine glühende Null geht reihum. Wer sie hält, nennt schnell eine richtige Antwort, die in dieser Runde noch niemand genannt hat – dann wandert sie weiter. Irgendwann teilt sie durch null. Wer sie dann hält, verliert ein Leben; nach zwei ist man raus. Wer übrig bleibt, gewinnt Liga-Punkte. Die Mitspielenden werden vom Spiel simuliert.</div>
+      <div class="blk card"><b>HEISSE NULL</b>Sechs Spielende sitzen im Kreis, eine glühende Null geht reihum. Wer sie hält, nennt schnell eine richtige Antwort, die in dieser Runde noch niemand genannt hat – dann wandert sie weiter. Irgendwann teilt sie durch null. Wer sie dann hält, verliert ein Leben; nach zwei ist man raus. Wer übrig bleibt, gewinnt. Spiel mit Freunden: Lobby erstellen, Code weitergeben, Einstellungen wählen. Oder allein gegen Bots um Liga-Punkte.</div>
     </div>
   </div>
 </section>
@@ -272,6 +318,23 @@ h3.sec { font-size: 1.5rem; margin: 2.2rem 0 .3rem; }
   </div>
 </section>
 
+<section class="screen sheet" id="s-party" hidden>
+  <div class="wrap">
+    <button class="link" data-back>← zurück</button>
+    <h2 class="h">Heisse Null</h2>
+    <p class="prose" style="margin:-.3rem 0 1.2rem;color:var(--dim)">Eine glühende Null geht reihum. Wer sie hat, nennt schnell eine richtige Antwort, die noch niemand gesagt hat – dann fliegt sie weiter. Irgendwann teilt sie durch null. Wer sie dann hält, verliert ein Leben.</p>
+    <div class="pform card">
+      <label class="fl" for="pname">Dein Name</label>
+      <input id="pname" class="fi" maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="z. B. Gauss">
+      <div class="pgrid">
+        <div><div class="fl">Neue Lobby</div><button class="btn" id="p-host">Lobby erstellen</button></div>
+        <div><label class="fl" for="pcode">Code von Freunden</label><div class="jrow"><input id="pcode" class="fi code-in" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD"><button class="btn ghost" id="p-join">Beitreten</button></div></div>
+      </div>
+      <div class="m" id="pmsg"></div>
+    </div>
+    <button class="link" id="p-bots" style="margin-top:1.1rem">oder allein gegen fünf Bots spielen →</button>
+  </div>
+</section>
 <section class="screen sheet" id="s-archive" hidden>
   <div class="wrap">
     <button class="link" data-back>← zurück</button>
@@ -318,6 +381,7 @@ h3.sec { font-size: 1.5rem; margin: 2.2rem 0 .3rem; }
       <button id="go" type="submit" title="Abgeben (Enter)">→</button>
     </form>
     <div id="msg"></div>
+    <div id="reactbar" class="reacts" hidden></div>
   </div>
 </div>
 <div id="stamp"></div>
@@ -886,152 +950,250 @@ function allAnswers(Q) {
    Heisse Null – die Null geht reihum. Wer sie hält, muss eine richtige,
    noch nicht genannte Antwort geben. Irgendwann teilt sie durch null:
    Wer sie dann hält, verliert ein Leben.
+   Allein gegen Bots (lokal) oder mit Freunden in einer Lobby (PeerJS):
+   Der Host-Browser führt das Spiel, die anderen schicken nur Antworten.
    ================================================================ */
-const NULL_LIVES = 2;
-function newNull() {
-  const seed = "n" + Date.now() + Math.random();
-  const me = { name: "Du", me: true, col: COLORS[0], lives: NULL_LIVES, out: 0, pts: 0, n: 0, best: -1, rating: db.rating };
-  const players = [me];
-  const names = BOT_NAMES.slice().sort(() => Math.random() - .5), base = clamp(.42 + db.rating / 2500, .42, .9);
-  for (let i = 0; i < 5; i++) players.push({ name: names[i], col: COLORS[i + 1], lives: NULL_LIVES, out: 0, pts: 0, n: 0, best: -1,
-    skill: clamp(base + (Math.random() - .5) * .3, .3, .95), rating: Math.max(0, Math.round(db.rating + (Math.random() - .5) * 260)) });
-  G = { mode: "null", race: false, seed, players, me, phase: "idle", rounds: [], R: null, holder: Math.floor(Math.random() * 6),
-    anim: null, fx: [], elim: [], used: new Set(), pause: 0, left: 0 };
+const PCOL = ["#ff4f1f", "#2d6cdf", "#13a89e", "#e6a800", "#7b3fe4", "#e84f8a", "#2f9e44", "#8d5a3b"];
+const FUSES = { kurz: [7, 15], normal: [11, 26], lang: [17, 36] };
+const MAXP = 8;
+const REACTS = ["😂", "🔥", "😱", "👏", "🤯", "🫠"];
+const BOOMS = ["÷ 0", "undefiniert!", "Division durch null!", "ERROR: ∞", "1 / 0"];
+const DEF_SET = () => ({ lives: 2, fuse: "normal", tags: ["Zahlen", "Gleichung", "Wissen"], level: "gemischt", bots: 0, jump: true });
+const POOL_SIG = POOL.length + "-" + hash(POOL.map(q => q.q).join("|"));
+const PEER_PREFIX = "lemma-mathillion-v1-";
+const CODE_CH = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+const cleanName = s => String(s || "").replace(/[<>"]/g, "").replace(/\s+/g, " ").trim().slice(0, 16);
+
+let NET = null; // { role: "host" | "client", peer, conns, conn, code, myId }
+let L = null;   // Lobby: { code, settings, players: [{ id, name, col, host }], playing }
+
+/* ---------- Spielzustand ---------- */
+function mkBots(n, base) {
+  const names = BOT_NAMES.slice().sort(() => Math.random() - .5);
+  return Array.from({ length: n }, (_, i) => ({ id: "bot" + i, name: names[i], bot: true,
+    skill: clamp(base + (Math.random() - .5) * .3, .3, .95), rating: Math.max(0, Math.round(db.rating + (Math.random() - .5) * 260)) }));
+}
+function partyGame(net, players, settings, seed, meId) {
+  players.forEach((p, i) => Object.assign(p, { col: p.col || PCOL[i % PCOL.length], lives: settings.lives, out: 0, n: 0, best: -1 }));
+  G = { mode: "null", net, race: false, seed, settings, players, meId, me: players.find(p => p.id === meId), phase: "idle",
+    rounds: [], R: null, holder: Math.floor(rng(seed + "|start")() * players.length), heat: 0, anim: null, fx: [], elim: [],
+    used: new Set(), pause: 0, left: 0, tickAt: 0, heatSent: 0, clock: performance.now() };
   return G;
 }
+const aliveN = () => G.players.filter(p => !p.out).length;
+function nextAlive(i) { const n = G.players.length; let j = i; do j = (j + 1) % n; while (G.players[j].out && j !== i); return j; }
+
+/* allein gegen fünf Bots */
 function startNull() {
-  newNull(); show("lobby");
+  netClose();
+  const base = clamp(.42 + db.rating / 2500, .42, .9);
+  const players = [{ id: "me", name: "Du", rating: db.rating }, ...mkBots(5, base)];
+  partyGame("local", players, Object.assign(DEF_SET(), { bots: 5 }), "n" + Date.now() + Math.random(), "me");
+  show("lobby");
   const li = ligaOf(db.rating);
-  $("#lobby").innerHTML = `<button class="link" id="lobbyback">← zurück</button><h2 class="h">Heisse Null <i>· Liga ${LIGA[li][1]}</i></h2>
+  $("#lobby").innerHTML = `<button class="link" id="lobbyback">← zurück</button><h2 class="h">Heisse Null <i>· gegen Bots</i></h2>
     <p class="prose" style="margin:0;color:var(--dim)">Die Null geht reihum. Wer sie hält, nennt schnell eine richtige Antwort, die noch niemand genannt hat – dann wandert sie weiter. Irgendwann teilt sie durch null. Wer sie dann hält, verliert ein Leben.</p>
-    <div class="players card" id="lp"></div><div class="wait" id="lw">suche Mitspielende …</div>`;
+    <div class="players card" id="lp"></div><div class="wait" id="lw">Liga ${LIGA[li][1]} · suche Mitspielende …</div>`;
   $("#lobbyback").onclick = toTitle;
   let i = 0;
   const add = () => {
-    if (!G || G.mode !== "null") return;
+    if (!G || G.mode !== "null" || G.net !== "local") return;
     const p = G.players[i];
     $("#lp").insertAdjacentHTML("beforeend", `<div class="p"><span class="d" style="background:${p.col}"></span><b>${esc(p.name)}</b><span class="r">${LIGA[ligaOf(p.rating)][1]} · ${p.rating} TP</span></div>`);
     SFX.join(); i++;
-    if (i < G.players.length) G.lobbyT = setTimeout(add, 260 + Math.random() * 380);
+    if (i < G.players.length) G.lobbyT = setTimeout(add, 240 + Math.random() * 330);
     else { $("#lw").textContent = "alle da – los geht’s"; G.lobbyT = setTimeout(countdown, 800); }
   };
   G.lobbyT = setTimeout(add, 250);
 }
-const alive = () => G.players.filter(p => !p.out);
-function nextAlive(i) { const n = G.players.length; let j = i; do j = (j + 1) % n; while (G.players[j].out && j !== i); return j; }
 
-/* eine Runde = eine Frage, eine Zündschnur */
+/* ---------- eine Runde = eine Frage, eine Zündschnur ---------- */
 function nullStart() {
-  const k = G.rounds.length;
-  let pool = POOL.filter(q => q.size >= 20 && !G.used.has(q) && (k < 2 ? q.lvl === 1 : true));
+  $("#reactbar").hidden = G.net === "local";
+  if (G.net === "client") {
+    G.counting = false; G.phase = "wait";
+    if (G.pending) { const s = G.pending; G.pending = null; applySnap(s); }
+    return;
+  }
+  const k = G.rounds.length, S = G.settings;
+  const ok = q => q.size >= 20 && S.tags.includes(q.tag) && (S.level === "leicht" || k < 2 ? q.lvl === 1 : true);
+  let pool = POOL.filter(q => ok(q) && !G.used.has(q));
+  if (!pool.length) { G.used.clear(); pool = POOL.filter(ok); }
+  if (!pool.length) pool = POOL.filter(q => q.size >= 20 && S.tags.includes(q.tag));
   if (!pool.length) pool = POOL.filter(q => q.size >= 20);
   const Q = pool[Math.floor(Math.random() * pool.length)]; G.used.add(Q);
-  const fuse = (k === 0 ? 16 : 11) + Math.random() * 15;
-  G.R = { Q, fuse, el: 0, said: new Map(), log: [], gem: Q.pickGem(G.seed + "|" + k), boom: null, nextTick: 0 };
-  G.rounds.push(G.R);
-  G.phase = "play";
-  $("#qkind").innerHTML = `<span class="tag ${Q.tag}">${esc(Q.tag)}</span><span>Runde ${k + 1}</span>`;
+  const [f0, f1] = FUSES[S.fuse] || FUSES.normal;
+  G.R = { k, qi: POOL.indexOf(Q), Q, fuse: (k === 0 ? f0 + 3 : f0) + Math.random() * (f1 - f0), el: 0, log: [], gem: Q.pickGem(G.seed + "|" + k), boom: null };
+  G.rounds.push(G.R); G.phase = "play"; G.heat = 0;
+  roundUI();
+  if (G.players[G.holder].out) G.holder = nextAlive(G.holder);
+  giveTo(G.holder, true);
+}
+function roundUI() {
+  const Q = G.R.Q;
+  $("#qkind").innerHTML = `<span class="tag ${Q.tag}">${esc(Q.tag)}</span><span>Runde ${G.R.k + 1}</span>`;
   $("#qtext").textContent = Q.q;
   $("#qsub").textContent = Q.sub || "";
   $("#ask").animate([{ opacity: 0, transform: "translate(-50%, 10px) rotate(-.6deg)" }, { opacity: 1, transform: "translate(-50%, 0)" }], { duration: 280, easing: "cubic-bezier(.2,.8,.3,1.2)" });
   const inp = $("#inp"); inp.value = "";
   inp.inputMode = Q.kind === "text" ? "text" : "numeric";
-  if (G.players[G.holder].out) G.holder = nextAlive(G.holder);
-  giveTo(G.holder, true);
+  G.wasMine = false;
 }
 function giveTo(i, first) {
   const from = G.holder; G.holder = i;
   G.anim = { from: first ? i : from, to: i, t: first ? 1 : 0 };
-  const p = G.players[i], inp = $("#inp");
-  if (p.me) {
+  const p = G.players[i];
+  if (p.bot) p.botAt = G.R.el + .9 + Math.random() * (4.6 - 3.4 * p.skill) + (first ? .6 : 0);
+  holderUI(); nullTop(); bcast();
+}
+function holderUI() {
+  if (!G || G.phase !== "play" || !G.R) return;
+  const p = G.players[G.holder], me = G.me, inp = $("#inp"), mine = p === me;
+  if (mine) {
     inp.placeholder = G.R.Q.kind === "text" ? "Schnell – Antwort!" : "Schnell – Zahl!";
-    msg("Du hast die Null!", "hot"); $("#form").classList.add("hot");
-    if (!TOUCH || G.rounds.length > 1 || !first) inp.focus({ preventScroll: true });
+    $("#form").classList.add("hot");
+    if (!G.wasMine) { msg("Du hast die Null!", "hot"); if (!TOUCH || G.rounds.length > 1 || G.R.log.length) inp.focus({ preventScroll: true }); }
   } else {
-    inp.placeholder = "warte …"; $("#form").classList.remove("hot");
-    msg(p.name + " hat die Null …");
-    p.botAt = G.R.el + .9 + Math.random() * (4.6 - 3.4 * p.skill) + (first ? .6 : 0);
+    $("#form").classList.remove("hot");
+    inp.placeholder = me.out ? "du schaust zu" : "warte …";
+    if ($("#msg").className !== "bad" || G.wasMine) msg(me.out ? "Du bist raus – schau zu, wer übrig bleibt." : p.name + " hat die Null …");
   }
-  nullTop();
+  G.wasMine = mine;
+}
+function validate(raw, pi) {
+  const R = G.R, Q = R.Q; let res;
+  try { res = Q.check(raw); } catch (e) { return { err: /^Unbekanntes Zeichen/.test(e.message) ? "Hier ist eine Zahl gesucht." : e.message }; }
+  if (!res.ok) return { err: (Q.kind === "text" ? "«" + res.label + "»" : res.label) + " passt nicht – schnell nochmal!" };
+  const prev = R.log.find(l => l.key === res.key);
+  if (prev) return { err: res.label + " hat " + (prev.pi === pi ? "du selbst" : G.players[prev.pi].name) + " schon genannt!" };
+  return { res };
 }
 function accept(pi, res) {
-  const R = G.R, p = G.players[pi], gem = !!(R.gem && res.key === R.gem.key);
-  R.said.set(res.key, pi);
-  R.log.push({ pi, label: res.label, key: res.key, p: res.p, gem });
-  p.pts += seltenPts(res.p) + (gem ? 500 : 0); p.n++; p.best = Math.max(p.best, tierIx(res.p));
-  if (p.me) { const k = tierIx(res.p); stamp(TIER[k].n, "t" + k, res.label); SFX.good(k); $("#inp").value = ""; }
-  else tone(520 + Math.random() * 120, .05, "sine", .04);
-  giveTo(nextAlive(pi));
+  const R = G.R, p = G.players[pi], k = tierIx(res.p);
+  const e = { pi, label: res.label, key: res.key, p: res.p, gem: !!(R.gem && res.key === R.gem.key), jump: G.settings.jump && k >= 3 && aliveN() > 2 };
+  R.log.push(e); p.n++; p.best = Math.max(p.best, k);
+  onSaid(e);
+  let nx = nextAlive(pi); if (e.jump) nx = nextAlive(nx);
+  giveTo(nx);
 }
+/* läuft auf jedem Gerät, wenn jemand etwas genannt hat */
+function onSaid(e) {
+  const p = G.players[e.pi], k = tierIx(e.p);
+  G.fx.push({ say: e.pi, label: e.label, k, jump: e.jump, t: -.8 });
+  if (p === G.me) {
+    stamp(e.jump ? "Sprung!" : TIER[k].n, "t" + k, e.jump ? TIER[k].n + " – die Null springt weiter" : e.label);
+    SFX.good(k); $("#inp").value = ""; msg("");
+  } else tone(520 + Math.random() * 120, .05, "sine", .04);
+}
+function bad(m) { msg(m, "bad"); shake(); SFX.bad(); $("#inp").select(); }
 function nullSubmit(raw) {
-  if (!G || G.phase !== "play") return;
-  raw = raw.trim(); if (!raw) return;
+  if (!G || G.phase !== "play" || !G.R) return;
+  raw = raw.trim(); if (!raw || G.me.out) return;
   const mi = G.players.indexOf(G.me);
   if (G.holder !== mi) { msg("Noch nicht – du hast die Null gerade nicht.", "bad"); shake(); return; }
-  const Q = G.R.Q; let res;
-  try { res = Q.check(raw); }
-  catch (e) { msg(/^Unbekanntes Zeichen/.test(e.message) ? "Hier ist eine Zahl gesucht." : e.message, "bad"); shake(); SFX.bad(); return; }
-  if (!res.ok) { msg((Q.kind === "text" ? "«" + res.label + "»" : res.label) + " passt nicht – schnell nochmal!", "bad"); shake(); SFX.bad(); $("#inp").select(); return; }
-  if (G.R.said.has(res.key)) { const w = G.players[G.R.said.get(res.key)]; msg(res.label + " hat " + (w.me ? "du" : w.name) + " schon genannt!", "bad"); shake(); SFX.bad(); $("#inp").select(); return; }
-  accept(mi, res);
+  const v = validate(raw, mi);
+  if (v.err) return bad(v.err);
+  if (G.net === "client") return netSend({ t: "ans", raw });
+  accept(mi, v.res);
 }
 function botTry(p, pi) {
   const Q = G.R.Q;
   for (let t = 0; t < 14; t++) {
     let res; try { res = botPick(Q, p.skill); } catch { continue; }
-    if (res && res.ok && !G.R.said.has(res.key)) return accept(pi, res);
+    if (res && res.ok && !G.R.log.some(l => l.key === res.key)) return accept(pi, res);
   }
   p.botAt = G.R.el + 1 + Math.random() * 1.5; // muss nachdenken
 }
+/* Takt: läuft über die Uhr, damit der Host auch im Hintergrund-Tab weiterzählt */
+function partyStep() {
+  const now = performance.now(), dt = Math.min(1.5, (now - G.clock) / 1000); G.clock = now;
+  if (dt > 0) nullTick(dt);
+}
+setInterval(() => { if (G && G.mode === "null" && document.hidden) partyStep(); }, 250);
 function nullTick(dt) {
   if (G.anim && G.anim.t < 1) G.anim.t = Math.min(1, G.anim.t + dt / .38);
+  if (G.phase === "play" && !document.hidden) {
+    G.tickAt -= dt;
+    if (G.tickAt <= 0) { tone(G.heat > .75 ? 1150 : 950, .035, "square", .02 + G.heat * .02); G.tickAt = lerp(.95, .16, G.heat * G.heat); }
+  }
+  if (G.net === "client") return;
   if (G.phase === "boom") { G.pause -= dt; if (G.pause <= 0) afterBoom(); return; }
   if (G.phase !== "play") return;
-  const R = G.R; R.el += dt;
-  // Ticken wird schneller, je näher der Knall – die genaue Zeit bleibt geheim
-  const heat = clamp(R.el / R.fuse, 0, 1);
-  if (R.el >= R.nextTick) { tone(heat > .75 ? 1150 : 950, .035, "square", .02 + heat * .02); R.nextTick = R.el + lerp(.95, .16, heat * heat); }
+  const R = G.R; R.el += dt; G.heat = clamp(R.el / R.fuse, 0, 1);
+  if (G.net === "host" && (G.heatSent -= dt) <= 0) { G.heatSent = .25; netAll({ t: "heat", h: G.heat }); }
   if (R.el >= R.fuse) return boom();
-  const pi = G.holder, p = G.players[pi];
-  if (!p.me && R.el >= p.botAt) botTry(p, pi);
+  const p = G.players[G.holder];
+  if (p.bot && R.el >= p.botAt) botTry(p, G.holder);
 }
 function boom() {
   const R = G.R, pi = G.holder, p = G.players[pi];
   R.boom = pi; p.lives--;
-  if (p.lives <= 0) { p.out = G.rounds.length; G.elim.push(p); }
-  G.phase = "boom"; G.pause = 2.3; G.fx.push({ boom: pi, t: 0 });
-  $("#form").classList.remove("hot");
-  stamp("÷ 0", "t4", p.me ? (p.out ? "Du bist raus" : "Du verlierst ein Leben") : p.name + (p.out ? " ist raus" : " verliert ein Leben"));
+  if (p.lives <= 0) { p.out = R.k + 1; G.elim.push(p); }
+  G.phase = "boom"; G.pause = 2.4; G.heat = 1;
+  onBoom(pi);
+  const bots = G.players.filter(b => b.bot && !b.out && b !== p);
+  if (bots.length && Math.random() < .7) setTimeout(() => { if (G && G.mode === "null") sendReact(bots[Math.floor(Math.random() * bots.length)].id, ["😂", "😱", "🫠", "👏"][Math.floor(Math.random() * 4)]); }, 400 + Math.random() * 600);
+  bcast();
+}
+function onBoom(pi) {
+  const p = G.players[pi], me = p === G.me;
+  G.fx.push({ boom: pi, t: 0 }); $("#form").classList.remove("hot");
+  stamp(BOOMS[Math.floor(Math.random() * BOOMS.length)], "t4", me ? (p.out ? "Du bist raus" : "Du verlierst ein Leben") : p.name + (p.out ? " ist raus" : " verliert ein Leben"));
   SFX.boom();
-  msg(p.me ? "Die Null ist bei dir geplatzt." : "Bei " + p.name + " geplatzt.", p.me ? "bad" : "");
+  msg(me ? "Die Null ist bei dir geplatzt." : "Bei " + p.name + " geplatzt.", me ? "bad" : "");
   nullTop();
 }
 function afterBoom() {
-  if (G.me.out || alive().length <= 1) return finishNull();
+  if (aliveN() <= 1 || (G.net === "local" && G.me.out)) return partyFinish();
   nullStart();
 }
 function nullTop() {
   if (!G) return;
-  $("#tb-mode").innerHTML = "Heisse Null<small>Liga " + LIGA[ligaOf(db.rating)][1] + "</small>";
-  $("#pips").innerHTML = `<span class="lives">${Array.from({ length: NULL_LIVES }, (_, i) => `<i class="${i < G.me.lives ? "on" : ""}"></i>`).join("")}</span>`;
+  $("#tb-mode").innerHTML = "Heisse Null<small>" + (G.net === "local" ? "Liga " + LIGA[ligaOf(db.rating)][1] : "Lobby " + (NET ? NET.code : "")) + "</small>";
+  $("#pips").innerHTML = `<span class="lives">${Array.from({ length: G.settings.lives }, (_, i) => `<i class="${i < G.me.lives ? "on" : ""}"></i>`).join("")}</span>`;
   $("#mute").textContent = db.sound ? "Ton" : "Ton aus";
 }
 
-/* Bühne: Sitzkreis mit wandernder Null */
+/* ---------- Abgleich Host → Mitspielende ---------- */
+function snap() {
+  const R = G.R;
+  return { phase: G.phase, holder: G.holder, k: R ? R.k : -1, qi: R ? R.qi : -1, boom: R ? R.boom : null,
+    players: G.players.map(p => ({ id: p.id, name: p.name, col: p.col, lives: p.lives, out: p.out, bot: !!p.bot })),
+    log: R ? R.log.map(({ pi, label, key, p, jump }) => ({ pi, label, key, p, jump })) : [] };
+}
+function bcast() { if (G && G.net === "host") netAll({ t: "snap", s: snap() }); }
+function applySnap(s) {
+  if (!G || G.phase === "end") return;
+  if (G.counting) { G.pending = s; return; }
+  s.players.forEach((q, i) => { if (G.players[i]) Object.assign(G.players[i], q); });
+  if (s.k >= 0 && (!G.R || G.R.k !== s.k)) {
+    G.R = { k: s.k, qi: s.qi, Q: POOL[s.qi], log: [], boom: null }; G.rounds.push(G.R);
+    G.heat = 0; G.holder = s.holder; G.anim = { from: s.holder, to: s.holder, t: 1 }; G.phase = s.phase;
+    roundUI();
+  }
+  const R = G.R; if (!R) return;
+  for (let i = R.log.length; i < s.log.length; i++) { R.log.push(s.log[i]); onSaid(s.log[i]); }
+  if (s.holder !== G.holder) { G.anim = { from: G.holder, to: s.holder, t: 0 }; G.holder = s.holder; }
+  const was = G.phase; G.phase = s.phase;
+  if (s.phase === "boom" && was !== "boom") { R.boom = s.boom; G.heat = 1; onBoom(s.boom); }
+  holderUI(); nullTop();
+}
+
+/* ---------- Bühne: Sitzkreis mit wandernder Null ---------- */
 function seatPos(i) {
-  const { cx, cy, R } = V.O, n = G.players.length, a = -Math.PI / 2 + i * Math.PI * 2 / n, rs = R * .8;
+  const { cx, cy, R } = V.O, n = G.players.length, mi = Math.max(0, G.players.indexOf(G.me));
+  const a = -Math.PI / 2 + ((i - mi + n) % n) * Math.PI * 2 / n, rs = R * .8;
   return [cx + Math.cos(a) * rs, cy + Math.sin(a) * rs * .92, a];
 }
 function drawNull() {
-  const { cx, cy, R } = V.O, n = G.players.length, R0 = G.R;
-  const heat = R0 && G.phase === "play" ? clamp(R0.el / R0.fuse, 0, 1) : G.phase === "boom" ? 1 : 0;
+  const { cx, cy, R } = V.O, R0 = G.R, lives = G.settings.lives;
+  const heat = G.phase === "play" ? G.heat : G.phase === "boom" ? 1 : 0;
   // Tisch
-  ctx.fillStyle = "#fbfaf6"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.ellipse(cx, cy, R * .8, R * .8 * .92, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#fbfaf6"; ctx.beginPath(); ctx.ellipse(cx, cy, R * .8, R * .8 * .92, 0, 0, Math.PI * 2); ctx.fill();
   ctx.setLineDash([3, 6]); ctx.strokeStyle = "rgba(20,20,20,.35)"; ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]);
   // genannte Antworten in der Mitte
   if (R0) {
-    const lines = R0.log.slice(-Math.max(3, Math.floor(R * .9 / 22))), lh = clamp(R * .1, 15, 21);
+    const lh = clamp(R * .1, 15, 21), lines = R0.log.slice(-Math.max(3, Math.floor(R * .9 / 24)));
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.font = `${Math.round(lh * .55)}px CMUT, monospace`; ctx.fillStyle = "#6b6a66";
     ctx.fillText(R0.log.length ? R0.log.length + " GENANNT" : "NOCH NICHTS GENANNT", cx, cy - lines.length * lh / 2 - lh * .4);
@@ -1039,13 +1201,12 @@ function drawNull() {
       const y = cy - lines.length * lh / 2 + (k + .5) * lh + lh * .3, fresh = k === lines.length - 1;
       ctx.globalAlpha = .35 + .65 * ((k + 1) / lines.length);
       ctx.font = `${fresh ? "700 " : ""}${Math.round(lh * .78)}px CMUT, monospace`; ctx.fillStyle = TIER[tierIx(l.p)].c;
-      const t = l.label.length > 18 ? l.label.slice(0, 17) + "…" : l.label;
-      haloText(t, cx, y);
+      haloText(l.label.length > 18 ? l.label.slice(0, 17) + "…" : l.label, cx, y);
     });
     ctx.globalAlpha = 1;
   }
   // Plätze
-  const sr = clamp(R * .11, 15, 24);
+  const sr = clamp(R * .11, 14, 24) * (G.players.length > 6 ? .85 : 1);
   G.players.forEach((p, i) => {
     const [x, y, a] = seatPos(i), hold = i === G.holder && !p.out;
     ctx.beginPath(); ctx.arc(x, y, sr, 0, Math.PI * 2);
@@ -1053,24 +1214,39 @@ function drawNull() {
     ctx.lineWidth = hold ? 4 : 2.5; ctx.strokeStyle = p.out ? "#bbb" : hold ? "#141414" : p.col;
     if (p.out) ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = p.out ? "#bbb" : p.col; ctx.beginPath(); ctx.arc(x, y, sr * .45, 0, Math.PI * 2); ctx.fill();
-    // Name & Leben aussen
-    const up = Math.sin(a) < -.9, lx = x, ly = up ? y - sr - 6 : y + sr + 6;
+    const up = Math.sin(a) < -.9, ly = up ? y - sr - 6 : y + sr + 6;
     ctx.textAlign = "center"; ctx.textBaseline = up ? "bottom" : "top";
-    ctx.font = `${p.me ? "700 " : ""}${Math.round(clamp(R * .065, 12, 16))}px CMU, serif`; ctx.fillStyle = p.out ? "#aaa" : "#141414";
-    const lab = p.name + "  " + (p.out ? "raus" : "●".repeat(p.lives) + "○".repeat(NULL_LIVES - p.lives));
-    haloText(lab, lx, ly);
+    ctx.font = `${p === G.me ? "700 " : ""}${Math.round(clamp(R * .062, 12, 16))}px CMU, serif`; ctx.fillStyle = p.out ? "#aaa" : "#141414";
+    haloText((p === G.me && G.net !== "local" ? p.name + " (du)" : p.name) + "  " + (p.out ? "raus" : "●".repeat(Math.max(0, p.lives)) + "○".repeat(Math.max(0, lives - p.lives))), x, ly);
   });
+  // Sprechblasen & Reaktionen
+  for (const f of G.fx) {
+    if (f.say != null && G.players[f.say]) {
+      const [x, y] = seatPos(f.say), u = (f.t + .8) / 1.8, k = clamp(u, 0, 1);
+      ctx.globalAlpha = k < .7 ? 1 : 1 - (k - .7) / .3;
+      const tx = lerp(x, cx, .22 + k * .12), ty = lerp(y, cy, .22 + k * .12) - 8;
+      ctx.font = `700 ${Math.round(clamp(R * .07, 13, 18))}px CMUT, monospace`; ctx.fillStyle = TIER[f.k].c; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      haloText((f.jump ? "↷ " : "") + (f.label.length > 14 ? f.label.slice(0, 13) + "…" : f.label), tx, ty);
+      ctx.globalAlpha = 1;
+    }
+    if (f.react != null && G.players[f.react]) {
+      const [x, y] = seatPos(f.react), u = clamp((f.t + 1) / 2, 0, 1);
+      ctx.globalAlpha = u < .75 ? 1 : 1 - (u - .75) / .25;
+      ctx.font = `${Math.round(sr * 1.25)}px system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(f.e, x + sr * .9, y - sr * (1.1 + u * 1.6));
+      ctx.globalAlpha = 1;
+    }
+  }
   // die Null
   if (G.anim && R0) {
     const [x0, y0] = seatPos(G.anim.from), [x1, y1] = seatPos(G.anim.to), e = 1 - Math.pow(1 - G.anim.t, 3);
     const mx = lerp(x0, x1, .5) + (cx - lerp(x0, x1, .5)) * .45, my = lerp(y0, y1, .5) + (cy - lerp(y0, y1, .5)) * .45;
     let x = (1 - e) * (1 - e) * x0 + 2 * (1 - e) * e * mx + e * e * x1, y = (1 - e) * (1 - e) * y0 + 2 * (1 - e) * e * my + e * e * y1;
-    // vom Sitz leicht zur Mitte versetzt
-    x += (cx - x) * .28 * e; y += (cy - y) * .28 * e;
-    const fx = G.fx.find(f => f.boom != null);
+    x += (cx - x) * .28; y += (cy - y) * .28;
+    const fb = G.fx.find(f => f.boom != null);
     if (G.phase === "boom") {
-      if (!fx) return;
-      const k = clamp(fx.t, 0, 1);
+      if (!fb) return;
+      const k = clamp(fb.t, 0, 1);
       for (let r = 0; r < 3; r++) { ctx.strokeStyle = ["#ff4f1f", "#e6a800", "#141414"][r]; ctx.lineWidth = 3 - r * .6; ctx.globalAlpha = 1 - k;
         ctx.beginPath(); ctx.arc(x, y, 14 + k * (60 + r * 30), 0, Math.PI * 2); ctx.stroke(); }
       ctx.globalAlpha = 1;
@@ -1079,16 +1255,13 @@ function drawNull() {
       return;
     }
     const f = lerp(1.1, 6.5, heat * heat), pulse = 1 + .08 * Math.sin(V.t * f * Math.PI * 2) * (.4 + heat), r = clamp(R * .1, 15, 23) * pulse;
-    // Glut
     const glow = ctx.createRadialGradient(x, y, r * .6, x, y, r * 2.4);
     glow.addColorStop(0, `rgba(255,79,31,${.15 + heat * .45})`); glow.addColorStop(1, "rgba(255,79,31,0)");
     ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, y, r * 2.4, 0, Math.PI * 2); ctx.fill();
-    // Zündschnur mit Funke
     ctx.strokeStyle = "#141414"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + r * .5, y - r * .85);
     ctx.quadraticCurveTo(x + r * 1.1, y - r * 1.5, x + r * 1.25, y - r * 1.25); ctx.stroke();
-    const sp = 3 + Math.random() * 3; ctx.fillStyle = Math.random() < .5 ? "#ff4f1f" : "#e6a800";
-    ctx.beginPath(); ctx.arc(x + r * 1.25, y - r * 1.25, sp, 0, Math.PI * 2); ctx.fill();
-    // Körper
+    ctx.fillStyle = Math.random() < .5 ? "#ff4f1f" : "#e6a800";
+    ctx.beginPath(); ctx.arc(x + r * 1.25, y - r * 1.25, 3 + Math.random() * 3, 0, Math.PI * 2); ctx.fill();
     const hot = Math.round(heat * 255);
     ctx.fillStyle = `rgb(${20 + hot * .9 | 0},${20 + hot * .2 | 0},20)`; ctx.strokeStyle = "#141414"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -1097,54 +1270,328 @@ function drawNull() {
   }
 }
 
-/* Ende */
-function finishNull() {
+/* ---------- Ende ---------- */
+function partyFinish() {
+  G.phase = "end";
+  const rest = G.players.filter(p => !p.out).sort((a, b) => b.lives - a.lives || Math.random() - .5);
+  const rank = [...rest, ...G.elim.slice().reverse()].map(p => G.players.indexOf(p));
+  const res = { rank, net: G.net, players: snap().players,
+    rounds: G.rounds.map(R => ({ qi: R.qi, boom: R.boom, gem: R.gem, log: R.log.map(({ pi, label, key, p, gem }) => ({ pi, label, key, p, gem })) })) };
+  if (G.net === "host") { L.playing = false; netAll({ t: "end", res }); lobbyAll(); }
+  showEnd(res);
+}
+function showEnd(res) {
   G.phase = "end"; $("#form").classList.remove("hot");
   $("#stamp").getAnimations().forEach(a => a.cancel());
-  const me = G.me;
-  // wer übrig ist, hat (falls ich raus bin) zufällig weitergespielt
-  const rest = alive().sort((a, b) => b.lives - a.lives || Math.random() - .5);
-  const rank = [...rest, ...G.elim.slice().reverse()], place = rank.indexOf(me);
-  const delta = [30, 20, 10, 0, -5, -10][place], liBefore = ligaOf(db.rating);
-  db.rating = Math.max(0, db.rating + delta); db.races++; if (place === 0) db.wins++;
-  G.rounds.forEach(R => R.log.forEach(l => { if (l.gem && G.players[l.pi].me) l.isNew = !db.album[R.gem.key]; }));
-  G.rounds.forEach(R => R.log.forEach(l => { if (l.gem && G.players[l.pi].me) db.album[R.gem.key] = db.album[R.gem.key] || dayKey(new Date()); }));
+  const myI = res.players.findIndex(p => p.id === G.meId), me = res.players[myI], place = res.rank.indexOf(myI), N = res.players.length;
+  res.rounds.forEach(R => R.log.forEach(l => { if (l.pi === myI && l.gem && R.gem) { l.isNew = !db.album[R.gem.key]; db.album[R.gem.key] = db.album[R.gem.key] || dayKey(new Date()); } }));
+  let liga = "", delta = 0;
+  if (res.net === "local") {
+    const liBefore = ligaOf(db.rating);
+    delta = [30, 20, 10, 0, -5, -10][place] || 0;
+    db.rating = Math.max(0, db.rating + delta); db.races++; if (place === 0) db.wins++;
+    const li = ligaOf(db.rating), next = LIGA[li + 1], prog = next ? (db.rating - LIGA[li][0]) / (next[0] - LIGA[li][0]) : 1;
+    liga = `<div class="liga card">Liga <b>${LIGA[li][1]}</b> · ${db.rating} TP${li > liBefore ? " · <b style='color:var(--acc)'>aufgestiegen!</b>" : li < liBefore ? " · abgestiegen" : ""}
+      <div class="track"><i style="width:${(prog * 100).toFixed(1)}%"></i></div><small>${next ? "noch " + (next[0] - db.rating) + " TP bis " + next[1] : "höchste Liga"}</small></div>`;
+  } else { db.parties = (db.parties || 0) + 1; if (place === 0) db.partyWins = (db.partyWins || 0) + 1; }
   save();
-  const li = ligaOf(db.rating), next = LIGA[li + 1], prog = next ? (db.rating - LIGA[li][0]) / (next[0] - LIGA[li][0]) : 1;
-  const mine = G.rounds.flatMap(R => R.log.filter(l => G.players[l.pi].me));
-  const best = mine.reduce((b, l) => Math.max(b, l.p), -1);
-  const E = $("#endbody");
-  let html = `<h2 class="h">${place === 0 ? "Gewonnen!" : "Platz " + (place + 1) + "."} <i>${place === 0 ? (me.lives === NULL_LIVES ? "Die Null ist nie bei dir geplatzt." : "Niemand sonst ist mehr übrig.") : me.out ? "Bei dir hat sie durch null geteilt." : "Knapp."}</i></h2>
-    <div class="stats card"><div>PLATZ<b>${place + 1} / 6</b></div><div>LIGA-PUNKTE<b class="${delta > 0 ? "acc" : ""}">${delta > 0 ? "+" : ""}${delta}</b></div><div>ANTWORTEN<b>${mine.length}</b></div><div>SELTENSTE<b style="font-size:1.25rem">${best >= 0 ? TIER[tierIx(best)].n : "–"}</b></div></div>
-    <table class="rank card">${rank.map((p, i) => `<tr class="${p.me ? "me" : ""}"><td class="pl">${i + 1}.</td><td><span style="color:${p.col}">●</span> ${esc(p.name)} <span class="sub">${LIGA[ligaOf(p.rating)][1]}</span></td><td class="pt">${p.out ? "raus in Runde " + p.out : "●".repeat(p.lives) + "○".repeat(NULL_LIVES - p.lives)}</td></tr>`).join("")}</table>
-    <div class="liga card">Liga <b>${LIGA[li][1]}</b> · ${db.rating} TP${li > liBefore ? " · <b style='color:var(--acc)'>aufgestiegen!</b>" : li < liBefore ? " · abgestiegen" : ""}
-      <div class="track"><i style="width:${(prog * 100).toFixed(1)}%"></i></div><small>${next ? "noch " + (next[0] - db.rating) + " TP bis " + next[1] : "höchste Liga"}</small></div>
-    <div class="row-btns"><button class="btn" id="e-again">Nochmal<kbd>↵</kbd></button><button class="btn ghost" id="e-menu">Menü</button></div>
+  const mine = res.rounds.flatMap(R => R.log.filter(l => l.pi === myI)), best = mine.reduce((b, l) => Math.max(b, l.p), -1);
+  const winner = res.players[res.rank[0]];
+  const sub = place === 0 ? (me.lives === G.settings.lives ? "Die Null ist nie bei dir geplatzt." : "Niemand sonst ist mehr übrig.")
+    : res.net === "local" ? (me.out ? "Bei dir hat sie durch null geteilt." : "Knapp.") : esc(winner.name) + " hat gewonnen.";
+  const btns = res.net === "local" ? `<button class="btn" id="e-again">Nochmal<kbd>↵</kbd></button><button class="btn ghost" id="e-menu">Menü</button>`
+    : `<button class="btn" id="e-again">Zurück zur Lobby<kbd>↵</kbd></button><button class="btn ghost" id="e-menu">${NET && NET.role === "host" ? "Lobby schliessen" : "Lobby verlassen"}</button>`;
+  let html = `<h2 class="h">${place === 0 ? "Gewonnen!" : "Platz " + (place + 1) + "."} <i>${sub}</i></h2>
+    <div class="stats card"><div>PLATZ<b>${place + 1} / ${N}</b></div>${res.net === "local" ? `<div>LIGA-PUNKTE<b class="${delta > 0 ? "acc" : ""}">${delta > 0 ? "+" : ""}${delta}</b></div>` : ""}<div>ANTWORTEN<b>${mine.length}</b></div><div>SELTENSTE<b style="font-size:1.25rem">${best >= 0 ? TIER[tierIx(best)].n : "–"}</b></div></div>
+    <table class="rank card">${res.rank.map((pi, i) => { const p = res.players[pi]; return `<tr class="${pi === myI ? "me" : ""}"><td class="pl">${i + 1}.</td><td><span style="color:${p.col}">●</span> ${esc(p.name)}${pi === myI && res.net !== "local" ? " <span class='sub'>du</span>" : ""}${p.bot && res.net !== "local" ? " <span class='sub'>Bot</span>" : ""}</td><td class="pt">${p.out ? "raus in Runde " + p.out : "●".repeat(p.lives) + "○".repeat(G.settings.lives - p.lives)}</td></tr>`; }).join("")}</table>
+    ${liga}<div class="row-btns">${btns}</div>
     <h3 class="sec">Alle Runden</h3><p class="prose" style="margin:0;color:var(--dim)">Wer was genannt hat, gefärbt nach Seltenheit – und alle richtigen Antworten.</p>
     <div class="legend">${TIER.map((t, k) => `<span class="tier t${k}">${t.n}</span>`).join("")}</div>`;
-  html += G.rounds.map((R, i) => {
-    const known = R.gem && db.album[R.gem.key], myGem = R.log.find(l => l.gem && G.players[l.pi].me);
-    const said = R.log.map(l => { const p = G.players[l.pi]; return `<span class="${p.me ? "mine-s" : ""}"><span style="color:${p.col}">●</span> <em class="t${tierIx(l.p)}">${esc(l.label)}</em>${l.gem && known ? " ◆" : ""}</span>`; }).join("");
+  html += res.rounds.map((R, i) => {
+    const Q = POOL[R.qi], known = R.gem && db.album[R.gem.key], myGem = R.log.find(l => l.gem && l.pi === myI);
+    const said = R.log.map(l => { const p = res.players[l.pi]; return `<span class="${l.pi === myI ? "mine-s" : ""}"><span style="color:${p.col}">●</span> <em class="t${tierIx(l.p)}">${esc(l.label)}</em>${l.gem && known ? " ◆" : ""}</span>`; }).join("");
     const gm = !R.gem ? "" : myGem ? `<div class="gem">◆ <b>Mathillion gefunden: ${esc(R.gem.label)}</b>${myGem.isNew ? " – neu in deiner Sammlung" : ""}. ${esc(R.gem.fact)}</div>`
       : known ? `<div class="gem">◆ Die Mathillion war <b>${esc(R.gem.label)}</b> – die hast du schon in der Sammlung.</div>`
       : `<div class="gem hid">◆ Hier versteckt sich eine Mathillion. Welche, bleibt geheim – bis du sie selbst findest.</div>`;
-    const bp = R.boom != null ? G.players[R.boom] : null;
-    return `<article class="qa card"><div class="qh"><span class="no">${String(i + 1).padStart(2, "0")}</span><h4>${esc(R.Q.q)}</h4></div>
+    const bp = R.boom != null ? res.players[R.boom] : null;
+    return `<article class="qa card"><div class="qh"><span class="no">${String(i + 1).padStart(2, "0")}</span><h4>${esc(Q.q)}</h4></div>
       <div class="others said">${said || "<span>niemand hat etwas genannt</span>"}</div>
-      ${bp ? `<div class="boomline">÷0 – geplatzt bei <b>${esc(bp.me ? "dir" : bp.name)}</b></div>` : ""}${gm}
-      <details data-i="${i}"><summary>Alle ${R.Q.size} richtigen Antworten ansehen</summary><div class="sol"></div></details></article>`;
+      ${bp ? `<div class="boomline">÷0 – geplatzt bei <b>${esc(R.boom === myI ? "dir" : bp.name)}</b></div>` : ""}${gm}
+      <details data-i="${i}"><summary>Alle ${Q.size} richtigen Antworten ansehen</summary><div class="sol"></div></details></article>`;
   }).join("");
-  html += `<div class="row-btns"><button class="btn ghost" id="e-menu2">Zum Menü</button></div>`;
-  E.innerHTML = html;
+  const E = $("#endbody"); E.innerHTML = html;
   E.querySelectorAll("details").forEach(d => d.addEventListener("toggle", () => {
     const box = d.querySelector(".sol"); if (!d.open || box.childElementCount) return;
-    const R = G.rounds[+d.dataset.i], gk = R.gem && db.album[R.gem.key] ? R.gem.key : null;
-    const mineK = new Set(R.log.filter(l => G.players[l.pi].me).map(l => l.key));
-    box.innerHTML = allAnswers(R.Q).map(x => `<span class="t${tierIx(x.p)}${mineK.has(x.key) ? " me" : ""}${x.key === gk ? " gm" : ""}">${x.key === gk ? "◆ " : ""}${esc(x.label)}</span>`).join("");
+    const R = res.rounds[+d.dataset.i], gk = R.gem && db.album[R.gem.key] ? R.gem.key : null;
+    const mk = new Set(R.log.filter(l => l.pi === myI).map(l => l.key));
+    box.innerHTML = allAnswers(POOL[R.qi]).map(x => `<span class="t${tierIx(x.p)}${mk.has(x.key) ? " me" : ""}${x.key === gk ? " gm" : ""}">${x.key === gk ? "◆ " : ""}${esc(x.label)}</span>`).join("");
   }));
-  $("#e-menu").onclick = toTitle; $("#e-menu2").onclick = toTitle; $("#e-again").onclick = startNull;
+  $("#e-menu").onclick = toTitle;
+  $("#e-again").onclick = res.net === "local" ? startNull : () => { if (NET && NET.role === "host") netAll({ t: "tolobby" }); renderLobby(true); };
   place === 0 ? SFX.win() : SFX.end();
   show("end"); $("#s-end").scrollTop = 0;
+}
+
+/* ================================================================
+   Netz: Lobby mit Code (PeerJS, direkte Verbindung zwischen Browsern)
+   ================================================================ */
+function loadPeer() {
+  if (window.Peer) return Promise.resolve();
+  return new Promise((ok, no) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";
+    s.onload = () => ok(); s.onerror = () => no(new Error("Der Lobby-Dienst lässt sich gerade nicht laden. Bist du online?"));
+    document.head.appendChild(s);
+  });
+}
+function openPeer(id) {
+  return new Promise((ok, no) => {
+    const p = id ? new Peer(id, { debug: 0 }) : new Peer({ debug: 0 });
+    const to = setTimeout(() => { try { p.destroy(); } catch {} no({ type: "timeout" }); }, 10000);
+    p.once("open", () => { clearTimeout(to); ok(p); });
+    p.once("error", e => { clearTimeout(to); try { p.destroy(); } catch {} no(e); });
+  });
+}
+function netErr(e) {
+  const t = e && e.type;
+  if (t === "peer-unavailable") return "Keine Lobby mit diesem Code gefunden.";
+  if (t === "browser-incompatible") return "Dein Browser unterstützt das leider nicht.";
+  if (t === "network" || t === "server-error" || t === "socket-error" || t === "socket-closed" || t === "timeout") return "Der Lobby-Dienst ist gerade nicht erreichbar – versuch es gleich nochmal.";
+  return (e && e.message) || "Verbindung fehlgeschlagen.";
+}
+function netClose() {
+  if (!NET) return;
+  const n = NET; NET = null; L = null;
+  try { if (n.conn) n.conn.close(); } catch {}
+  try { n.peer.destroy(); } catch {}
+}
+function netSend(m) { if (NET && NET.conn && NET.conn.open) NET.conn.send(m); }
+function netAll(m, except) { if (!NET || NET.role !== "host") return; for (const [id, c] of NET.conns) if (id !== except && c.open) c.send(m); }
+
+/* Startseite des Modus: Name, Lobby erstellen, Code eingeben */
+function openParty(code) {
+  netClose(); G = null; show("party");
+  $("#pname").value = db.name || ""; $("#pcode").value = code || ""; pmsg("");
+  const f = !db.name ? $("#pname") : code ? $("#p-join") : null;
+  if (f && !TOUCH) f.focus();
+}
+function pmsg(t, isBad) { const m = $("#pmsg"); m.textContent = t; m.className = "m" + (isBad ? " bad" : ""); }
+function readName() {
+  const n = cleanName($("#pname").value);
+  if (!n) { pmsg("Wie heisst du? Gib zuerst einen Namen ein.", true); $("#pname").focus(); return null; }
+  db.name = n; save(); return n;
+}
+async function hostLobby() {
+  const name = readName(); if (!name) return;
+  pmsg("Lobby wird erstellt …");
+  try { await loadPeer(); } catch (e) { return pmsg(e.message, true); }
+  netClose();
+  for (let t = 0; t < 5; t++) {
+    const code = Array.from({ length: 4 }, () => CODE_CH[Math.floor(Math.random() * CODE_CH.length)]).join("");
+    try {
+      const peer = await openPeer(PEER_PREFIX + code);
+      NET = { role: "host", peer, conns: new Map(), code, myId: "host" };
+      L = { code, settings: Object.assign(DEF_SET(), db.partySet || {}), players: [{ id: "host", name, col: PCOL[0], host: true }], playing: false };
+      L.settings.bots = 0;
+      peer.on("connection", c => hostConn(c));
+      peer.on("disconnected", () => { try { if (NET && NET.peer === peer) peer.reconnect(); } catch {} });
+      peer.on("error", e => console.warn("Lobby:", e && e.type));
+      renderLobby(true); return;
+    } catch (e) {
+      if (e && e.type === "unavailable-id") continue;
+      return pmsg(netErr(e), true);
+    }
+  }
+  pmsg("Kein freier Code gefunden – nochmal versuchen.", true);
+}
+function hostConn(c) {
+  c.on("data", d => hostRecv(c, d));
+  c.on("close", () => hostDrop(c.peer));
+  c.on("error", () => hostDrop(c.peer));
+}
+function hostRecv(c, d) {
+  if (!NET || NET.role !== "host" || !d || typeof d !== "object") return;
+  const id = c.peer;
+  if (d.t === "hello") {
+    const nope = why => { c.send({ t: "nope", why }); setTimeout(() => { try { c.close(); } catch {} }, 400); };
+    if (d.sig !== POOL_SIG) return nope("Ihr habt verschiedene Spielversionen – bitte beide die Seite neu laden.");
+    if (L.playing) return nope("Das Spiel läuft schon – probier es nach der Runde nochmal.");
+    if (L.players.length >= MAXP) return nope("Die Lobby ist voll (höchstens " + MAXP + ").");
+    NET.conns.set(id, c);
+    let name = cleanName(d.name) || "Gast", n = 2; const base = name;
+    while (L.players.some(p => p.name === name)) name = base.slice(0, 13) + " " + n++;
+    const used = new Set(L.players.map(p => p.col));
+    L.players.push({ id, name, col: PCOL.find(x => !used.has(x)) || PCOL[L.players.length % PCOL.length] });
+    L.settings.bots = Math.min(L.settings.bots, MAXP - L.players.length);
+    c.send({ t: "welcome", id }); SFX.join(); lobbyAll(); return;
+  }
+  if (!NET.conns.has(id)) return;
+  if (d.t === "ans" && G && G.net === "host") hostAnswer(id, String(d.raw || "").slice(0, 60));
+  if (d.t === "react" && REACTS.includes(d.e)) { showReact(id, d.e); netAll({ t: "react", id, e: d.e }, id); }
+}
+function hostAnswer(id, raw) {
+  const pi = G.players.findIndex(p => p.id === id);
+  if (pi < 0 || G.phase !== "play" || G.holder !== pi || !G.R) return;
+  const v = validate(raw, pi);
+  if (v.err) { const c = NET.conns.get(id); if (c && c.open) c.send({ t: "err", m: v.err }); return; }
+  accept(pi, v.res);
+}
+function hostDrop(id) {
+  if (!NET || NET.role !== "host" || !NET.conns.has(id)) return;
+  NET.conns.delete(id);
+  L.players = L.players.filter(p => p.id !== id);
+  lobbyAll();
+  if (G && G.net === "host" && G.phase !== "end") {
+    const pi = G.players.findIndex(p => p.id === id), p = G.players[pi];
+    if (!p || p.out) return;
+    p.lives = 0; p.out = (G.R ? G.R.k : 0) + 1; G.elim.push(p);
+    showReact(id, "👋");
+    if (aliveN() <= 1 && G.R) return partyFinish();
+    if (G.holder === pi && G.phase === "play") giveTo(nextAlive(pi)); else bcast();
+  }
+}
+function lobbyAll() {
+  if (!NET || NET.role !== "host") return;
+  netAll({ t: "lobby", L });
+  if (!$("#s-lobby").hidden) renderLobby();
+}
+function hostStart() {
+  if (!L || L.playing) return;
+  const S = L.settings;
+  if (L.players.length + S.bots < 2) return;
+  L.playing = true;
+  const used = new Set(L.players.map(p => p.col));
+  const bots = mkBots(S.bots, clamp(.42 + db.rating / 2500, .42, .9));
+  bots.forEach(b => { b.col = PCOL.find(x => !used.has(x)); used.add(b.col); });
+  const players = [...L.players.map(p => ({ id: p.id, name: p.name, col: p.col })), ...bots];
+  const seed = "p" + Date.now() + Math.random();
+  netAll({ t: "start", players: players.map(p => ({ id: p.id, name: p.name, col: p.col, bot: !!p.bot })), settings: S, seed });
+  partyGame("host", players, Object.assign({}, S), seed, "host");
+  countdown();
+}
+
+/* beitreten */
+async function joinLobby(code) {
+  const name = readName(); if (!name) return;
+  code = String(code || "").toUpperCase().replace(/[^A-Z]/g, "");
+  if (code.length !== 4) return pmsg("Der Code hat vier Buchstaben.", true);
+  pmsg("Verbinde mit Lobby " + code + " …");
+  try { await loadPeer(); } catch (e) { return pmsg(e.message, true); }
+  netClose();
+  let peer; try { peer = await openPeer(); } catch (e) { return pmsg(netErr(e), true); }
+  NET = { role: "client", peer, code, myId: null };
+  const c = peer.connect(PEER_PREFIX + code, { reliable: true }); NET.conn = c;
+  const fail = m => { if (NET && NET.peer === peer && !NET.myId) { pmsg(m, true); netClose(); } };
+  const to = setTimeout(() => fail("Keine Lobby mit diesem Code gefunden."), 10000);
+  peer.on("error", e => { clearTimeout(to); fail(netErr(e)); });
+  c.on("open", () => c.send({ t: "hello", name, sig: POOL_SIG }));
+  c.on("data", d => { if (d && d.t === "welcome") clearTimeout(to); clientRecv(d); });
+  c.on("close", () => {
+    if (!NET || NET.conn !== c) return;
+    const was = !!NET.myId; netClose();
+    if (was) { openParty(); pmsg("Die Lobby wurde geschlossen.", true); }
+  });
+}
+function clientRecv(d) {
+  if (!NET || !d || typeof d !== "object") return;
+  switch (d.t) {
+    case "welcome": NET.myId = d.id; break;
+    case "nope": { const w = d.why; netClose(); openParty(); pmsg(w, true); break; }
+    case "lobby": L = d.L; if (!$("#s-party").hidden || !$("#s-lobby").hidden) renderLobby(true); break;
+    case "start": {
+      const players = d.players.map(p => Object.assign({}, p));
+      partyGame("client", players, d.settings, d.seed, NET.myId);
+      G.counting = true; countdown(); break;
+    }
+    case "snap": applySnap(d.s); break;
+    case "heat": if (G && G.mode === "null") G.heat = d.h; break;
+    case "err": if (G && G.phase === "play") bad(d.m); break;
+    case "end": if (G && G.mode === "null") { G.phase = "end"; showEnd(d.res); } break;
+    case "react": showReact(d.id, d.e); break;
+    case "tolobby": if (!$("#s-end").hidden) renderLobby(true); break;
+  }
+}
+
+/* Reaktionen */
+let lastReact = 0;
+function sendReact(id, e) {
+  showReact(id, e);
+  if (!NET) return;
+  if (NET.role === "host") netAll({ t: "react", id, e }); else netSend({ t: "react", e });
+}
+function myReact(e) {
+  const now = performance.now(); if (now - lastReact < 500) return; lastReact = now;
+  sendReact(NET ? NET.myId : "me", e);
+}
+function showReact(id, e) {
+  if (G && G.mode === "null" && G.phase !== "end" && G.players) {
+    const pi = G.players.findIndex(p => p.id === id);
+    if (pi >= 0) { G.fx.push({ react: pi, e, t: -1 }); return; }
+  }
+  const row = [...document.querySelectorAll("#lp .p")].find(el => el.dataset.id === id);
+  if (row) { const s = document.createElement("span"); s.className = "pop"; s.textContent = e; row.appendChild(s); setTimeout(() => s.remove(), 1600); }
+}
+
+/* Lobby-Ansicht */
+function renderLobby(force) {
+  if (!L || !NET) return;
+  if (!force && $("#s-lobby").hidden) return;
+  if (force && G && G.mode === "null") G = null;
+  const host = NET.role === "host", S = L.settings, hostP = L.players.find(p => p.host);
+  const seg = (key, opts, cur) => `<div class="seg" data-k="${key}">${opts.map(([v, lab]) => `<button data-v="${v}" class="${String(cur) === String(v) ? "on" : ""}"${host ? "" : " disabled"}>${lab}</button>`).join("")}</div>`;
+  const tags = `<div class="seg" data-k="tags">${[["Zahlen", "Zahlen"], ["Gleichung", "Gleichungen"], ["Wissen", "Wissen"]].map(([v, lab]) => `<button data-v="${v}" class="${S.tags.includes(v) ? "on" : ""}"${host ? "" : " disabled"}>${lab}</button>`).join("")}</div>`;
+  const total = L.players.length + S.bots;
+  $("#lobby").innerHTML = `<button class="link" id="lobbyback">← Lobby ${host ? "schliessen" : "verlassen"}</button>
+    <h2 class="h">Heisse Null <i>· Lobby</i></h2>
+    <div class="codebox card"><div><small>CODE</small><b class="code">${L.code}</b></div>
+      <div class="cb-r"><button class="btn ghost" id="copylink">Einladungslink kopieren</button><span class="m" id="copym">Freunde geben den Code bei «Heisse Null» ein.</span></div></div>
+    <div class="lob">
+      <div><h4 class="lh">Mitspielende · ${L.players.length}${S.bots ? " + " + S.bots + " Bots" : ""}</h4>
+        <div class="players card" id="lp">${L.players.map(p => `<div class="p" data-id="${esc(p.id)}"><span class="d" style="background:${p.col}"></span><b>${esc(p.name)}</b>${p.id === NET.myId ? '<span class="r">du</span>' : ""}${p.host ? '<span class="r">Host</span>' : ""}</div>`).join("")}</div>
+        <div class="reacts" id="lreact">${REACTS.map(e => `<button data-e="${e}" title="Reaktion">${e}</button>`).join("")}</div></div>
+      <div><h4 class="lh">Einstellungen${host ? "" : " · legt " + esc(hostP ? hostP.name : "der Host") + " fest"}</h4>
+        <div class="settings card">
+          <div class="srow"><span>Leben</span>${seg("lives", [[1, "1"], [2, "2"], [3, "3"]], S.lives)}</div>
+          <div class="srow"><span>Zündschnur</span>${seg("fuse", [["kurz", "kurz"], ["normal", "normal"], ["lang", "lang"]], S.fuse)}</div>
+          <div class="srow"><span>Fragen</span>${tags}</div>
+          <div class="srow"><span>Niveau</span>${seg("level", [["leicht", "leicht"], ["gemischt", "gemischt"]], S.level)}</div>
+          <div class="srow"><span>Sprung</span>${seg("jump", [[true, "an"], [false, "aus"]], S.jump)}<small>Sehr seltene Antworten lassen die Null eine Person überspringen.</small></div>
+          <div class="srow"><span>Bots</span>${seg("bots", [0, 1, 2, 3, 4].filter(n => L.players.length + n <= MAXP).map(n => [n, String(n)]), S.bots)}</div>
+        </div></div>
+    </div>
+    ${host ? `<div class="row-btns"><button class="btn" id="lstart"${total < 2 ? " disabled" : ""}>Spiel starten</button><span class="m">${total < 2 ? "Warte auf mindestens eine zweite Person – oder nimm Bots dazu." : total + " Spielende"}</span></div>`
+      : `<p class="wait">Warte, bis ${esc(hostP ? hostP.name : "der Host")} das Spiel startet …</p>`}`;
+  $("#lobbyback").onclick = toTitle;
+  $("#copylink").onclick = async () => {
+    const url = location.origin + location.pathname + "#" + L.code;
+    try { await navigator.clipboard.writeText(url); $("#copym").textContent = "Link kopiert ✓"; } catch { prompt("Link zum Teilen:", url); }
+  };
+  document.querySelectorAll("#lreact button").forEach(b => b.onclick = () => myReact(b.dataset.e));
+  if (host) {
+    document.querySelectorAll("#lobby .seg button").forEach(b => b.onclick = () => {
+      const k = b.parentNode.dataset.k, v = b.dataset.v;
+      if (k === "tags") { const has = S.tags.includes(v); if (has && S.tags.length === 1) return; S.tags = has ? S.tags.filter(x => x !== v) : [...S.tags, v]; }
+      else S[k] = k === "lives" || k === "bots" ? +v : k === "jump" ? v === "true" : v;
+      db.partySet = Object.assign({}, S, { bots: 0 }); save(); lobbyAll();
+    });
+    $("#lstart").onclick = hostStart;
+  }
+  show("lobby");
+}
+/* Einstieg & Verknüpfungen */
+function partyInit() {
+  $("#p-host").onclick = hostLobby;
+  $("#p-join").onclick = () => joinLobby($("#pcode").value);
+  $("#p-bots").onclick = startNull;
+  $("#pcode").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); joinLobby($("#pcode").value); } });
+  $("#pcode").addEventListener("input", e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4); });
+  $("#pname").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#pcode").value.length === 4 ? joinLobby($("#pcode").value) : hostLobby(); } });
+  $("#reactbar").innerHTML = REACTS.map(e => `<button type="button" data-e="${e}">${e}</button>`).join("");
+  $("#reactbar").addEventListener("mousedown", e => e.preventDefault());
+  $("#reactbar").addEventListener("click", e => { const b = e.target.closest("button"); if (b) myReact(b.dataset.e); });
+  const fromHash = () => { const m = /^#([A-Za-z]{4})$/.exec(location.hash); if (m) { history.replaceState(null, "", location.pathname); openParty(m[1].toUpperCase()); } };
+  addEventListener("hashchange", fromHash); fromHash();
+  addEventListener("beforeunload", () => netClose());
 }
 
 /* ================================================================
@@ -1225,6 +1672,7 @@ function show(id) {
   $("#game").hidden = id !== null;
 }
 function toTitle() {
+  netClose();
   if (G) { clearTimeout(G.countT); clearTimeout(G.lobbyT); }
   $("#form").classList.remove("hot");
   G = null; $("#count").hidden = true; show("title");
@@ -1592,20 +2040,20 @@ function frame(now) {
   const dt = Math.min(.05, (now - lastT) / 1000); lastT = now; V.t += dt;
   if (G) G.fx = G.fx.filter(f => (f.t += dt) < 1);
   layout(false);
-  if (G && G.mode === "null") nullTick(dt); else if (G && G.phase === "play") tick(dt);
+  if (G && G.mode === "null") partyStep(); else if (G && G.phase === "play") tick(dt);
   draw();
   requestAnimationFrame(frame);
 }
 $("#form").addEventListener("submit", e => { e.preventDefault(); submit($("#inp").value); });
 $("#inp").addEventListener("input", () => { if ($("#msg").className === "bad") msg(""); });
-$("#b-null").onclick = startNull;
+$("#b-null").onclick = () => openParty();
 $("#b-daily").onclick = startDaily;
 $("#b-album").onclick = renderAlbum;
 $("#b-help").onclick = () => show("help");
 $("#b-arch").onclick = renderArchive;
 document.querySelectorAll("[data-back]").forEach(b => b.onclick = toTitle);
 $("#mute").onclick = () => { db.sound = !db.sound; save(); renderTop(); };
-$("#quit").onclick = toTitle;
+$("#quit").onclick = () => { if (NET && NET.role === "host" && G && G.phase !== "end" && !confirm("Spiel verlassen? Die Lobby wird für alle geschlossen.")) return; toTitle(); };
 addEventListener("keydown", e => {
   if (e.key === "Escape") { if ($("#s-title").hidden) toTitle(); return; }
   if (e.key === "Enter" && G && G.phase === "end" && !/INPUT|BUTTON|SUMMARY/.test(document.activeElement.tagName)) { e.preventDefault(); ($("#e-again") || $("#e-menu")).click(); }
@@ -1615,7 +2063,7 @@ if (window.visualViewport) {
   visualViewport.addEventListener("resize", fit); visualViewport.addEventListener("scroll", fit); fit();
 }
 addEventListener("resize", resize);
-resize(); toTitle(); requestAnimationFrame(frame);
+resize(); toTitle(); partyInit(); requestAnimationFrame(frame);
 </script>
 </body>
 </html>
