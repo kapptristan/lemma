@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <script>
 /* Neue Version? GitHub Pages lässt Browser die Seite bis zu 10 Min. zwischenspeichern – darum selbst nachsehen */
-window.BUILD = "1796156410";
+window.BUILD = "1796156575";
 addEventListener("load", () => fetch(location.pathname + "?nocache=" + Date.now(), { cache: "no-store" }).then(r => r.text()).then(t => {
   const m = /window\.BUILD = "(\d+)"/.exec(t);
   if (m && m[1] !== window.BUILD && !location.search.includes("v=" + m[1])) location.replace(location.pathname + "?v=" + m[1] + location.hash);
@@ -1819,7 +1819,8 @@ function record(a) {
   const me = G.me, i = me.qi;
   me.ans[i] = a; me.qi++; hideFix();
   G.phase = "reveal"; G.canNext = false; G.passed = 0; G.flash = {};
-  G.fx.push({ i, t: 0, life: 1e9, fly: a ? .45 + a.p * 1.25 : 0 });
+  const isGem = !!(a && G.gems[i] && a.key === G.gems[i].key);
+  G.fx.push({ i, t: 0, life: 1e9, gem: isGem, fly: !a ? 0 : isGem ? 2.1 : .45 + a.p * 1.25 });
   $("#inp").blur(); msg(""); $("#form").hidden = true; $("#next").hidden = true;
   if (!a) { stamp("Zeit um", "t0", ""); SFX.bad(); revealDone(); }
   renderTop();
@@ -1828,8 +1829,8 @@ function record(a) {
 function revealStep() {
   const i = G.me.qi - 1, a = G.me.ans[i], f = G.fx.find(x => x.i === i);
   if (!a || !f || f.done) return;
-  const k = clamp(f.t / f.fly, 0, 1), pNow = a.p * (1 - Math.pow(1 - k, 3));
-  while (G.passed < TIER.length - 1 && pNow >= TIER[G.passed].p) { G.flash[G.passed] = V.t; tone(440 + G.passed * 150, .1, "sine", .07); G.passed++; }
+  const k = clamp(f.t / f.fly, 0, 1), pNow = (f.gem ? 1.01 : a.p) * (1 - Math.pow(1 - k, 3));
+  while (G.passed < (f.gem ? TIER.length : TIER.length - 1) && pNow >= TIER[G.passed].p - 1e-9) { G.flash[G.passed] = V.t; tone(440 + G.passed * 150, .1, "sine", .07); G.passed++; }
   if (k < 1) return;
   f.done = true;
   if (G.gems[i] && a.key === G.gems[i].key) { stamp("◆ Mathillion!", "tg", a.label + " · kommt in deine Sammlung"); SFX.gem(); }
@@ -1997,7 +1998,7 @@ function target() {
     return CW > 900 ? { cx: CW * .75, cy: CH * .5, R: Math.min(CH * .4, CW * .21) } : (() => { const top = $("#s-title .wrap").getBoundingClientRect().top, R = clamp((top - 24) / 2, 70, CW * .36); return { cx: CW / 2, cy: Math.max(R * .55, top - R - 26), R }; })();
   }
   const a = $("#ask").getBoundingClientRect(), d = $("#dock").getBoundingClientRect();
-  const top = a.bottom + 18, bot = d.top - 18, side = CW > 1000 ? 2 * 260 : 30;
+  const top = a.bottom + 48, bot = d.top - 22, side = CW > 1000 ? 2 * 260 : 30;
   return { cx: CW / 2, cy: (top + bot) / 2, R: Math.max(60, Math.min((bot - top) / 2, (CW - side) / 2)) };
 }
 function layout(snap) {
@@ -2076,7 +2077,10 @@ function draw() {
     if (!a) {
       ctx.strokeStyle = "#999"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx + ca * (r0 + 10), cy + sa * (r0 + 10), 4, 0, Math.PI * 2); ctx.stroke(); continue;
     }
-    const rr = lerp(r0, rOf(a.p), e), x = cx + ca * rr, y = cy + sa * rr, col = G.gems && G.gems[i] && a.key === G.gems[i].key ? "#c99a1d" : TIER[tierIx(a.p)].c;
+    const gem = !!(G.gems && G.gems[i] && a.key === G.gems[i].key);
+    // eine Mathillion fliegt über alle Ringe hinaus, aus der Scheibe heraus
+    const rr = lerp(r0, gem ? R + 26 : rOf(a.p), e), x = cx + ca * rr, y = cy + sa * rr, col = gem ? "#c99a1d" : TIER[tierIx(a.p)].c;
+    if (gem && e > .9) { const pu = 1 + .25 * Math.sin(V.t * 4); ctx.fillStyle = "rgba(201,154,29,.16)"; ctx.beginPath(); ctx.arc(x, y, 15 * pu, 0, Math.PI * 2); ctx.fill(); }
     ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(cx + ca * r0, cy + sa * r0); ctx.lineTo(x, y); ctx.stroke(); ctx.lineCap = "butt";
     ctx.fillStyle = col; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5;
     ctx.shadowColor = "rgba(0,0,0,.18)"; ctx.shadowBlur = 6; ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; ctx.stroke();
