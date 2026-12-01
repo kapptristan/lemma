@@ -42,42 +42,52 @@ kbd { font-family: var(--mono); font-size: .75em; opacity: .65; margin-left: .55
 .scale i { flex: 1; background: var(--c); }
 .scale i + i { border-left: 2px solid var(--ink); }
 
-/* Knöpfe */
-.btn { display: inline-flex; align-items: baseline; background: var(--ink); color: #fff; border: 2px solid var(--ink); border-radius: 6px;
-  padding: .7rem 1.2rem; font-size: 1.05rem; cursor: pointer; box-shadow: 3px 3px 0 var(--acc); transition: transform .08s, box-shadow .08s; }
-.btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--acc); }
-.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--acc); }
-.btn.ghost { background: var(--white); color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
-.btn.ghost:hover { box-shadow: 4px 4px 0 var(--ink); }
-.link { background: none; border: 0; padding: .3rem 0; color: var(--ink); cursor: pointer; font-size: 1rem; text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1.5px; }
-.icon { background: var(--white); border: 2px solid var(--ink); border-radius: 6px; cursor: pointer; font-family: var(--mono); font-size: .8rem; padding: .3rem .55rem; box-shadow: 2px 2px 0 var(--ink); }
-.icon:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+/* Knöpfe – flach, eckig, ohne Effekthascherei */
+.btn { display: inline-flex; align-items: center; gap: .9rem; background: var(--ink); color: #fff; border: 2px solid var(--ink); border-radius: 2px;
+  padding: .75rem 1.25rem; font-size: 1.08rem; font-weight: 700; cursor: pointer; transition: background .12s, border-color .12s, color .12s; }
+.btn:hover, .btn:focus-visible { background: var(--acc); border-color: var(--acc); outline: none; }
+.btn:active { transform: translateY(1px); }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn.ghost:hover, .btn.ghost:focus-visible { background: var(--ink); border-color: var(--ink); color: #fff; }
+.btn kbd { margin-left: 0; }
+.link { background: none; border: 0; padding: .3rem 0; color: var(--ink); cursor: pointer; font-family: var(--mono); font-size: .85rem; }
+.link:hover { color: var(--acc); }
+.icon { background: none; border: 0; cursor: pointer; font-family: var(--mono); font-size: .8rem; padding: .3rem .2rem; color: var(--dim); }
+.icon:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em; }
 
 /* Bildschirme */
 .screen { position: fixed; inset: 0; overflow-y: auto; padding: clamp(1.1rem, 4vw, 3rem); }
 .screen.sheet { background: rgba(251,250,246,.94); }
 .wrap { width: 100%; max-width: 46rem; margin: 0 auto; }
 #s-title { display: flex; flex-direction: column; justify-content: center; }
-#s-title .wrap { margin: 0; max-width: 34rem; }
+#s-title .wrap { margin: 0; max-width: 31rem; }
+.kicker { font-family: var(--mono); font-size: .78rem; letter-spacing: .08em; color: var(--dim); margin: 0 0 .6rem; }
+.kicker a { color: inherit; }
 .wordmark { font-weight: 700; font-size: clamp(3.2rem, 10vw, 6.4rem); line-height: .92; letter-spacing: -.025em; margin: 0; }
-.wordmark + .scale { width: min(100%, 22rem); margin: 1rem 0 .9rem; }
-.byline { font-family: var(--mono); font-size: .8rem; color: var(--dim); margin: 0; }
-.byline a { color: var(--ink); }
-.tagline { font-size: clamp(1.15rem, 2.3vw, 1.4rem); margin: 1.3rem 0 1.6rem; line-height: 1.35; }
-.tagline i { background: linear-gradient(transparent 62%, rgba(255,79,31,.28) 62%); font-style: italic; }
-.menu { padding: .35rem; }
-.menu button { display: grid; grid-template-columns: 2.4rem 1fr auto 1rem; align-items: center; gap: .8rem; width: 100%; padding: .85rem .8rem;
-  background: none; border: 0; border-radius: 5px; text-align: left; cursor: pointer; transition: background .12s; }
-.menu button + button { border-top: 1.5px dashed rgba(20,20,20,.18); border-radius: 0; }
-.menu button:hover, .menu button:focus-visible { background: #f2efe6; outline: none; }
-.menu .n { width: 2.1rem; height: 2.1rem; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 6px; background: var(--c); color: #fff; font-family: var(--mono); font-size: .8rem; }
-.menu .t { font-size: 1.45rem; font-weight: 700; }
-.menu .d { color: var(--dim); font-size: .9rem; text-align: right; }
-.menu .ar { font-family: var(--mono); transition: transform .15s; }
-.menu button:hover .ar { transform: translateX(3px); }
-.foot { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.3rem; }
-.chip { font-family: var(--mono); font-size: .75rem; background: var(--white); border: 1.5px solid var(--ink); border-radius: 99px; padding: .25rem .65rem; }
-.chip b { font-weight: 400; color: var(--acc); }
+.pitch { font-size: clamp(1.15rem, 2.3vw, 1.4rem); line-height: 1.38; margin: 1.3rem 0 .9rem; }
+.example { border-left: 3px solid var(--ink); padding: .15rem 0 .15rem 1rem; margin: 0 0 2rem; }
+.example .q { font-style: italic; margin: 0 0 .45rem; }
+.example .ans { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; font-family: var(--mono); font-size: .9rem; }
+.example .ans span { white-space: nowrap; }
+.example .ans b { font-weight: 400; font-size: 1.15rem; color: var(--c); margin-right: .35rem; }
+.start { width: 100%; justify-content: space-between; padding: 1rem 1.3rem; font-size: 1.35rem; }
+.start small { font-family: var(--mono); font-weight: 400; font-size: .8rem; opacity: .75; margin-left: auto; }
+.start .ar { font-family: var(--mono); font-weight: 400; transition: transform .15s; }
+.start:hover .ar { transform: translateX(4px); }
+.more { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 2px solid var(--ink); }
+.more button { background: none; border: 0; border-right: 1.5px solid rgba(20,20,20,.18); padding: .85rem .2rem .8rem; text-align: left; cursor: pointer; }
+.more button + button { padding-left: .9rem; }
+.more button:last-child { border-right: 0; }
+.more .t { display: block; font-size: 1.1rem; font-weight: 700; }
+.more .d { display: block; font-family: var(--mono); font-size: .72rem; color: var(--dim); margin-top: .15rem; min-height: 1em; }
+.more button:hover .t, .more button:focus-visible .t { color: var(--acc); }
+.more button:focus-visible { outline: none; }
+.foot { font-family: var(--mono); font-size: .75rem; color: var(--dim); margin-top: 1rem; }
+.foot b { font-weight: 400; color: var(--ink); }
+.foot span + span::before { content: " · "; }
+@media (max-width: 900px) { #s-title { justify-content: flex-end; } }
+.start { white-space: nowrap; } @media (max-width: 600px) { .start { font-size: 1.15rem; padding: .9rem 1rem; gap: .6rem; } .start small { font-size: .7rem; } }
+@media (max-width: 600px) { .more { grid-template-columns: 1fr 1fr; } .more button { border-right: 0; } .more button:nth-child(odd) { padding-left: 0; border-right: 1.5px solid rgba(20,20,20,.18); } .more button:nth-child(n+3) { border-top: 1.5px solid rgba(20,20,20,.18); } }
 h2.h { font-weight: 700; font-size: clamp(2rem, 5vw, 2.8rem); margin: .4rem 0 1.2rem; line-height: 1.05; letter-spacing: -.015em; }
 h2.h i { font-weight: 400; color: var(--acc); }
 .prose { font-size: 1.08rem; line-height: 1.5; }
@@ -108,8 +118,9 @@ h2.h i { font-weight: 400; color: var(--acc); }
 #inp { flex: 1; min-width: 0; background: transparent; border: 0; color: var(--ink); caret-color: var(--acc);
   font-family: var(--mono); font-size: clamp(1.4rem, 4vw, 1.8rem); padding: .3rem 0; outline: none; user-select: text; }
 #inp::placeholder { color: #b9b6ae; }
-#go { height: 3rem; padding: 0 1rem; flex: none; background: var(--ink); color: #fff; border: 2px solid var(--ink); border-radius: 6px; font-family: var(--mono); font-size: 1rem; cursor: pointer; box-shadow: 2px 2px 0 var(--acc); }
-#go:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--acc); }
+#go { height: 3rem; width: 3rem; flex: none; background: var(--ink); color: #fff; border: 0; border-radius: 2px; font-family: var(--mono); font-size: 1.3rem; cursor: pointer; transition: background .12s; }
+#go:hover { background: var(--acc); }
+#go:active { transform: translateY(1px); }
 #msg { min-height: 1.4em; margin-top: .7rem; font-size: .95rem; text-align: center; color: var(--dim); }
 #msg.bad { color: #d62d00; }
 .shake { animation: shake .32s; }
@@ -178,6 +189,20 @@ h3.sec { font-size: 1.5rem; margin: 2.2rem 0 .3rem; }
 .sol span { font-family: var(--mono); font-size: .78rem; padding: .12rem .38rem; border-radius: 3px; background: color-mix(in srgb, var(--c) 18%, white); border: 1px solid color-mix(in srgb, var(--c) 55%, white); }
 .sol span.me { background: var(--c); color: #fff; border: 2px solid var(--ink); }
 .sol span.gm { border: 2px solid var(--gold); background: #fff3c4; }
+.qa .gem.hid { background: repeating-linear-gradient(-45deg, #fffaf0 0 8px, #fff3d6 8px 16px); border-style: dashed; color: #6b5a2a; }
+.arch { padding: .2rem 1rem; }
+.arch button { display: grid; grid-template-columns: 4.5rem 1fr auto; align-items: baseline; gap: .8rem; width: 100%; background: none; border: 0; padding: .7rem 0; text-align: left; cursor: pointer; }
+.arch button + button { border-top: 1.5px dashed rgba(20,20,20,.15); }
+.arch .no { font-family: var(--mono); font-size: .8rem; color: var(--dim); }
+.arch .dt { font-size: 1.05rem; }
+.arch .sc { font-family: var(--mono); font-size: .85rem; }
+.arch button:hover .dt { color: var(--acc); }
+.pay { padding: 1.6rem 1.6rem 1.4rem; max-width: 30rem; }
+.pay .price { font-size: 3.4rem; font-weight: 700; line-height: 1; margin: .2rem 0 .3rem; }
+.pay .price small { font-family: var(--mono); font-weight: 400; font-size: .85rem; color: var(--dim); margin-left: .5rem; }
+.pay ul { padding-left: 1.1rem; line-height: 1.6; margin: 1rem 0 1.4rem; }
+.pay .btn { width: 100%; justify-content: center; }
+.pay .m { font-family: var(--mono); font-size: .8rem; color: var(--dim); min-height: 1.2em; margin-top: .8rem; }
 .album { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .8rem; }
 .album div { padding: .8rem; min-height: 5.5rem; }
 .album .l { font-family: var(--mono); font-size: 1.05rem; color: var(--gold); }
@@ -191,15 +216,21 @@ h3.sec { font-size: 1.5rem; margin: 2.2rem 0 .3rem; }
 
 <section class="screen" id="s-title">
   <div class="wrap">
+    <p class="kicker">EIN MATHE-SPIEL VON <a href="../">LEMMA</a></p>
     <h1 class="wordmark">Mathillion</h1>
-    <div class="scale"><i class="t0"></i><i class="t1"></i><i class="t2"></i><i class="t3"></i><i class="t4"></i></div>
-    <p class="byline">ein Mathe-Spiel von <a href="../">Lemma</a> □</p>
-    <p class="tagline">Nenne die Antwort, die <i>sonst niemand</i> nennt. Je seltener sie ist, desto weiter fliegt sie hinaus.</p>
-    <nav class="menu card" id="menu">
-      <button id="b-race"><span class="n t4">01</span><span class="t">Rennen</span><span class="d">gegen 5 · 8 Fragen</span><span class="ar">→</span></button>
-      <button id="b-daily"><span class="n t2">02</span><span class="t">Tagesrunde</span><span class="d" id="dailyd">10 Fragen</span><span class="ar">→</span></button>
-      <button id="b-album"><span class="n tg">03</span><span class="t">Sammlung</span><span class="d" id="albumd"></span><span class="ar">→</span></button>
-      <button id="b-help"><span class="n t1">04</span><span class="t">So geht’s</span><span class="d"></span><span class="ar">→</span></button>
+    <p class="pitch">Jede Frage hat viele richtige Antworten. Punkte gibt’s für die, an die sonst niemand denkt.</p>
+    <div class="example">
+      <p class="q">Nenne eine Primzahl unter 100.</p>
+      <div class="ans"><span class="t0"><b>7</b>häufig</span><span class="t2"><b>61</b>selten</span><span class="t4"><b>89</b>extrem selten</span></div>
+    </div>
+    <nav id="menu">
+      <button class="btn start" id="b-race">Rennen starten <small>gegen 5 · 8 Fragen</small><span class="ar">→</span></button>
+      <div class="more">
+        <button id="b-daily"><span class="t">Tagesrunde</span><span class="d" id="dailyd"></span></button>
+        <button id="b-arch"><span class="t">Archiv</span><span class="d">frühere Runden</span></button>
+        <button id="b-album"><span class="t">Sammlung</span><span class="d" id="albumd"></span></button>
+        <button id="b-help"><span class="t">So geht’s</span><span class="d">Regeln</span></button>
+      </div>
     </nav>
     <div class="foot" id="foot"></div>
   </div>
@@ -213,7 +244,7 @@ h3.sec { font-size: 1.5rem; margin: 2.2rem 0 .3rem; }
       <div class="blk card"><b>DIE IDEE</b>Jede Frage hat viele richtige Antworten – z. B. «Nenne eine Primzahl unter 100». Gesucht ist eine richtige Antwort, die möglichst <em>selten</em> genannt wird. 7 nennt jede, 89 kaum jemand.</div>
       <div class="blk card"><b>SELTENHEIT</b>Nach jeder Antwort siehst du nur, wie selten sie war: häufig, eher selten, selten, sehr selten oder extrem selten. Punkte, Mathillions und alle Lösungen gibt’s erst am Ende.</div>
       <div class="blk card"><b>TEMPO</b>Pro Frage hast du höchstens 25 Sekunden. Sobald du eine richtige Antwort abgibst, kommt die nächste Frage. Falsche Antworten kosten nichts – die Frage bleibt, einfach nochmal. Terme wie <span class="mono">7·13</span> oder <span class="mono">2^10</span> sind erlaubt.</div>
-      <div class="blk card"><b>MATHILLION</b>In jeder Frage versteckt sich eine besondere Antwort mit einer Geschichte. Triffst du sie, gibt’s +500 Punkte und sie kommt in deine Sammlung.</div>
+      <div class="blk card"><b>MATHILLION</b>In jeder Frage versteckt sich eine besondere Antwort mit einer Geschichte. Welche es ist, verrät dir niemand. Triffst du sie, gibt’s +500 Punkte und sie kommt in deine Sammlung.</div>
       <div class="blk card"><b>RENNEN</b>Sechs Spielende, dieselben acht Fragen. Nennen zwei dasselbe, bekommen beide nur die Hälfte. Gewinnen bringt Liga-Punkte – und stärkere Gegner. Die Mitspielenden werden vom Spiel simuliert.</div>
     </div>
   </div>
@@ -227,6 +258,31 @@ h3.sec { font-size: 1.5rem; margin: 2.2rem 0 .3rem; }
   </div>
 </section>
 
+<section class="screen sheet" id="s-archive" hidden>
+  <div class="wrap">
+    <button class="link" data-back>← zurück</button>
+    <h2 class="h">Archiv</h2>
+    <p class="prose" id="archsub" style="margin:-.4rem 0 1rem;color:var(--dim)"></p>
+    <div class="arch card" id="archlist"></div>
+  </div>
+</section>
+<section class="screen sheet" id="s-pay" hidden>
+  <div class="wrap">
+    <button class="link" id="payback">← Archiv</button>
+    <h2 class="h">Archiv freischalten <i id="paynr"></i></h2>
+    <div class="pay card">
+      <div class="price">4.– <small>CHF · einmalig</small></div>
+      <ul>
+        <li>alle vergangenen Tagesrunden nachspielen</li>
+        <li>jeden Tag kommt eine neue dazu</li>
+        <li>mehr Chancen auf Mathillions für deine Sammlung</li>
+      </ul>
+      <button class="btn" id="paybtn">Für CHF 4.– freischalten</button>
+      <div class="m" id="paymsg"></div>
+      <p class="kicker" style="margin:1rem 0 0">Die heutige Tagesrunde und Rennen bleiben gratis.</p>
+    </div>
+  </div>
+</section>
 <section class="screen sheet" id="s-lobby" hidden><div class="wrap" id="lobby"></div></section>
 <section class="screen sheet" id="s-end" hidden><div class="wrap" id="endbody"></div></section>
 
@@ -245,7 +301,7 @@ h3.sec { font-size: 1.5rem; margin: 2.2rem 0 .3rem; }
   <div id="dock">
     <form id="form" class="card" autocomplete="off">
       <input id="inp" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="Antwort">
-      <button id="go" type="submit">OK ↵</button>
+      <button id="go" type="submit" title="Abgeben (Enter)">→</button>
     </form>
     <div id="msg"></div>
   </div>
@@ -850,8 +906,8 @@ function botPick(Q, skill) {
 let G = null;
 const V = { t: 0, O: { cx: 0, cy: 0, R: 0 }, ambient: [] };
 
-function newGame(mode) {
-  const key = dayKey(new Date()), race = mode === "race";
+function newGame(mode, date) {
+  const day = date || new Date(), key = dayKey(day), race = mode === "race", archive = !race && !!date;
   const seed = race ? "r" + Date.now() + Math.random() : "d" + key;
   const rounds = buildRounds(seed, race ? 8 : 10);
   const me = { name: "Du", me: true, col: COLORS[0], ans: [], qi: 0, rating: db.rating };
@@ -861,7 +917,7 @@ function newGame(mode) {
     for (let i = 0; i < 5; i++) players.push({ name: names[i], col: COLORS[i + 1], ans: [], qi: 0, tq: 0, plan: null,
       skill: clamp(base + (Math.random() - .5) * .3, .3, .95), rating: Math.max(0, Math.round(db.rating + (Math.random() - .5) * 260)) });
   }
-  G = { mode, race, key, seed, official: !race && db.daily[key] == null, rounds, players, me, phase: "idle", left: QTIME,
+  G = { mode, race, key, seed, day, archive, official: !race && !archive && db.daily[key] == null, rounds, players, me, phase: "idle", left: QTIME,
     gems: rounds.map((q, i) => q.pickGem(seed + "|" + i)), fx: [] };
   for (const p of players) if (!p.me) planBot(p);
   return G;
@@ -893,11 +949,11 @@ function toTitle() {
   if (G) { clearTimeout(G.countT); clearTimeout(G.lobbyT); }
   G = null; $("#count").hidden = true; show("title");
   const key = dayKey(new Date()), done = db.daily[key];
-  $("#dailyd").textContent = done != null ? "heute: " + pts$(done) + " P." : "Nr. " + dayNo(new Date()) + " · 10 Fragen";
+  $("#dailyd").textContent = done != null ? "heute " + pts$(done) + " P." : "Nr. " + dayNo(new Date());
   const found = ALBUM.filter(a => db.album[a.key]).length;
   $("#albumd").textContent = found + " / " + ALBUM.length;
   const li = ligaOf(db.rating), st = streak();
-  $("#foot").innerHTML = `<span class="chip">Liga <b>${LIGA[li][1]}</b> · ${db.rating} TP</span><span class="chip">Siege <b>${db.wins}</b> / ${db.races}</span><span class="chip">Serie <b>${st}</b> ${st === 1 ? "Tag" : "Tage"}</span>`;
+  $("#foot").innerHTML = `<span>Liga <b>${LIGA[li][1]}</b> (${db.rating} TP)</span><span>${db.wins} von ${db.races} Rennen gewonnen</span><span>Serie <b>${st}</b> ${st === 1 ? "Tag" : "Tage"}</span>`;
 }
 function streak() {
   let n = 0; const d = new Date();
@@ -932,6 +988,24 @@ function startRace() {
   G.lobbyT = setTimeout(add, 250);
 }
 function startDaily() { newGame("daily"); countdown(); }
+function renderArchive() {
+  const days = [], d = new Date(); d.setDate(d.getDate() - 1);
+  while (d >= LAUNCH && days.length < 60) { days.push(new Date(d)); d.setDate(d.getDate() - 1); }
+  const open = !!db.archive;
+  $("#archlist").innerHTML = days.length ? days.map(x => { const k = dayKey(x), s = db.daily[k] ?? (db.arch && db.arch[k]);
+    return `<button data-k="${k}"><span class="no">Nr. ${dayNo(x)}</span><span class="dt">${x.toLocaleDateString("de-CH", { weekday: "short", day: "numeric", month: "long" })}</span><span class="sc">${s != null ? pts$(s) + " P." : open ? "spielen →" : "🔒"}</span></button>`; }).join("")
+    : `<p class="prose" style="color:var(--dim)">Noch keine vergangenen Runden.</p>`;
+  $("#archlist").querySelectorAll("button").forEach(b => b.onclick = () => db.archive ? (newGame("daily", fromKey(b.dataset.k)), countdown()) : renderPay(b.dataset.k));
+  $("#archsub").textContent = open ? "Alle vergangenen Tagesrunden – frei spielbar." : "Die heutige Tagesrunde ist gratis. Alle früheren Runden gibt’s im Archiv.";
+  show("archive");
+}
+function renderPay(k) {
+  $("#paynr").textContent = k ? "· Nr. " + dayNo(fromKey(k)) : "";
+  $("#paymsg").textContent = "";
+  show("pay");
+}
+$("#paybtn").onclick = () => { $("#paymsg").textContent = "Die Bezahlung ist noch nicht freigeschaltet – kommt bald."; };
+$("#payback").onclick = renderArchive;
 function countdown() {
   if (!G) return;
   show(null); $("#ask").style.visibility = "hidden"; $("#dock").style.visibility = "hidden";
@@ -1008,7 +1082,7 @@ function tick(dt) {
 }
 function renderTop() {
   if (!G) return;
-  $("#tb-mode").innerHTML = G.race ? "Rennen<small>Liga " + LIGA[ligaOf(db.rating)][1] + "</small>" : "Tagesrunde<small>Nr. " + dayNo(new Date()) + "</small>";
+  $("#tb-mode").innerHTML = G.race ? "Rennen<small>Liga " + LIGA[ligaOf(db.rating)][1] + "</small>" : (G.archive ? "Archiv" : "Tagesrunde") + "<small>Nr. " + dayNo(G.day) + "</small>";
   $("#pips").innerHTML = G.rounds.map((_, i) => {
     const a = G.me.ans[i];
     if (i < G.me.qi) return a ? `<i class="done t${tierIx(a.p)}" title="${esc(TIER[tierIx(a.p)].n)}"></i>` : `<i class="miss"></i>`;
@@ -1065,31 +1139,34 @@ function finish() {
     place === 0 ? SFX.win() : SFX.end();
   } else {
     if (G.official) { db.daily[G.key] = me.total; save(); }
+    if (G.archive) { db.arch = db.arch || {}; db.arch[G.key] = Math.max(db.arch[G.key] || 0, me.total); save(); }
     const marks = G.rounds.map((_, i) => me.pts[i].gem ? "💎" : me.ans[i] ? SHARE[tierIx(me.ans[i].p)] : "✖️").join("");
-    G.share = `Mathillion Nr. ${dayNo(new Date())} · ${pts$(me.total)} Punkte\n${marks}\nlemmamathe.ch/mathillion`;
-    head = `<h2 class="h">Tagesrunde Nr. ${dayNo(new Date())} <i>· ${pts$(me.total)} Punkte</i></h2>
-      ${G.official ? "" : `<p class="prose" style="color:var(--dim)">Heute schon gespielt – gewertet bleibt ${pts$(db.daily[G.key])}.</p>`}
-      <div class="stats card"><div>PUNKTE<b>${pts$(me.total)}</b></div><div>SEHR SELTEN+<b>${me.ans.filter(a => a && a.p >= .85).length}</b></div><div>MATHILLIONS<b>${found}</b></div><div>SERIE<b>${streak()}</b></div></div>
+    G.share = `Mathillion Nr. ${dayNo(G.day)} · ${pts$(me.total)} Punkte\n${marks}\nlemmamathe.ch/mathillion`;
+    head = `<h2 class="h">${G.archive ? "Archiv" : "Tagesrunde"} Nr. ${dayNo(G.day)} <i>· ${pts$(me.total)} Punkte</i></h2>
+      ${G.official || G.archive ? "" : `<p class="prose" style="color:var(--dim)">Heute schon gespielt – gewertet bleibt ${pts$(db.daily[G.key])}.</p>`}
+      <div class="stats card"><div>PUNKTE<b>${pts$(me.total)}</b></div><div>SEHR SELTEN+<b>${me.ans.filter(a => a && a.p >= .85).length}</b></div><div>MATHILLIONS<b>${found}</b></div>${G.archive ? "" : `<div>SERIE<b>${streak()}</b></div>`}</div>
       <p class="mono" style="font-size:1.3rem;letter-spacing:.1em">${marks}</p>
       <div class="row-btns"><button class="btn" id="e-share">Ergebnis kopieren</button><button class="btn ghost" id="e-menu">Menü<kbd>↵</kbd></button></div>`;
     SFX.end();
   }
   const legend = `<div class="legend">${TIER.map((t, k) => `<span class="tier t${k}">${t.n}</span>`).join("")}<span class="tier tg">◆ Mathillion</span></div>`;
   const qa = G.rounds.map((Q, i) => {
-    const a = me.ans[i], pt = me.pts[i], gem = G.gems[i];
+    const a = me.ans[i], pt = me.pts[i], gem = G.gems[i], known = gem && db.album[gem.key];
     const mine = a ? `<span class="a">${esc(a.label)}</span><span class="tier t${tierIx(a.p)}">${TIER[tierIx(a.p)].n}</span>${pt.dup ? `<span class="sub">doppelt – halbe Punkte</span>` : ""}`
       : `<span class="a" style="color:var(--dim)">keine Antwort</span>`;
-    const others = G.race ? `<div class="others">${G.players.filter(p => !p.me).map(p => { const b = p.ans[i]; return `<span>${esc(p.name)}: ${b ? `<em class="t${tierIx(b.p)}">${esc(b.label)}</em>${p.pts[i].dup ? " ½" : ""}${p.pts[i].gem ? " ◆" : ""}` : "–"}</span>`; }).join("")}</div>` : "";
-    const gm = gem ? `<div class="gem">◆ Die Mathillion war <b>${esc(gem.label)}</b>${pt.gem ? " – <b style='color:var(--acc)'>gefunden!</b>" : ""}. ${esc(gem.fact)}</div>` : "";
+    const others = G.race ? `<div class="others">${G.players.filter(p => !p.me).map(p => { const b = p.ans[i]; return `<span>${esc(p.name)}: ${b ? `<em class="t${tierIx(b.p)}">${esc(b.label)}</em>${p.pts[i].dup ? " ½" : ""}${p.pts[i].gem && known ? " ◆" : ""}` : "–"}</span>`; }).join("")}</div>` : "";
+    const gm = !gem ? "" : pt.gem ? `<div class="gem">◆ <b>Mathillion gefunden: ${esc(gem.label)}</b> – neu in deiner Sammlung. ${esc(gem.fact)}</div>`
+      : known ? `<div class="gem">◆ Die Mathillion war <b>${esc(gem.label)}</b> – die hast du schon in der Sammlung.</div>`
+      : `<div class="gem hid">◆ Hier versteckt sich eine Mathillion. Welche, bleibt geheim – bis du sie selbst findest.</div>`;
     return `<article class="qa card"><div class="qh"><span class="no">${String(i + 1).padStart(2, "0")}</span><h4>${esc(Q.q)}</h4></div>
       <div class="mine">${mine}<span class="pts">+${pts$(pt.v)}</span></div>${others}${gm}
       <details data-i="${i}"><summary>Alle ${Q.size} richtigen Antworten ansehen</summary><div class="sol"></div></details></article>`;
   }).join("");
-  E.innerHTML = head + `<h3 class="sec">Alle Lösungen</h3><p class="prose" style="margin:0;color:var(--dim)">Jede richtige Antwort, gefärbt nach Seltenheit. Deine ist dunkel umrandet.</p>` + legend + qa +
+  E.innerHTML = head + `<h3 class="sec">Alle Lösungen</h3><p class="prose" style="margin:0;color:var(--dim)">Jede richtige Antwort, gefärbt nach Seltenheit. Deine ist dunkel umrandet, Mathillions aus deiner Sammlung sind gold.</p>` + legend + qa +
     `<div class="row-btns"><button class="btn ghost" id="e-menu2">Zum Menü</button></div>`;
   E.querySelectorAll("details").forEach(d => d.addEventListener("toggle", () => {
     const box = d.querySelector(".sol"); if (!d.open || box.childElementCount) return;
-    const i = +d.dataset.i, Q = G.rounds[i], myKey = me.ans[i] && me.ans[i].key, gk = G.gems[i] && G.gems[i].key;
+    const i = +d.dataset.i, Q = G.rounds[i], myKey = me.ans[i] && me.ans[i].key, gk = G.gems[i] && db.album[G.gems[i].key] ? G.gems[i].key : null;
     box.innerHTML = allAnswers(Q).map(x => `<span class="t${tierIx(x.p)}${x.key === myKey ? " me" : ""}${x.key === gk ? " gm" : ""}">${x.key === gk ? "◆ " : ""}${esc(x.label)}</span>`).join("");
   }));
   $("#e-menu").onclick = toTitle; $("#e-menu2").onclick = toTitle;
@@ -1123,7 +1200,7 @@ function resize() {
 }
 function target() {
   if ($("#game").hidden) {
-    return CW > 900 ? { cx: CW * .72, cy: CH * .5, R: Math.min(CH * .42, CW * .26) } : { cx: CW * .86, cy: CH * .17, R: Math.min(CW * .42, 190) };
+    return CW > 900 ? { cx: CW * .72, cy: CH * .5, R: Math.min(CH * .42, CW * .26) } : (() => { const top = $("#s-title .wrap").getBoundingClientRect().top, R = clamp((top - 24) / 2, 70, CW * .36); return { cx: CW / 2, cy: Math.max(R * .55, top - R - 26), R }; })();
   }
   const a = $("#ask").getBoundingClientRect(), d = $("#dock").getBoundingClientRect();
   const top = a.bottom + 18, bot = d.top - 18, side = CW > 1000 ? 2 * 260 : 30;
@@ -1211,8 +1288,8 @@ function draw() {
 }
 function drawAmbient(cx, cy, rOf) {
   if (!V.ambient.length) {
-    const labels = ["89", "1729", "φ", "97", "Torus", "6174", "28", "Ikosaeder", "Noether", "137", "Googol", "561", "73", "17"];
-    V.ambient = labels.map((l, i) => ({ l, p: Math.random(), a: Math.random() * 7, w: (.03 + Math.random() * .05) * (i % 2 ? 1 : -1) }));
+    const pr = [[2,.08],[3,.12],[5,.15],[7,.03],[11,.25],[13,.3],[17,.38],[19,.44],[23,.5],[31,.56],[37,.6],[43,.68],[53,.74],[61,.8],[67,.86],[79,.9],[83,.93],[89,.985],[97,.7]];
+    V.ambient = pr.map(([n, p], i) => ({ l: String(n), p, a: i * 2.4, w: .035 * (i % 2 ? 1 : -1) }));
   }
   ctx.font = "12px CMUT, monospace"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
   for (const d of V.ambient) {
@@ -1241,6 +1318,7 @@ $("#b-race").onclick = startRace;
 $("#b-daily").onclick = startDaily;
 $("#b-album").onclick = renderAlbum;
 $("#b-help").onclick = () => show("help");
+$("#b-arch").onclick = renderArchive;
 document.querySelectorAll("[data-back]").forEach(b => b.onclick = toTitle);
 $("#mute").onclick = () => { db.sound = !db.sound; save(); renderTop(); };
 $("#quit").onclick = toTitle;
