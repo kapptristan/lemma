@@ -2,296 +2,241 @@
 <html lang="de-CH">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b2a55">
-<title>Mathillion – je seltener, desto tiefer</title>
-<meta name="description" content="Ein Tiefsee-Zahlenspiel: Nenne passende Zahlen – je seltener sie sind, desto tiefer taucht deine Kapsel. Pass auf deinen Sauerstoff auf und finde die versteckten Mathillions.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0d0f">
+<title>Mathillion – nenne, was sonst niemand nennt</title>
+<meta name="description" content="Ein Mathe-Ratespiel von Lemma: Nenne die Antwort, die sonst niemand nennt. Je seltener, desto weiter fliegt sie hinaus. Dazu Gleichungen und Mathe-Wissen auf Zeit.">
 <meta name="robots" content="noindex">
+<link rel="icon" href="../logos/2_L_qed_weiss.png">
+<link rel="preload" href="../fonts/cmunrm.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="../fonts/cmuntt.woff" as="font" type="font/woff" crossorigin>
 <style>
-  @font-face { font-family: "CMU"; src: url("../fonts/cmunrm.woff") format("woff"); font-weight: 400; font-display: swap; }
-  @font-face { font-family: "CMU"; src: url("../fonts/cmunbx.woff") format("woff"); font-weight: 700; font-display: swap; }
-  @font-face { font-family: "CMU"; src: url("../fonts/cmunti.woff") format("woff"); font-weight: 400; font-style: italic; font-display: swap; }
-  @font-face { font-family: "CMU Mono"; src: url("../fonts/cmuntt.woff") format("woff"); font-display: swap; }
-  :root {
-    --serif: "CMU", Georgia, serif; --mono: "CMU Mono", ui-monospace, monospace;
-    --glass: rgba(6, 20, 45, .62); --glass2: rgba(255, 255, 255, .1); --line: rgba(255, 255, 255, .18);
-    --t0: #9edcf0; --t1: #3fb6ff; --t2: #6f7bff; --t3: #b56cff; --t4: #ffd34d; --bad: #ff5a5a; --ok: #59f0b0;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #04122b; color: #fff; font-family: var(--serif); font-size: 17px; overscroll-behavior: none; }
-  button, input { font: inherit; color: inherit; }
-  button { cursor: pointer; }
-  canvas#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
-  [hidden] { display: none !important; }
+@font-face { font-family: "CMU"; src: url("../fonts/cmunrm.woff") format("woff"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "CMU"; src: url("../fonts/cmunti.woff") format("woff"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "CMU"; src: url("../fonts/cmunbx.woff") format("woff"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "CMUT"; src: url("../fonts/cmuntt.woff") format("woff"); font-weight: 400; font-style: normal; font-display: swap; }
+:root {
+  --bg: #0d0d0f; --bg2: #151518; --ink: #efebe3; --dim: #8e8a83; --faint: #4a4844;
+  --line: rgba(239,235,227,.13); --acc: #ff5a1f; --gold: #f2c94c; --good: #7fd6a4; --bad: #ff6b5a;
+  --serif: "CMU", "Latin Modern Roman", Georgia, serif;
+  --mono: "CMUT", "Latin Modern Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--serif); overflow: hidden; height: 100dvh;
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; user-select: none; }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.mono { font-family: var(--mono); }
+kbd { font-family: var(--mono); font-size: .78em; opacity: .6; margin-left: .6em; }
 
-  /* ---------- HUD ---------- */
-  #hud { position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; padding: max(.6rem, env(safe-area-inset-top)) .7rem max(.6rem, env(safe-area-inset-bottom)); }
-  #hud > * { pointer-events: auto; }
-  .topbar { display: flex; align-items: center; gap: .6rem; max-width: 44rem; width: 100%; margin: 0 auto; }
-  .depth { font-family: var(--mono); font-size: 1.55rem; font-weight: 700; min-width: 7.5rem; text-shadow: 0 2px 10px rgba(0,0,0,.5); }
-  .depth small { display: block; font-size: .65rem; font-family: var(--serif); opacity: .75; font-weight: 400; letter-spacing: .06em; text-transform: uppercase; }
-  .o2 { flex: 1; height: 1.35rem; border-radius: 999px; background: rgba(0,0,0,.4); border: 1px solid var(--line); position: relative; overflow: hidden; }
-  .o2 i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #39d3ff, #7ff7e1); border-radius: 999px; transition: width .2s linear, background .3s; }
-  .o2.low i { background: linear-gradient(90deg, #ff3d3d, #ff9a5a); animation: blink .6s infinite; }
-  .o2 span { position: absolute; inset: 0; display: grid; place-items: center; font-size: .75rem; font-family: var(--mono); text-shadow: 0 1px 3px #000; }
-  @keyframes blink { 50% { opacity: .55; } }
-  .pill { background: var(--glass); border: 1px solid var(--line); border-radius: 999px; padding: .2rem .65rem; font-family: var(--mono); font-size: .95rem; white-space: nowrap; backdrop-filter: blur(6px); }
-  .iconbtn { background: var(--glass); border: 1px solid var(--line); border-radius: 50%; width: 2.3rem; height: 2.3rem; display: grid; place-items: center; font-size: 1rem; backdrop-filter: blur(6px); }
-  #combo { color: var(--t4); font-weight: 700; }
-  #combo.pulse { animation: pulse .5s; }
-  @keyframes pulse { 40% { transform: scale(1.35); } }
+/* ---------- Knöpfe ---------- */
+.btn { display: inline-flex; align-items: baseline; gap: .2em; background: var(--ink); color: var(--bg); border: 0; border-radius: 2px;
+  padding: .75rem 1.25rem; font-size: 1.05rem; cursor: pointer; transition: transform .12s, background .15s; }
+.btn:hover { background: #fff; }
+.btn:active { transform: translateY(1px); }
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.btn.ghost:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.link { background: none; border: 0; padding: .4rem 0; color: var(--dim); cursor: pointer; font-size: .95rem; text-decoration: underline; text-underline-offset: .25em; text-decoration-color: var(--faint); }
+.link:hover { color: var(--ink); }
+.icon { background: none; border: 0; color: var(--dim); cursor: pointer; font-family: var(--mono); font-size: .85rem; padding: .5rem .6rem; }
+.icon:hover { color: var(--ink); }
 
-  .qcard { max-width: 44rem; width: 100%; margin: .6rem auto 0; background: var(--glass); border: 1px solid var(--line); border-radius: 16px; padding: .7rem 1rem .75rem; backdrop-filter: blur(8px); box-shadow: 0 10px 30px rgba(0,0,0,.25); }
-  .qcard.enter { animation: cardin .55s cubic-bezier(.2, 1.4, .4, 1); }
-  @keyframes cardin { from { transform: translateY(-30px) scale(.95); opacity: 0; } }
-  .qzone { font-family: var(--mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; opacity: .75; display: flex; justify-content: space-between; gap: 1rem; }
-  .qtext { font-size: clamp(1.15rem, 3.6vw, 1.55rem); font-weight: 700; line-height: 1.2; margin: .2rem 0 .1rem; }
-  .qsub { font-size: .85rem; opacity: .7; }
-  .qhint { margin-top: .35rem; font-size: .9rem; color: var(--t4); }
-  .qused { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .4rem; }
-  .qused span { font-family: var(--mono); font-size: .75rem; padding: 0 .4rem; border-radius: 999px; background: var(--c); color: #04122b; font-weight: 700; }
+/* ---------- Bildschirme ---------- */
+.screen { position: fixed; inset: 0; overflow-y: auto; padding: clamp(1.25rem, 4vw, 3.5rem); display: flex; flex-direction: column; }
+.screen .inner { width: 100%; max-width: 44rem; }
+.wordmark { font-size: clamp(3rem, 11vw, 7.5rem); line-height: .9; letter-spacing: -.02em; margin: 0; font-weight: 400; }
+.wordmark i { color: var(--acc); font-style: italic; }
+.byline { font-family: var(--mono); font-size: .8rem; color: var(--dim); margin: 1.2rem 0 0; letter-spacing: .04em; }
+.byline a { color: inherit; }
+.tagline { font-size: clamp(1.15rem, 2.4vw, 1.5rem); font-style: italic; color: var(--ink); margin: 1.6rem 0 0; max-width: 30rem; line-height: 1.35; }
+.menu { margin-top: auto; padding-top: 2.5rem; max-width: 36rem; }
+.menu button { display: grid; grid-template-columns: 2.6rem 1fr auto; align-items: baseline; gap: .5rem; width: 100%; padding: 1rem 0;
+  background: none; border: 0; border-top: 1px solid var(--line); text-align: left; cursor: pointer; }
+.menu button:last-child { border-bottom: 1px solid var(--line); }
+.menu .n { font-family: var(--mono); color: var(--dim); font-size: .8rem; }
+.menu .t { font-size: clamp(1.35rem, 3vw, 1.75rem); transition: color .15s, transform .2s; }
+.menu .d { color: var(--dim); font-size: .9rem; text-align: right; }
+.menu button:hover .t, .menu button:focus-visible .t { color: var(--acc); transform: translateX(.35rem); }
+.menu button:focus-visible { outline: none; }
+.foot { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; margin-top: 1.4rem; font-family: var(--mono); font-size: .78rem; color: var(--dim); }
+.foot b { color: var(--ink); font-weight: 400; }
+h2.h { font-weight: 400; font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 1.5rem; line-height: 1.05; }
+h2.h i { color: var(--acc); }
+.back { margin-bottom: 1.5rem; }
+.prose { font-size: 1.1rem; line-height: 1.55; color: var(--ink); }
+.prose p { margin: 0 0 1rem; }
+.prose .k { font-family: var(--mono); font-size: .8rem; color: var(--dim); letter-spacing: .05em; display: block; margin-bottom: .2rem; }
+.prose b { font-weight: 400; color: var(--acc); }
+.rule { border: 0; border-top: 1px solid var(--line); margin: 1.4rem 0; }
 
-  .spacer { flex: 1; }
-  #toast { align-self: center; max-width: 40rem; text-align: center; font-size: 1.05rem; padding: .45rem 1rem; border-radius: 12px; background: var(--glass); border: 1px solid var(--line); opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; pointer-events: none !important; backdrop-filter: blur(6px); }
-  #toast.show { opacity: 1; transform: none; }
-  #toast.bad { border-color: var(--bad); color: #ffd0d0; }
-  #toast.good { border-color: var(--ok); }
+/* ---------- Spiel ---------- */
+#game { position: fixed; inset: 0; pointer-events: none; }
+#game > * { pointer-events: auto; }
+.topbar { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 1rem; padding: .7rem clamp(.8rem, 3vw, 1.6rem);
+  font-family: var(--mono); font-size: .8rem; color: var(--dim); }
+.topbar .sp { flex: 1; }
+.topbar > span { white-space: nowrap; }
+@media (max-width: 600px) { .topbar .long { display: none; } .topbar { gap: .4rem; } #ask { top: 2.6rem; } }
+.topbar b { color: var(--ink); font-weight: 400; }
+#ask { position: absolute; left: 50%; transform: translateX(-50%); top: 3rem; width: min(46rem, calc(100% - 2rem)); text-align: center; }
+#qkind { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em; color: var(--dim); text-transform: uppercase; }
+#qkind .tag { color: var(--acc); }
+#qkind .tag.blitz { color: var(--gold); }
+#qtext { text-wrap: balance; font-size: clamp(1.35rem, 3.4vw, 2.3rem); line-height: 1.2; margin: .5rem 0 .3rem; font-weight: 400; }
+#qtext .eq { font-style: italic; white-space: nowrap; }
+#qsub { color: var(--dim); font-style: italic; font-size: 1rem; min-height: 1.2em; margin: 0; }
+#dock { position: absolute; left: 50%; transform: translateX(-50%); bottom: max(1rem, env(safe-area-inset-bottom)); width: min(34rem, calc(100% - 2rem)); }
+#form { display: flex; align-items: flex-end; gap: .75rem; }
+#inp { flex: 1; min-width: 0; background: transparent; border: 0; border-bottom: 1px solid var(--dim); color: var(--ink); caret-color: var(--acc);
+  font-family: var(--mono); font-size: clamp(1.5rem, 4vw, 2rem); padding: .35rem 0; outline: none; border-radius: 0; user-select: text; }
+#inp:focus { border-bottom-color: var(--ink); }
+#inp::placeholder { color: var(--faint); }
+#go { width: 3rem; height: 3rem; flex: none; background: var(--ink); color: var(--bg); border: 0; border-radius: 2px; font-family: var(--mono); font-size: 1.2rem; cursor: pointer; }
+#go:active { transform: translateY(1px); }
+#msg { min-height: 1.5em; margin-top: .55rem; font-size: .95rem; color: var(--dim); }
+#msg.bad { color: var(--bad); }
+#msg.good { color: var(--good); }
+.shake { animation: shake .32s; }
+@keyframes shake { 20% { transform: translateX(-7px); } 45% { transform: translateX(6px); } 70% { transform: translateX(-3px); } }
+#locked, #result { text-align: center; }
+#locked .big { font-family: var(--mono); font-size: 1.8rem; }
+#locked .s { color: var(--dim); font-size: .95rem; margin: .3rem 0 .8rem; }
+#result .line { display: flex; justify-content: center; align-items: baseline; gap: .8rem; flex-wrap: wrap; }
+#result .ans { font-family: var(--mono); font-size: 1.6rem; }
+#result .pts { font-family: var(--mono); font-size: 1.6rem; color: var(--acc); }
+#result .pts.gold { color: var(--gold); }
+#result .note { color: var(--dim); font-size: .98rem; margin: .4rem auto .8rem; max-width: 32rem; line-height: 1.4; min-height: 1.4em; }
+#result .note b { color: var(--ink); font-weight: 400; }
+#result .fact { color: var(--gold); font-style: italic; }
+.bar { height: 2px; background: var(--line); margin-top: .8rem; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--dim); width: 0; }
+#board { position: absolute; right: clamp(.8rem, 3vw, 1.6rem); top: 50%; transform: translateY(-50%); width: 13.5rem; font-size: .95rem; }
+#board .row { display: grid; grid-template-columns: .9rem 1fr auto; gap: .5rem; align-items: baseline; padding: .45rem 0; border-top: 1px solid var(--line); transition: background .3s; }
+#board .row:last-child { border-bottom: 1px solid var(--line); }
+#board .dot { width: .55rem; height: .55rem; border-radius: 50%; display: inline-block; }
+#board .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#board .nm small { color: var(--dim); font-family: var(--mono); font-size: .7rem; margin-left: .3rem; }
+#board .sc { font-family: var(--mono); font-size: .85rem; }
+#board .me .nm { color: var(--acc); }
+#board .st { font-family: var(--mono); font-size: .7rem; color: var(--dim); display: block; }
+@media (max-width: 980px) { #board { display: none; } }
 
-  .bottom { max-width: 44rem; width: 100%; margin: .5rem auto 0; }
-  form.dive { display: flex; gap: .45rem; }
-  form.dive input { flex: 1; min-width: 0; font-family: var(--mono); font-size: 1.35rem; padding: .6rem .85rem; border-radius: 14px; border: 1px solid var(--line); background: rgba(0,0,0,.45); color: #fff; outline: none; backdrop-filter: blur(6px); }
-  form.dive input:focus { border-color: #7ff7e1; box-shadow: 0 0 0 3px rgba(127,247,225,.2); }
-  form.dive input::placeholder { color: rgba(255,255,255,.45); font-family: var(--serif); font-style: italic; font-size: 1.05rem; }
-  .go { border: 0; border-radius: 14px; padding: 0 1.2rem; font-weight: 700; font-size: 1.05rem; color: #04122b; background: linear-gradient(180deg, #8ff9e6, #33c6f0); box-shadow: 0 4px 0 #1a7a99; }
-  .go:active { transform: translateY(3px); box-shadow: 0 1px 0 #1a7a99; }
-  .shake { animation: shake .35s; }
-  @keyframes shake { 20%,60% { transform: translateX(-7px); } 40%,80% { transform: translateX(7px); } }
-  .pv { min-height: 1.2rem; font-family: var(--mono); font-size: .85rem; opacity: .75; padding: .15rem .3rem; }
-  .actions { display: flex; gap: .4rem; flex-wrap: wrap; }
-  .act { background: var(--glass); border: 1px solid var(--line); border-radius: 999px; padding: .3rem .8rem; font-size: .85rem; backdrop-filter: blur(6px); }
-  .act b { font-family: var(--mono); color: #ff9a9a; font-weight: 400; }
-  .act:disabled { opacity: .35; }
-
-  #keypad { display: grid; grid-template-columns: repeat(6, 1fr); gap: .3rem; margin-top: .45rem; }
-  #keypad button { background: rgba(255,255,255,.12); border: 1px solid var(--line); border-radius: 10px; padding: .55rem 0; font-family: var(--mono); font-size: 1.15rem; }
-  #keypad button:active { background: rgba(255,255,255,.3); }
-  #keypad .k-ok { grid-column: span 2; background: linear-gradient(180deg, #8ff9e6, #33c6f0); color: #04122b; font-weight: 700; font-family: var(--serif); }
-
-  #banner { position: fixed; left: 0; right: 0; top: 40%; text-align: center; pointer-events: none; opacity: 0; }
-  #banner.show { animation: banner 2.3s ease-out forwards; }
-  @keyframes banner { 0% { opacity: 0; transform: scale(.8); } 15% { opacity: 1; transform: scale(1.05); } 25% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-30px); } }
-  #banner .b1 { font-family: var(--mono); letter-spacing: .3em; font-size: .85rem; opacity: .8; text-transform: uppercase; }
-  #banner .b2 { font-size: clamp(2rem, 8vw, 3.4rem); font-weight: 700; text-shadow: 0 4px 30px rgba(0,0,0,.6); }
-  #banner .b3 { font-size: 1.05rem; opacity: .85; }
-
-  /* ---------- Bildschirme ---------- */
-  .screen { position: fixed; inset: 0; display: grid; place-items: center; padding: 1rem; overflow-y: auto; background: rgba(2, 10, 26, .35); }
-  .panel { width: 100%; max-width: 34rem; background: rgba(6, 20, 45, .9); border: 1px solid var(--line); border-radius: 22px; padding: 1.4rem 1.4rem 1.2rem; backdrop-filter: blur(10px); box-shadow: 0 20px 60px rgba(0,0,0,.4); animation: cardin .5s cubic-bezier(.2, 1.3, .4, 1); margin: auto; }
-  .panel--wide { max-width: 46rem; }
-  .logo { font-size: clamp(2.6rem, 11vw, 4.2rem); font-weight: 700; line-height: 1; text-align: center; margin: .2rem 0 .3rem; letter-spacing: -.01em; background: linear-gradient(180deg, #fff 30%, #8ff9e6); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .tagline { text-align: center; opacity: .8; font-style: italic; margin: 0 0 1.2rem; }
-  .menu { display: grid; gap: .55rem; }
-  .big { border: 0; border-radius: 16px; padding: .85rem 1rem; font-size: 1.15rem; font-weight: 700; color: #04122b; background: linear-gradient(180deg, #8ff9e6, #33c6f0); box-shadow: 0 5px 0 #1a7a99; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
-  .big small { font-weight: 400; font-size: .85rem; opacity: .8; }
-  .big:active { transform: translateY(4px); box-shadow: 0 1px 0 #1a7a99; }
-  .big--alt { background: linear-gradient(180deg, #ffe58a, #f6b928); box-shadow: 0 5px 0 #9a6b00; }
-  .big--alt:active { box-shadow: 0 1px 0 #9a6b00; }
-  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
-  .ghost { border: 1px solid var(--line); background: var(--glass2); border-radius: 14px; padding: .6rem .8rem; font-weight: 700; }
-  .ghost small { display: block; font-weight: 400; opacity: .7; font-size: .8rem; }
-  .best { text-align: center; opacity: .75; font-size: .9rem; margin-top: 1rem; }
-  .best a { color: inherit; }
-  h2 { margin: 0 0 .6rem; font-size: 1.6rem; }
-  h3 { margin: 1rem 0 .4rem; font-size: 1.05rem; }
-  p { line-height: 1.5; }
-  .muted { opacity: .7; }
-  .chip { display: inline-block; padding: 0 .45rem; border-radius: 999px; background: var(--c); color: #04122b; font-size: .8rem; font-weight: 700; }
-  .t0 { --c: var(--t0); } .t1 { --c: var(--t1); } .t2 { --c: var(--t2); } .t3 { --c: var(--t3); } .t4 { --c: var(--t4); }
-  .result { text-align: center; }
-  .result .huge { font-family: var(--mono); font-size: clamp(2.4rem, 10vw, 3.6rem); font-weight: 700; line-height: 1.1; }
-  .result .why { opacity: .8; }
-  .newbest { display: inline-block; margin: .4rem 0; padding: .15rem .7rem; border-radius: 999px; background: var(--t4); color: #04122b; font-weight: 700; animation: pulse 1s infinite; }
-  .gemcard { text-align: left; border: 1px solid var(--t4); background: rgba(255, 211, 77, .1); border-radius: 14px; padding: .6rem .8rem; margin: .45rem 0; }
-  .gemcard b { font-family: var(--mono); font-size: 1.2rem; color: var(--t4); }
-  .gemcard.miss { border-color: var(--line); background: var(--glass2); }
-  .gemcard.miss b { color: #fff; opacity: .8; }
-  .gemcard .tag { float: right; font-size: .75rem; opacity: .8; }
-  .kv { display: grid; grid-template-columns: repeat(3, 1fr); gap: .45rem; margin: 1rem 0; }
-  .kv div { background: var(--glass2); border-radius: 12px; padding: .5rem; text-align: center; font-size: .8rem; }
-  .kv b { display: block; font-family: var(--mono); font-size: 1.25rem; }
-  pre.share { text-align: left; background: rgba(0,0,0,.35); padding: .6rem .8rem; border-radius: 10px; font-family: var(--mono); font-size: .85rem; white-space: pre-wrap; }
-  .btnrow { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; margin-top: 1rem; }
-  .btnrow .big { flex: 1; justify-content: center; text-align: center; }
-  .album { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .45rem; max-height: 60vh; overflow-y: auto; padding-right: .2rem; }
-  .card { border-radius: 12px; padding: .5rem .6rem; background: var(--glass2); border: 1px solid var(--line); font-size: .78rem; line-height: 1.35; }
-  .card b { display: block; font-family: var(--mono); font-size: 1.15rem; color: var(--t4); }
-  .card.locked { opacity: .45; text-align: center; display: grid; place-items: center; font-size: 1.4rem; min-height: 4.5rem; }
-  .bar { height: .6rem; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; margin: .3rem 0 1rem; }
-  .bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffe58a, #f6b928); }
-  .help li { margin-bottom: .45rem; line-height: 1.45; }
-  .help code { font-family: var(--mono); background: rgba(255,255,255,.12); padding: 0 .3rem; border-radius: 4px; }
-
-  /* π-Party */
-  .players { list-style: none; padding: 0; margin: .5rem 0; display: grid; gap: .35rem; }
-  .players li { display: flex; gap: .4rem; }
-  .players input, .setting input { background: rgba(0,0,0,.35); border: 1px solid var(--line); border-radius: 10px; padding: .45rem .6rem; color: #fff; }
-  .players input { flex: 1; }
-  .players li button { background: var(--glass2); border: 1px solid var(--line); border-radius: 10px; width: 2.5rem; }
-  .setting { display: flex; align-items: center; gap: .5rem; margin: .45rem 0; flex-wrap: wrap; font-size: .95rem; }
-  .setting input { width: 4.2rem; }
-  .ring { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; margin: .6rem 0; }
-  .pl { padding: .25rem .75rem; border-radius: 999px; border: 1px solid var(--line); transition: transform .2s; }
-  .pl.on { background: #fff; color: #04122b; font-weight: 700; transform: scale(1.12); }
-  .pl.out { opacity: .3; text-decoration: line-through; }
-  .stage { display: grid; place-items: center; height: 12rem; position: relative; }
-  .balloon { width: 7.5rem; transform-origin: 50% 60%; transition: transform .4s ease-out; filter: drop-shadow(0 0 20px rgba(255,211,77,.35)); }
-  .balloon .body { animation: wobble var(--speed, 1.2s) ease-in-out infinite; transform-origin: 50% 50%; transform-box: fill-box; }
-  @keyframes wobble { 50% { transform: scale(1.05, .96) rotate(3deg); } }
-  .boom { position: absolute; inset: 0; display: grid; place-items: center; font-size: 3.2rem; font-weight: 700; color: var(--bad); animation: boom .9s ease-out forwards; }
-  @keyframes boom { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
-  .used { display: flex; flex-wrap: wrap; gap: .3rem; justify-content: center; margin-top: .6rem; }
-  .used span { font-family: var(--mono); font-size: .8rem; padding: 0 .4rem; border-radius: 999px; background: var(--c); color: #04122b; font-weight: 700; }
-  .pmsg { text-align: center; min-height: 1.5rem; }
-  .pmsg.bad { color: #ffb0b0; }
-
-  /* Tauchrennen */
-  #board { display: flex; flex-wrap: wrap; gap: .25rem; max-width: 44rem; width: 100%; margin: .45rem auto 0; }
-  .bp { background: var(--glass); border: 1px solid var(--line); border-radius: 999px; padding: .1rem .55rem; font-size: .78rem; display: flex; gap: .3rem; align-items: center; backdrop-filter: blur(6px); }
-  .bp.me { border-color: var(--t4); color: var(--t4); }
-  .bp .m { font-family: var(--mono); opacity: .8; }
-  .bp .st { font-family: var(--mono); color: var(--ok); }
-  .ch { display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 6px; background: rgba(255,255,255,.14); font-style: italic; font-weight: 700; }
-  #reveal { background: var(--glass); border: 1px solid var(--line); border-radius: 16px; padding: .6rem .8rem; backdrop-filter: blur(8px); animation: cardin .45s cubic-bezier(.2, 1.3, .4, 1); max-height: 46vh; overflow-y: auto; }
-  #reveal .locked { text-align: center; font-size: 1.1rem; padding: .4rem; }
-  .rvhead { font-family: var(--mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; opacity: .7; margin-bottom: .3rem; }
-  .rv { display: grid; grid-template-columns: 1.6rem 6.5rem 1fr auto; gap: .4rem; align-items: center; padding: .2rem 0; border-bottom: 1px solid rgba(255,255,255,.08); font-size: .92rem; animation: cardin .4s both; }
-  .rv:nth-child(3) { animation-delay: .08s; } .rv:nth-child(4) { animation-delay: .16s; } .rv:nth-child(5) { animation-delay: .24s; } .rv:nth-child(6) { animation-delay: .32s; } .rv:nth-child(7) { animation-delay: .4s; }
-  .rv.me { color: var(--t4); }
-  .rv .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .rv .gn { font-family: var(--mono); font-weight: 700; }
-  .rv .tag { font-size: .7rem; padding: 0 .35rem; border-radius: 999px; background: var(--bad); color: #fff; }
-  .rv .tag.gem { background: var(--t4); color: #04122b; }
-  .rvfoot { font-size: .82rem; opacity: .85; margin-top: .4rem; }
-  body.racing .actions { display: none; }
-  .lobby { display: grid; gap: .35rem; margin: .8rem 0; min-height: 15rem; }
-  .lp { display: flex; align-items: center; gap: .6rem; background: var(--glass2); border-radius: 12px; padding: .45rem .7rem; animation: cardin .4s cubic-bezier(.2, 1.4, .4, 1); }
-  .lp.me { border: 1px solid var(--t4); }
-  .lp b { flex: 1; }
-  .searching { text-align: center; opacity: .85; }
-  .dots i { animation: blink 1s infinite; font-style: normal; } .dots i:nth-child(2) { animation-delay: .2s; } .dots i:nth-child(3) { animation-delay: .4s; }
-  .podium { display: flex; justify-content: center; align-items: flex-end; gap: .4rem; margin: 1rem 0 .6rem; }
-  .pod { display: flex; flex-direction: column; align-items: center; gap: .15rem; width: 6.5rem; font-size: .85rem; }
-  .pod .ch { width: 2rem; height: 2rem; font-size: 1.2rem; }
-  .pod .blk { width: 100%; background: linear-gradient(180deg, #8ff9e6, #33c6f0); color: #04122b; font-weight: 700; font-size: 1.4rem; display: grid; place-items: center; border-radius: 8px 8px 0 0; }
-  .pod.p1 .blk { height: 4.5rem; background: linear-gradient(180deg, #ffe58a, #f6b928); } .pod.p2 .blk { height: 3.2rem; } .pod.p3 .blk { height: 2.2rem; }
-  .pod.me b { color: var(--t4); }
-  .ranking { text-align: left; margin: .4rem 0; }
-  .rk { display: grid; grid-template-columns: 1.6rem 1.8rem 1fr auto; gap: .4rem; align-items: center; padding: .2rem .3rem; border-radius: 8px; }
-  .rk.me { background: rgba(255, 211, 77, .14); color: var(--t4); }
-  .rk span:last-child { font-family: var(--mono); }
-  .liga { margin: .8rem 0 0; }
-  .liga .up { color: var(--ok); font-weight: 700; } .liga .down { color: var(--bad); font-weight: 700; }
-  .big--race { background: linear-gradient(180deg, #ff9ecb, #ef476f); box-shadow: 0 5px 0 #8a1c3c; color: #fff; }
-  .big--race:active { box-shadow: 0 1px 0 #8a1c3c; }
-
-  @media (max-height: 640px) { .qsub { display: none; } .qcard { padding: .5rem .8rem; } #keypad button { padding: .4rem 0; } }
+/* ---------- Ende ---------- */
+table.rank { width: 100%; border-collapse: collapse; font-size: 1.05rem; }
+table.rank td { padding: .6rem .3rem; border-top: 1px solid var(--line); vertical-align: baseline; }
+table.rank tr:last-child td { border-bottom: 1px solid var(--line); }
+table.rank .pl { font-family: var(--mono); color: var(--dim); width: 2.2rem; font-size: .85rem; }
+table.rank .pt { font-family: var(--mono); text-align: right; }
+table.rank .me td { color: var(--acc); }
+table.rank .sub { color: var(--dim); font-size: .85rem; }
+.stat { display: flex; gap: 2.2rem; flex-wrap: wrap; margin: 0 0 1.6rem; }
+.stat div { font-family: var(--mono); font-size: .75rem; color: var(--dim); letter-spacing: .05em; }
+.stat b { display: block; font-family: var(--serif); font-weight: 400; font-size: 2.2rem; color: var(--ink); letter-spacing: 0; }
+.stat b.acc { color: var(--acc); }
+.liga { margin: 1.4rem 0; font-size: 1rem; color: var(--dim); }
+.liga .track { height: 2px; background: var(--line); margin: .6rem 0 .3rem; position: relative; }
+.liga .track i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--acc); }
+.liga b { color: var(--ink); font-weight: 400; }
+.row-btns { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1.8rem; align-items: center; }
+.album { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.album div { background: var(--bg); padding: .8rem; min-height: 5.5rem; }
+.album .l { font-family: var(--mono); font-size: 1.05rem; }
+.album .f { font-size: .82rem; color: var(--dim); margin-top: .35rem; line-height: 1.3; }
+.album .no .l { color: var(--faint); }
+#lobby .players { margin-top: 1.5rem; }
+#lobby .p { display: flex; align-items: baseline; gap: .8rem; padding: .6rem 0; border-top: 1px solid var(--line); animation: in .4s both; }
+#lobby .p:last-child { border-bottom: 1px solid var(--line); }
+#lobby .p .dot { width: .6rem; height: .6rem; border-radius: 50%; align-self: center; }
+#lobby .p .r { margin-left: auto; font-family: var(--mono); font-size: .8rem; color: var(--dim); }
+#lobby .wait { font-family: var(--mono); font-size: .8rem; color: var(--dim); margin-top: 1rem; }
+@keyframes in { from { opacity: 0; transform: translateY(6px); } }
+#count { position: fixed; inset: 0; display: grid; place-items: center; font-size: clamp(6rem, 20vw, 12rem); font-family: var(--serif); pointer-events: none; }
+#count span { animation: pop .9s both; }
+@keyframes pop { from { opacity: 0; transform: scale(1.4); } 30% { opacity: 1; transform: scale(1); } to { opacity: 0; } }
+.screen.over { background: rgba(13,13,15,.92); }
 </style>
 </head>
 <body>
-<canvas id="game"></canvas>
+<canvas id="stage"></canvas>
 
-<!-- ======= HUD während des Tauchgangs ======= -->
-<div id="hud" hidden>
+<!-- Titel -->
+<section class="screen" id="s-title">
+  <div class="inner">
+    <h1 class="wordmark">Mathil<i>l</i>ion</h1>
+    <p class="byline">ein Spiel von <a href="../">Lemma</a> □</p>
+    <p class="tagline">Nenne die Antwort, die sonst niemand nennt. Je seltener sie ist, desto weiter fliegt sie hinaus.</p>
+  </div>
+  <nav class="menu" id="menu">
+    <button id="b-race"><span class="n">01</span><span class="t">Rennen</span><span class="d">6 Spielende · 8 Runden</span></button>
+    <button id="b-daily"><span class="n">02</span><span class="t">Tagesrunde</span><span class="d" id="dailyd">10 Fragen</span></button>
+    <button id="b-album"><span class="n">03</span><span class="t">Sammlung</span><span class="d" id="albumd"></span></button>
+    <button id="b-help"><span class="n">04</span><span class="t">So geht’s</span><span class="d"></span></button>
+  </nav>
+  <div class="foot" id="foot"></div>
+</section>
+
+<!-- Anleitung -->
+<section class="screen over" id="s-help" hidden>
+  <div class="inner">
+    <button class="link back" data-back>← zurück</button>
+    <h2 class="h">So geht’s</h2>
+    <div class="prose">
+      <p><span class="k">SELTEN</span>Eine offene Frage, z. B. «Nenne eine Primzahl unter 100». Jede richtige Antwort zählt – aber je seltener sie ist, desto weiter fliegt sie aus der Mitte hinaus und desto mehr Punkte gibt es (bis 1000). 7 nennt jede, 89 kaum jemand.</p>
+      <p><span class="k">BLITZ</span>Eine Gleichung oder eine Wissensfrage mit genau einer Lösung. Hier zählt Tempo: je schneller richtig, desto mehr Punkte.</p>
+      <p><span class="k">ZEIT</span>Jede Frage dauert 25 Sekunden. Ist eine Antwort falsch, bleibt die Frage stehen – kein Abzug, einfach nochmal versuchen. Terme wie <span class="mono">7·13</span> oder <span class="mono">2^10</span> sind erlaubt.</p>
+      <p><span class="k">MATHILLION</span>In jeder Selten-Frage versteckt sich eine besondere Antwort mit einer Geschichte. Wer sie trifft, bekommt <b>+500</b> und sie landet in der Sammlung.</p>
+      <p><span class="k">RENNEN</span>Sechs Spielende, acht Runden, dieselben Fragen. Nennen zwei dasselbe, bekommen beide nur die Hälfte. Wer gewinnt, steigt in der Liga auf – und die Gegner werden stärker. Die Mitspielenden werden vom Spiel simuliert.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Sammlung -->
+<section class="screen over" id="s-album" hidden>
+  <div class="inner" style="max-width:60rem">
+    <button class="link back" data-back>← zurück</button>
+    <h2 class="h">Sammlung <span class="mono" id="albumn" style="font-size:.45em;color:var(--dim)"></span></h2>
+    <div class="album" id="albumgrid"></div>
+  </div>
+</section>
+
+<!-- Lobby -->
+<section class="screen over" id="s-lobby" hidden>
+  <div class="inner" id="lobby"></div>
+</section>
+
+<!-- Ende -->
+<section class="screen over" id="s-end" hidden>
+  <div class="inner" id="endbody"></div>
+</section>
+
+<!-- Spiel -->
+<div id="game" hidden>
   <div class="topbar">
-    <div class="depth"><small>Tiefe</small><span id="depth">0 m</span></div>
-    <div class="o2" id="o2" title="Sauerstoff"><i id="o2fill"></i><span id="o2txt">O₂</span></div>
-    <span class="pill" id="gems" title="Gefundene Mathillions">💎 0</span>
-    <span class="pill" id="combo" hidden>×1</span>
-    <button class="iconbtn" id="pausebtn" aria-label="Pause">❚❚</button>
+    <span id="tb-left"></span><span class="sp"></span><span id="tb-right"></span>
+    <button class="icon" id="mute" title="Ton an/aus">Ton</button>
+    <button class="icon" id="quit" title="Beenden">✕</button>
   </div>
-  <div class="qcard" id="qcard">
-    <div class="qzone"><span id="qzone"></span><span id="qcount"></span></div>
-    <div class="qtext" id="qtext"></div>
-    <div class="qsub" id="qsub"></div>
-    <div class="qhint" id="qhint" hidden></div>
-    <div class="qused" id="qused"></div>
+  <div id="ask">
+    <div id="qkind"></div>
+    <h2 id="qtext"></h2>
+    <p id="qsub"></p>
   </div>
-  <div id="board" hidden></div>
-  <div class="spacer"></div>
-  <div id="toast" aria-live="polite"></div>
-  <div class="bottom">
-    <div id="reveal" hidden></div>
-    <form class="dive" id="form" autocomplete="off">
-      <input id="inp" placeholder="Zahl oder Term, z. B. 2^10" aria-label="Antwort" enterkeyhint="go" spellcheck="false">
-      <button class="go" type="submit">Tauchen</button>
-    </form>
-    <div class="pv" id="pv"></div>
-    <div class="actions">
-      <button class="act" id="sonar" type="button">📡 Sonar <b>−6 s</b></button>
-      <button class="act" id="skip" type="button">⏭ Überspringen <b>−5 s</b></button>
+  <aside id="board"></aside>
+  <div id="dock">
+    <div id="askdock">
+      <form id="form" autocomplete="off">
+        <input id="inp" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="Antwort">
+        <button id="go" type="submit" aria-label="Abschicken">↵</button>
+      </form>
+      <div id="msg"></div>
     </div>
-    <div id="keypad" hidden></div>
+    <div id="locked" hidden></div>
+    <div id="result" hidden></div>
   </div>
 </div>
-<div id="banner"><div class="b1" id="b1"></div><div class="b2" id="b2"></div><div class="b3" id="b3"></div></div>
-
-<!-- ======= Bildschirme ======= -->
-<div class="screen" id="s-title">
-  <div class="panel">
-    <div class="logo">Mathillion</div>
-    <p class="tagline">Je seltener deine Zahl, desto tiefer tauchst du.</p>
-    <div class="menu">
-      <button class="big big--race" id="b-race"></button>
-      <button class="big" id="b-daily"></button>
-      <button class="big big--alt" id="b-free">Freies Tauchen <small>so oft du willst</small></button>
-      <div class="row2">
-        <button class="ghost" id="b-party">🎈 π-Party<small>mehrere Leute, ein Gerät</small></button>
-        <button class="ghost" id="b-album"></button>
-        <button class="ghost" id="b-stats">📊 Statistik<small>Rekorde &amp; Serie</small></button>
-        <button class="ghost" id="b-help">❓ Anleitung<small>so funktioniert’s</small></button>
-      </div>
-    </div>
-    <p class="best" id="bestline"></p>
-  </div>
-</div>
-
-<div class="screen" id="s-help" hidden>
-  <div class="panel panel--wide help">
-    <h2>So tauchst du</h2>
-    <ul>
-      <li>Deine Kapsel taucht durch <b>fünf Zonen</b> bis zum Meeresgrund auf <b>11’000 m</b>. Nach <b>jeder Antwort kommt eine neue Frage</b> – Mathe wie <em>«Nenne eine Primzahl unter 1000»</em> oder Allgemeinwissen wie <em>«Nenne ein chemisches Element»</em>. Tippfehler verzeiht das Spiel meistens.</li>
-      <li>Jede passende Zahl lässt dich sinken, und zwar umso <b>tiefer, je seltener</b> sie ist. 2 oder 997 nennt jede und jeder, damit kommst du kaum vom Fleck. 619 nennt kaum jemand, damit geht es steil nach unten.</li>
-      <li>Dein <b>Sauerstoff</b> läuft ab. Richtige Antworten geben Luft, seltene mehr. Falsche Antworten kosten Luft. Ist die Flasche leer, ist der Tauchgang vorbei.</li>
-      <li>Mehrere seltene Zahlen hintereinander geben eine <b>Kombo</b> bis ×2: Du sinkst schneller.</li>
-      <li>Jede Frage versteckt eine <b>Mathillion</b> 💎 – eine besondere Antwort wie 1729, Ytterbium oder der Tafelberg. Triffst du sie, gibt es einen Tiefenschub, volle Luft und einen Eintrag im <b>Album</b>. Das <b>Sonar</b> verrät dir etwas über sie.</li>
-      <li>Du darfst rechnen: <code>2^10</code>, <code>7!</code>, <code>17*59</code>, <code>sqrt(1764)</code>, <code>3²+4²</code>.</li>
-      <li>Der <b>Tagestauchgang</b> ist für alle gleich und zählt einmal pro Tag. <b>Freies Tauchen</b> geht immer.</li>
-      <li><b>Tauchrennen:</b> Du tauchst gegen fünf andere. Alle bekommen dieselbe Frage und haben 20 Sekunden. Dann wird aufgedeckt: Je seltener deine Antwort, desto tiefer sinkst du – aber wenn jemand dieselbe Antwort hat, gibt es nur die halbe Tiefe. Nach 8 Fragen gewinnt, wer am tiefsten ist. Mit Siegen steigst du in der Liga auf, von 🦐 Plankton bis 💎 Mathillion. <span class="muted">(Die Mitspielenden werden vom Computer simuliert und werden stärker, je höher deine Liga ist.)</span></li>
-    </ul>
-    <h3>Wie selten ist eine Zahl?</h3>
-    <p class="muted">Kleine, runde und berühmte Zahlen (42, 100, 1024 …) und die grössten passenden Zahlen kennt man. Ein Modell rankt alle richtigen Antworten:
-      <span class="chip t0">Oberfläche</span> <span class="chip t1">Dämmerzone</span> <span class="chip t2">Mitternachtszone</span> <span class="chip t3">Abgrund</span> <span class="chip t4">Tiefseegraben</span></p>
-    <div class="btnrow"><button class="big" data-back>Zurück</button></div>
-  </div>
-</div>
-
-<div class="screen" id="s-lobby" hidden><div class="panel" id="lobbybody"></div></div>
-<div class="screen" id="s-album" hidden><div class="panel panel--wide" id="albumbody"></div></div>
-<div class="screen" id="s-stats" hidden><div class="panel" id="statsbody"></div></div>
-<div class="screen" id="s-over" hidden><div class="panel result" id="overbody"></div></div>
-<div class="screen" id="s-pause" hidden>
-  <div class="panel result">
-    <h2>Pause</h2>
-    <p class="muted">Die Kapsel schwebt. Dein Sauerstoff wartet.</p>
-    <div class="btnrow"><button class="big" id="b-resume">Weitertauchen</button></div>
-    <div class="btnrow"><button class="ghost" id="b-quit">Auftauchen (Tauchgang beenden)</button></div>
-    <p class="muted" id="pausenote"></p>
-    <p class="muted" style="margin-top:1rem">Ton: unten rechts</p>
-  </div>
-</div>
-<div class="screen" id="s-party" hidden><div class="panel" id="partybody"></div></div>
-
-<button class="iconbtn" id="mute" style="position:fixed;right:.7rem;bottom:.7rem;z-index:5" aria-label="Ton an/aus">🔊</button>
+<div id="count" hidden></div>
 
 <script>
 "use strict";
@@ -560,22 +505,16 @@ function evaluate(src) {
   return { n: r, plain: /^\d+$/.test(s) };
 }
 
-/* ================================================================
-   Ab hier: das Spiel
-   ================================================================ */
+/* ================= Grundlagen ================= */
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, t) => a + (b - a) * t;
 const TOUCH = matchMedia("(pointer: coarse)").matches;
-
-/* ---------- Speicher ---------- */
-const STORE = "mathillion-v6";
+const STORE = "mathillion-v7";
 const db = (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } })();
-db.album ??= {}; db.daily ??= {}; db.best ??= 0; db.runs ??= 0; db.sound ??= true; db.deepestAns ??= null; db.answers ??= 0;
+db.album ??= {}; db.daily ??= {}; db.rating ??= 0; db.races ??= 0; db.wins ??= 0; db.sound ??= true;
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(db)); } catch {} };
-
-/* ---------- Aufgaben fürs Spiel ---------- */
 // Schwere Mathe-Aufgaben kommen im Spiel nicht mehr vor (lvl 3), mittlere erst in der Tiefe (lvl 2).
 const HARD = /abundant|Harshad|8 Teilern|Sophie|rückwärts gelesen|Kubikzahlen ist|Binärsystem|Hypotenuse|Quadratzahlen ist|zusammengesetzte|Primzahlzwilling|teilerfremd|zwischen 1000 und 2000|1’000’000|drei Teilern|durch 11|5040|jede ihrer Ziffern|auf 6 endet/;
 CATS.forEach(c => c.lvl = HARD.test(c.q) ? 3 : 2);
@@ -623,11 +562,6 @@ function gemFor(cat, seed) {
   if (!cand.length) cand = arr.filter(n => FACTS[n]);
   return cand.length ? cand[Math.floor(r() * cand.length)] : null;
 }
-const TCOL = ["#9edcf0", "#3fb6ff", "#6f7bff", "#b56cff", "#ffd34d"];
-const metersAt = vd => vd >= 5 ? 11000 : Math.round(TIERS[Math.floor(vd)].lo + (vd % 1) * (TIERS[Math.floor(vd)].hi - TIERS[Math.floor(vd)].lo));
-const zoneOf = p => dive(p).zone;
-
-/* ---------- Ton (alles synthetisch) ---------- */
 let AC = null;
 function ac() { if (!db.sound) return null; if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; } } if (AC.state === "suspended") AC.resume(); return AC; }
 function tone(f, dur, type = "sine", vol = .15, when = 0, slide = 0) {
@@ -642,379 +576,6 @@ function noise(dur, vol = .2, freq = 800, when = 0) {
   const s = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; fl.type = "lowpass"; fl.frequency.value = freq; g.gain.value = vol;
   s.connect(fl).connect(g).connect(a.destination); s.start(t);
 }
-const SFX = {
-  good(p, combo = 0) { const b = (900 - p * 560) * Math.pow(1.06, Math.min(8, combo)); tone(b, .3, "sine", .16); tone(b * 1.5, .35, "sine", .07, .07); for (let i = 0; i < 5; i++) tone(400 + Math.random() * 900, .07, "sine", .04, .1 + i * .06, 1.7); },
-  bad() { tone(150, .35, "sawtooth", .1, 0, .55); noise(.18, .12, 500); },
-  dup() { tone(300, .15, "square", .06); tone(250, .15, "square", .06, .12); },
-  gem() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .45, "triangle", .13, i * .07)); },
-  sonar() { tone(1300, 1, "sine", .14, 0, .97); tone(1300, .8, "sine", .05, .4, .97); },
-  zone() { tone(196, 1.6, "sine", .16, 0, .5); tone(294, 1.4, "sine", .08, .12, .5); noise(.8, .06, 300); },
-  splash() { noise(.7, .35, 1400); tone(500, .3, "sine", .08, .05, .4); },
-  beat() { tone(70, .12, "sine", .35); tone(60, .12, "sine", .3, .16); },
-  over() { [392, 330, 262, 196].forEach((f, i) => tone(f, .45, "triangle", .13, i * .2)); },
-  win() { [523, 659, 784, 1047, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .35, "triangle", .13, i * .11)); },
-  click() { tone(900, .04, "square", .03); }
-};
-
-/* ================================================================
-   Welt & Zeichnen – Pixel-Art
-   Alles wird auf eine kleine Leinwand gemalt und pixelig hochskaliert.
-   ================================================================ */
-const cv = $("#game"), ctx = cv.getContext("2d");
-const dk = document.createElement("canvas"), dctx = dk.getContext("2d");
-let W = 0, H = 0, PX = 3;
-function resize() {
-  PX = clamp(Math.round(Math.min(innerWidth, innerHeight) / 150), 2, 6);
-  W = Math.ceil(innerWidth / PX); H = Math.ceil(innerHeight / PX);
-  for (const c of [cv, dk]) { c.width = W; c.height = H; }
-  ctx.imageSmoothingEnabled = false;
-}
-addEventListener("resize", resize); resize();
-
-const ZPX = 520;                       // Pixel pro Zone
-const yOf = vd => vd * ZPX;
-const COLS = [[0, [120, 214, 236]], [.45, [46, 146, 204]], [1, [24, 88, 152]], [2, [14, 46, 98]], [3, [8, 24, 56]], [4, [4, 12, 30]], [5.05, [2, 3, 10]]];
-function seaCol(vd) {
-  vd = clamp(vd, 0, 5.05);
-  for (let i = 1; i < COLS.length; i++) if (vd <= COLS[i][0]) {
-    const [a, ca] = COLS[i - 1], [b, cb] = COLS[i], t = (vd - a) / (b - a);
-    return `rgb(${ca.map((v, k) => Math.round(lerp(v, cb[k], t) / 6) * 6).join(",")})`;
-  }
-  return "rgb(2,3,10)";
-}
-
-/* ---------- Pixel-Schrift 3×5 ---------- */
-const GLY = {
-  "0": "111101101101111", "1": "010110010010111", "2": "111001111100111", "3": "111001111001111", "4": "101101111001001",
-  "5": "111100111001111", "6": "111100111101111", "7": "111001010010010", "8": "111101111101111", "9": "111101111001111",
-  A: "010101111101101", B: "110101110101110", C: "011100100100011", D: "110101101101110", E: "111100110100111",
-  F: "111100110100100", G: "011100101101011", H: "101101111101101", I: "111010010010111", J: "001001001101010",
-  K: "101101110101101", L: "100100100100111", M: "101111111101101", N: "110101101101101", O: "010101101101010",
-  P: "110101110100100", Q: "010101101110011", R: "110101110101101", S: "011100010001110", T: "111010010010010",
-  U: "101101101101111", V: "101101101101010", W: "101101111111101", X: "101101010101101", Y: "101101010010010",
-  Z: "111001010100111", "'": "010010000000000", "+": "000010111010000", "-": "000000111000000", ".": "000000000000010",
-  ",": "000000000010100", ":": "000010000010000", "?": "111001010000010", "!": "010010010000010", "/": "001001010100100",
-  "(": "010100100100010", ")": "010001001001010", "=": "000111000111000", "π": "000111101101101", "×": "000101010101000",
-  "#": "101111101111101", "^": "010101000000000", "<": "001010100010001", ">": "100010001010100", " ": "000000000000000"
-};
-const pnorm = s => String(s).toUpperCase().replace(/Ä/g, "AE").replace(/Ö/g, "OE").replace(/Ü/g, "UE").replace(/ß/g, "SS")
-  .replace(/[’`]/g, "'").replace(/²/g, "2").replace(/³/g, "3").replace(/₂/g, "2").replace(/[−–]/g, "-").replace(/[ÉÈ]/g, "E").replace(/[ÀÂ]/g, "A");
-const textW = (s, sc = 1) => pnorm(s).length * 4 * sc - sc;
-function ptext(s, x, y, col, sc = 1, align = "left", c2 = ctx) {
-  s = pnorm(s); const w = s.length * 4 * sc - sc;
-  if (align === "center") x -= w / 2; else if (align === "right") x -= w;
-  x = Math.round(x); y = Math.round(y); c2.fillStyle = col;
-  for (let i = 0; i < s.length; i++) { const g = GLY[s[i]]; if (g) for (let k = 0; k < 15; k++) if (g[k] === "1") c2.fillRect(x + i * 4 * sc + (k % 3) * sc, y + ((k / 3) | 0) * sc, sc, sc); }
-}
-
-/* ---------- Sprites ---------- */
-function sprite(rows, pal) {
-  const c = document.createElement("canvas"); c.width = rows[0].length; c.height = rows.length; const x = c.getContext("2d");
-  rows.forEach((r, j) => [...r].forEach((ch, i) => { if (pal[ch]) { x.fillStyle = pal[ch]; x.fillRect(i, j, 1, 1); } }));
-  return c;
-}
-function canvasOf(w, h, fn) { const c = document.createElement("canvas"); c.width = w; c.height = h; fn(c.getContext("2d"), w, h); return c; }
-const flip = s => canvasOf(s.width, s.height, (x, w) => { x.translate(w, 0); x.scale(-1, 1); x.drawImage(s, 0, 0); });
-
-// π-Fisch: ein Fisch mit π auf der Flanke
-const PIFISH_ROWS = ["....aaaa....", "t..aaaaaaa..", "ttaawwwwwaea", "taaaawaawaaa", "ttaaawaawaa.", "t..aaaaaaa..", "....aaaa...."];
-const FISH = [["#ffd166", "#fff3c4"], ["#7bdff2", "#e6fbff"], ["#f4978e", "#ffe5e0"], ["#b8f2a0", "#f1ffe8"]].map(([a, w]) => { const s = sprite(PIFISH_ROWS, { a, w, t: a, e: "#1b1b2f" }); return [s, flip(s)]; });
-// Σ-Qualle, zwei Bilder für die Tentakel
-const JELLY_TOP = ["..aaaaa..", ".aaaaaaa.", "aawwwwwaa", "aaawaaaaa", "aaaawaaaa", "aaawaaaaa", "aawwwwwaa"];
-const JELLY = [[".a.a.a.a.", "a.a.a.a..", ".a.a.a.a."], ["a.a.a.a..", ".a.a.a.a.", "a.a.a.a.."]]
-  .map(t => sprite([...JELLY_TOP, ...t], { a: "#d48cff", w: "#fbe9ff" }));
-// ∞-Aal
-const EEL_ROWS = [".aaa...aaa....", "a...a.a...a...", "a....a....aaae", "a...a.a...a...", ".aaa...aaa...."];
-const EEL = (() => { const s = sprite(EEL_ROWS, { a: "#6ef5c8", e: "#ffffff" }); return [s, flip(s)]; })();
-// Fibonacci-Schnecke (Nautilus): goldene Spirale
-const NAUTILUS = canvasOf(15, 15, x => {
-  x.fillStyle = "#f2d6b3"; x.beginPath(); x.arc(7.5, 7.5, 6.6, 0, 7); x.fill();
-  x.fillStyle = "#b5723a"; const phi = (1 + Math.sqrt(5)) / 2;
-  for (let th = 0; th < 4.2 * Math.PI; th += .04) { const r = .45 * Math.pow(phi, th / (Math.PI / 2)); if (r > 7) break; x.fillRect(Math.round(7 + r * Math.cos(th)), Math.round(7 + r * Math.sin(th)), 1, 1); }
-});
-// Sierpinski-Koralle
-const SIERP = canvasOf(32, 32, (x, w, h) => { for (let j = 0; j < 32; j++) for (let i = 0; i < 32; i++) if (((i) & (31 - j)) === 0) { x.fillStyle = j < 12 ? "#ff8fab" : j < 22 ? "#f06292" : "#c2185b"; x.fillRect(i, j, 1, 1); } });
-const SIERP_S = canvasOf(16, 16, x => { for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) if ((i & (15 - j)) === 0) { x.fillStyle = j < 8 ? "#ffd166" : "#f4a261"; x.fillRect(i, j, 1, 1); } });
-// Mandelbrot-Riff (leuchtet in der Tiefe)
-const MANDEL = canvasOf(96, 64, x => {
-  for (let j = 0; j < 64; j++) for (let i = 0; i < 96; i++) {
-    const cr = -2.2 + i / 96 * 3.0, ci = -1.1 + j / 64 * 2.2; let zr = 0, zi = 0, k = 0;
-    for (; k < 40 && zr * zr + zi * zi < 4; k++) { const t = zr * zr - zi * zi + cr; zi = 2 * zr * zi + ci; zr = t; }
-    if (k === 40) { x.fillStyle = "#2a1450"; x.fillRect(i, j, 1, 1); }
-    else if (k > 3) { x.fillStyle = `hsl(${180 + k * 7},100%,${30 + k * 1.5}%)`; x.fillRect(i, j, 1, 1); }
-  }
-});
-// Kapsel
-const CAPSULE = canvasOf(19, 21, x => {
-  const disc = (cx, cy, r, col) => { x.fillStyle = col; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j <= r * r + r * .8) x.fillRect(cx + i, cy + j, 1, 1); };
-  x.fillStyle = "#8a96a8"; x.fillRect(9, 1, 1, 4);
-  disc(9, 12, 8, "#6b4300"); disc(9, 12, 7, "#f5b52a"); disc(7, 10, 3, "#ffd970"); x.fillStyle = "#fff1b8"; x.fillRect(5, 7, 2, 1);
-  disc(9, 12, 5, "#6b4300"); disc(9, 12, 4, "#cfe9f5"); x.fillStyle = "#ffffff"; x.fillRect(7, 10, 1, 1);
-  x.fillStyle = "#8a5a00"; for (let a = 0; a < 8; a++) x.fillRect(Math.round(9 + Math.cos(a * .785) * 6.5), Math.round(12 + Math.sin(a * .785) * 6.5), 1, 1);
-});
-// Das Pixel-π mit Taucherbrille und Flossen – die Spielfigur
-const PI_ROWS = [
-  ".oooooooooooooo.",
-  "ohhhhhhhhhhhhhho",
-  "oPmmmmmPPmmmmmPo",
-  "oPmgkgmmmmgkgmPo",
-  "oPmwggmPPmwggmPo",
-  "oPmmmmmPPmmmmmPo",
-  "oPPPPPkPPPkPPPPo",
-  "oPPPPPPkkkPPPPPo",
-  ".ooPPoooooPPooo.",
-  "..oPPo...oPPo...",
-  "..oPPo...oPPo...",
-  "..oPPo...oPPo...",
-  "..oPPo...oPPPo..",
-  ".offfo....offfo.",
-  ".ooooo....ooooo."];
-const PI_SPRITE = sprite(PI_ROWS, { o: "#3b1d00", P: "#ffb703", h: "#ffe08a", m: "#1d3557", g: "#8ecae6", w: "#ffffff", k: "#14213d", f: "#06d6a0" });
-// Gegner: andere Mathe-Symbole mit Augen
-const GLYPH7 = {
-  "e": [".#####.", "#.....#", "#######", "#......", "#......", "#.....#", ".#####."],
-  "φ": ["...#...", ".#####.", "#..#..#", "#..#..#", ".#####.", "...#...", "...#..."],
-  "Σ": ["#######", ".#.....", "..#....", "...#...", "..#....", ".#.....", "#######"],
-  "√": ["...####", "...#...", "...#...", "#..#...", ".#.#...", "..##...", "...#..."],
-  "∞": [".......", ".#...#.", "#.#.#.#", "#..#..#", "#.#.#.#", ".#...#.", "......."],
-  "Δ": ["...#...", "..#.#..", "..#.#..", ".#...#.", ".#...#.", "#.....#", "#######"],
-  "λ": ["#......", ".#.....", "..#....", "..##...", ".#..#..", ".#...#.", "#.....#"],
-  "θ": [".#####.", "#.....#", "#.....#", "#######", "#.....#", "#.....#", ".#####."]
-};
-const CHAR_COL = { "e": "#ef476f", "φ": "#06d6a0", "Σ": "#c77dff", "√": "#4cc9f0", "∞": "#80ffdb", "Δ": "#f8961e", "λ": "#f9c74f", "θ": "#90be6d" };
-const CHAR_SPR = {};
-for (const [k, g] of Object.entries(GLYPH7)) CHAR_SPR[k] = canvasOf(18, 18, x => {
-  const on = (i, j) => g[j] && g[j][i] === "#";
-  x.fillStyle = "#101828";
-  for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) if (on(i, j)) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) x.fillRect(2 + i * 2 + dx, 2 + j * 2 + dy, 2, 2);
-  x.fillStyle = CHAR_COL[k];
-  for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) if (on(i, j)) x.fillRect(2 + i * 2, 2 + j * 2, 2, 2);
-  x.fillStyle = "#ffffff"; x.fillRect(6, 4, 2, 2); x.fillRect(10, 4, 2, 2); x.fillStyle = "#101828"; x.fillRect(7, 5, 1, 1); x.fillRect(11, 5, 1, 1);
-});
-// Ziffern von π für den Meeresgrund
-const PI_DIGITS = "31415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679";
-
-/* ---------- Lebewesen und Deko: einmal zufällig verteilt ---------- */
-const CRE = (() => {
-  const r = rng("mathillion-fauna"), out = [];
-  for (let i = 0; i < 18; i++) out.push({ k: "fish", vd: .05 + r() * 1.9, x: r(), sp: (r() < .5 ? -1 : 1) * (6 + r() * 10), n: 3 + Math.floor(r() * 5), c: Math.floor(r() * 4), ph: r() * 9 });
-  for (let i = 0; i < 20; i++) out.push({ k: "jelly", vd: .9 + r() * 3.2, x: r(), sp: (r() - .5) * 3, ph: r() * 9 });
-  for (let i = 0; i < 10; i++) out.push({ k: "eel", vd: 2.6 + r() * 2.2, x: r(), sp: (r() < .5 ? -1 : 1) * (5 + r() * 6), ph: r() * 9 });
-  for (let i = 0; i < 9; i++) out.push({ k: "naut", vd: 1.3 + r() * 2.5, x: r(), sp: (r() - .5) * 5, ph: r() * 9 });
-  return out;
-})();
-// Funktionsgraphen, die im Wasser schweben
-const GRAPHS = (() => {
-  const r = rng("mathillion-graphen"), kinds = [
-    ["Y=SIN(X)", x => Math.sin(x * 2) * 10], ["Y=X^2", x => (x - 1.5) * (x - 1.5) * 5 - 12], ["Y=E^X", x => Math.min(26, Math.exp(x * 1.1)) - 14],
-    ["Y=1/X", x => Math.max(-14, Math.min(14, 2.5 / (x - 1.5)))], ["Y=COS(3X)", x => Math.cos(x * 3) * 8], ["Y=|X|", x => Math.abs(x - 1.5) * 7 - 8],
-    ["Y=X^3", x => Math.max(-16, Math.min(16, Math.pow(x - 1.5, 3) * 4))], ["Y=TAN(X)", x => { const v = Math.tan(x * 1.4); return Math.abs(v) > 3 ? NaN : v * 4; }]
-  ], out = [];
-  for (let i = 0; i < 16; i++) { const [l, f] = kinds[i % kinds.length]; out.push({ vd: .25 + i * .3 + r() * .1, l, f, x0: r() * .3 }); }
-  return out;
-})();
-const SNOW = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), z: .3 + Math.random() * .9 }));
-
-/* Zustand der Kamera und der Kapsel – auch im Menü sichtbar */
-const V = { vd: .015, vdT: .015, camY: -H * .45, t: 0, bubbles: [], floats: [], bursts: [], rings: [], shake: 0, red: 0, gold: 0, lastCam: 0, eye: 0 };
-let S = null;            // laufender Tauchgang
-let mode = "title";      // title | play | pause | over | party | sinking
-
-function frame(now) {
-  const dt = Math.min(.05, (now - (V.last || now)) / 1000); V.last = now; V.t += dt;
-  update(dt); draw();
-  requestAnimationFrame(frame);
-}
-function update(dt) {
-  const diff = V.vdT - V.vd;
-  V.vd += diff * Math.min(1, dt * (diff > 0 ? 1.6 : 4));
-  if (Math.abs(diff) > .004 && Math.random() < Math.min(1, Math.abs(diff) * 6)) spawnBubble(true);
-  if (Math.random() < dt * 2.5) spawnBubble(false);
-  const capY = yOf(V.vd), target = capY - H * (mode === "title" ? .55 : TOUCH ? .42 : .5);
-  V.lastCam = V.camY; V.camY += (target - V.camY) * Math.min(1, dt * 3.5);
-  V.eye += ((diff > .01 ? 0 : Math.sin(V.t * .7)) - V.eye) * dt * 2;
-  for (const b of V.bubbles) { b.y -= b.v * dt; b.x += Math.sin(V.t * 3 + b.p) * dt * 4; b.life -= dt; }
-  V.bubbles = V.bubbles.filter(b => b.life > 0 && b.y > V.camY - 20);
-  for (const f of V.floats) { f.y -= 10 * dt; f.life -= dt; }
-  V.floats = V.floats.filter(f => f.life > 0);
-  for (const p of V.bursts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .95; p.vy *= .95; p.life -= dt; }
-  V.bursts = V.bursts.filter(p => p.life > 0);
-  for (const r of V.rings) r.r += 160 * dt;
-  V.rings = V.rings.filter(r => r.r < Math.max(W, H));
-  V.shake = Math.max(0, V.shake - dt * 3); V.red = Math.max(0, V.red - dt * 2); V.gold = Math.max(0, V.gold - dt * 1.2);
-  if (mode === "play") tickGame(dt);
-  if (RACE && (mode === "race" || mode === "pause")) raceTick(dt);
-}
-function spawnBubble(trail) {
-  const digit = !trail && Math.random() < .35;
-  const x = (trail ? myX() : W / 2) + (Math.random() - .5) * (trail ? 12 : W * .95), y = trail ? yOf(V.vd) - 6 : V.camY + H + 6;
-  V.bubbles.push({ x, y, s: trail ? 1 + (Math.random() < .3) : 1 + (Math.random() < .5), d: digit ? String(Math.floor(Math.random() * 10)) : "", v: 12 + Math.random() * 18, p: Math.random() * 9, life: trail ? 2.2 : 20 });
-}
-function float(text, color, size = 22, dx = 0) { V.floats.push({ text, color, sc: size >= 26 ? 2 : 1, x: myX() + 12 + dx, y: yOf(V.vd) - 8 + (dx ? 9 : 0), life: 1.8 }); }
-function burst(x, y, col, n = 30) { for (let i = 0; i < n; i++) { const a = Math.random() * 7, s = 25 + Math.random() * 80; V.bursts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: .6 + Math.random() * .7, col }); } }
-
-function draw() {
-  const sh = V.shake > 0 ? Math.round((Math.random() - .5) * 4 * V.shake) : 0;
-  const cam = Math.round(V.camY), t = V.t;
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
-  // Wasser in Farbbändern, Himmel oben
-  for (let y = 0; y < H; y += 2) {
-    const wy = cam + y;
-    if (wy < 0) { const k = clamp(-wy / 90, 0, 1); ctx.fillStyle = `rgb(${Math.round(lerp(190, 255, k) / 8) * 8},${Math.round(lerp(232, 214, k) / 8) * 8},${Math.round(lerp(255, 170, k) / 8) * 8})`; }
-    else ctx.fillStyle = seaCol(wy / ZPX);
-    ctx.fillRect(0, y, W, 2);
-  }
-  ctx.translate(sh, -cam);
-  const vis = (y, m = 40) => y > cam - m && y < cam + H + m;
-  // Sonne, Wolken, Wellen
-  if (cam < 0) {
-    const sx = Math.round(W * .8), sy = -34;
-    ctx.fillStyle = "#fff4c2"; for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) if (i * i + j * j <= 40) ctx.fillRect(sx + i, sy + j, 1, 1);
-    ctx.fillStyle = "rgba(255,255,255,.85)";
-    for (const [cx, cy, w] of [[.15, -48, 22], [.5, -62, 30], [.35, -30, 16]]) { const x0 = Math.round(((cx * W + t * 3) % (W + 40)) - 20); ctx.fillRect(x0, cy, w, 3); ctx.fillRect(x0 + 3, cy - 2, w - 8, 2); }
-    for (let x = 0; x < W; x++) {
-      const y = Math.round(Math.sin(x * .16 + t * 2) * 1.5 + Math.sin(x * .05 - t) * 1);
-      ctx.fillStyle = seaCol(0); ctx.fillRect(x, y, 1, 4 - y);
-      ctx.fillStyle = "#ffffff"; ctx.fillRect(x, y, 1, 1);
-    }
-  }
-  // Koordinatengitter wie auf Millimeterpapier
-  const g0 = Math.max(4, Math.floor(cam / 16) * 16), gA = clamp(.07 - Math.max(0, cam) / ZPX * .008, .035, .07);
-  for (let y = g0; y < cam + H; y += 16) { ctx.fillStyle = `rgba(255,255,255,${y % 80 === 0 ? gA * 1.8 : gA})`; ctx.fillRect(0, y, W, 1); }
-  if (cam + H > 0) for (let x = 0; x < W; x += 16) { ctx.fillStyle = `rgba(255,255,255,${x % 80 === 0 ? gA * 1.8 : gA})`; ctx.fillRect(x, Math.max(4, cam), 1, H); }
-  // Lichtstrahlen nahe der Oberfläche
-  if (cam < ZPX * .8) {
-    ctx.fillStyle = "rgba(255,255,255,.06)";
-    for (let i = 0; i < 5; i++) { const x0 = Math.round(i / 5 * W + Math.sin(t * .3 + i) * 8); for (let y = 0; y < 220; y += 2) ctx.fillRect(x0 + Math.round(y * .35), y, 6 + Math.round(y / 30), 2); }
-  }
-  // Funktionsgraphen
-  for (const g of GRAPHS) {
-    const by = yOf(g.vd); if (!vis(by, 30)) continue;
-    const a = clamp(.32 - g.vd * .04, .12, .32); ctx.fillStyle = `rgba(210,245,255,${a})`;
-    for (let x = 0; x < W; x += 2) { const v = g.f(x / W * 3 + g.x0); if (!isNaN(v)) ctx.fillRect(x, Math.round(by - v), 1, 1); }
-    ptext(g.l, 4, by - 22, `rgba(210,245,255,${a + .1})`);
-  }
-  // Meeresschnee
-  const dv = V.camY - V.lastCam;
-  ctx.fillStyle = `rgba(220,235,255,${clamp(.25 + cam / ZPX * .1, .25, .7)})`;
-  for (const p of SNOW) { p.y -= (dv / H) * p.z; p.y += .0001 * p.z; p.y = (p.y % 1 + 1) % 1; if (cam + p.y * H > 4) ctx.fillRect(Math.round(p.x * W), Math.round(cam + p.y * H), 1, 1); }
-  // Lebewesen
-  const span = W + 60;
-  const posX = c => (((c.x * span + t * c.sp) % span) + span) % span - 30;
-  for (const c of CRE) {
-    const y = Math.round(yOf(c.vd) + Math.sin(t * .8 + c.ph) * 3); if (!vis(y)) continue;
-    const x = Math.round(posX(c)), dir = c.sp >= 0 ? 0 : 1;
-    if (c.k === "fish") for (let i = 0; i < c.n; i++) ctx.drawImage(FISH[c.c][dir], x + (i % 3) * 15 * (dir ? 1 : -1), y + ((i / 3) | 0) * 9 + (i % 2) * 4 + Math.round(Math.sin(t * 3 + i)));
-    else if (c.k === "jelly") ctx.drawImage(JELLY[Math.floor(t * 2 + c.ph) % 2], x, y - Math.round((t * 4 + c.ph * 20) % 40));
-    else if (c.k === "eel") ctx.drawImage(EEL[dir], x, y);
-    else if (c.k === "naut") ctx.drawImage(NAUTILUS, x, y);
-  }
-  // Mandelbrot-Riff im Graben
-  const my = yOf(4.45); if (vis(my, 80)) ctx.drawImage(MANDEL, Math.round(W / 2 - 48 + Math.sin(t * .2) * 6), my - 32);
-  // Meeresgrund aus den Ziffern von π
-  const by = yOf(5);
-  if (vis(by, 60)) {
-    for (let row = 0; row < 3; row++) for (let i = 0; i * 9 < W + 9; i++) {
-      const x = i * 9 - (row % 2) * 4, y = by + 6 + row * 9;
-      ctx.fillStyle = row ? "#1f1a12" : "#2e2618"; ctx.fillRect(x, y, 8, 8);
-      ptext(PI_DIGITS[(i + row * 37) % PI_DIGITS.length], x + 2, y + 2, row ? "#4a3e28" : "#6b5a3a");
-    }
-    for (let i = 0; i < 4; i++) ctx.drawImage(i % 2 ? SIERP_S : SIERP, Math.round(W * (.08 + i * .26)), by + 6 - (i % 2 ? 16 : 32));
-    ctx.fillStyle = "#3fae6a";
-    for (let k = 0; k < 7; k++) { const x0 = Math.round(W * (.05 + k * .14)); for (let j = 0; j < 18; j++) ctx.fillRect(x0 + Math.round(Math.sin(j * .4 + t * 1.5 + k) * 2), by + 5 - j, 1, 1); }
-  }
-  // Blasen (manche mit Ziffern)
-  for (const b of V.bubbles) {
-    const x = Math.round(b.x), y = Math.round(b.y);
-    if (b.d) { ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(x - 1, y - 1, 5, 7); ptext(b.d, x, y, "rgba(255,255,255,.8)"); }
-    else { ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.fillRect(x, y, b.s, b.s); }
-  }
-  // Taucher: die anderen (im Rennen) und du als π
-  const cx = myX(), capY = Math.min(Math.round(yOf(V.vd) + Math.sin(t * 1.3) * 1.5), by - 3);
-  if (RACE && RACE.phase !== "lobby") for (const p of RACE.players) if (!p.me) {
-    const x = laneX(p.lane), y = Math.min(Math.round(yOf(p.vd) + Math.sin(t * 1.3 + p.lane) * 1.5), by - 3);
-    if (vis(y, 20)) { ctx.drawImage(p.spr, x - 9, y - 9); ptext(p.name.slice(0, 7), x, y - 16, "rgba(255,255,255,.8)", 1, "center"); }
-  }
-  drawPi(cx, capY, t);
-  if (RACE && RACE.phase !== "lobby") ptext("DU", cx, capY - 16, "#ffd166", 1, "center");
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-
-  // Dunkelheit mit Scheinwerfer
-  const vTop = cam / ZPX, dark = clamp((vTop + .4 - 1.1) / 2.2, 0, .9);
-  if (dark > 0) {
-    dctx.globalCompositeOperation = "source-over"; dctx.clearRect(0, 0, W, H);
-    dctx.fillStyle = `rgba(0,2,10,${dark})`; dctx.fillRect(0, 0, W, H);
-    dctx.globalCompositeOperation = "destination-out";
-    const sx = cx + sh, sy = capY - cam;
-    let g = dctx.createRadialGradient(sx, sy, 6, sx, sy, 60); g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)");
-    dctx.fillStyle = g; dctx.beginPath(); dctx.arc(sx, sy, 60, 0, 7); dctx.fill();
-    g = dctx.createRadialGradient(sx, sy + 55, 4, sx, sy + 55, 70); g.addColorStop(0, "rgba(0,0,0,.85)"); g.addColorStop(1, "rgba(0,0,0,0)");
-    dctx.fillStyle = g; dctx.beginPath(); dctx.moveTo(sx - 6, sy + 6); dctx.lineTo(sx - 75, sy + 140); dctx.lineTo(sx + 75, sy + 140); dctx.lineTo(sx + 6, sy + 6); dctx.fill();
-    ctx.drawImage(dk, 0, 0);
-  }
-  // Leuchten über der Dunkelheit
-  ctx.translate(sh, -cam); ctx.globalCompositeOperation = "lighter";
-  for (const c of CRE) {
-    if (c.vd < 1.5 || (c.k !== "jelly" && c.k !== "eel")) continue;
-    const y = Math.round(yOf(c.vd) + Math.sin(t * .8 + c.ph) * 3); if (!vis(y)) continue;
-    const x = Math.round(posX(c));
-    if (c.k === "jelly") { ctx.globalAlpha = .55 * dark + .1; ctx.drawImage(JELLY[Math.floor(t * 2 + c.ph) % 2], x, y - Math.round((t * 4 + c.ph * 20) % 40)); }
-    else { ctx.globalAlpha = .7 * dark + .1; ctx.drawImage(EEL[c.sp >= 0 ? 0 : 1], x, y); }
-  }
-  if (vis(my, 80)) { ctx.globalAlpha = clamp(dark, .3, .9); ctx.drawImage(MANDEL, Math.round(W / 2 - 48 + Math.sin(t * .2) * 6), my - 32); }
-  for (const p of V.bursts) { ctx.globalAlpha = clamp(p.life, 0, 1); ctx.fillStyle = p.col; ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); }
-  ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
-  drawWorldUI(cam);
-  for (const r of V.rings) { ctx.strokeStyle = `rgba(127,247,225,${clamp(1 - r.r / 220, 0, .8)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, capY, r.r, 0, 7); ctx.stroke(); }
-  for (const f of V.floats) { ctx.globalAlpha = clamp(f.life, 0, 1); ptext(f.text, f.x + 1, f.y + 1, "rgba(0,0,0,.6)", f.sc); ptext(f.text, f.x, f.y, f.color, f.sc); }
-  ctx.globalAlpha = 1; ctx.setTransform(1, 0, 0, 1, 0, 0);
-  // Bildschirmeffekte
-  if (V.red > 0) { ctx.fillStyle = `rgba(255,40,40,${V.red * .25})`; ctx.fillRect(0, 0, W, H); }
-  if (V.gold > 0) { ctx.fillStyle = `rgba(255,211,77,${V.gold * .22})`; ctx.fillRect(0, 0, W, H); }
-  if (S && mode === "play" && S.o2 < 10) {
-    const a = (.35 + Math.sin(t * 8) * .15) * (1 - S.o2 / 10); ctx.fillStyle = `rgba(255,0,0,${a})`;
-    ctx.fillRect(0, 0, W, 3); ctx.fillRect(0, H - 3, W, 3); ctx.fillRect(0, 0, 3, H); ctx.fillRect(W - 3, 0, 3, H);
-  }
-}
-
-/* Massstab rechts, Zonengrenzen, Antwort-Marken links */
-function drawPi(x, y, t) {
-  const kick = V.vdT - V.vd > .01 ? Math.floor(t * 8) % 2 : 0;
-  ctx.drawImage(PI_SPRITE, x - 8, y - 8);
-  if (kick) { ctx.fillStyle = "#06d6a0"; ctx.fillRect(x - 7, y + 6, 4, 1); ctx.fillRect(x + 2, y + 6, 4, 1); }
-  const ex = Math.round(V.eye);
-  if ((t % 4.2) < .12) { ctx.fillStyle = "#1d3557"; ctx.fillRect(x - 6, y - 5, 3, 2); ctx.fillRect(x + 2, y - 5, 3, 2); }
-  else if (ex) { ctx.fillStyle = "#8ecae6"; ctx.fillRect(x - 5, y - 5, 1, 1); ctx.fillRect(x + 3, y - 5, 1, 1); ctx.fillStyle = "#14213d"; ctx.fillRect(x - 5 + ex, y - 5, 1, 1); ctx.fillRect(x + 3 + ex, y - 5, 1, 1); }
-  if (S && S.o2 < 10 && mode === "play") { ctx.fillStyle = "#14213d"; ctx.fillRect(x - 1, y - 1, 3, 2); }
-  // Schnorchel
-  ctx.fillStyle = "#ef476f"; ctx.fillRect(x + 8, y - 12, 1, 7); ctx.fillRect(x + 7, y - 12, 2, 1);
-}
-function drawWorldUI(cam) {
-  const v0 = Math.max(0, Math.floor(cam / ZPX * 10) / 10), v1 = (cam + H) / ZPX;
-  for (let v = v0; v <= Math.min(5, v1); v = Math.round((v + .1) * 10) / 10) {
-    const y = Math.round(yOf(v)), major = Math.abs(v - Math.round(v)) < .001;
-    ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fillRect(W - (major ? 8 : 4), y, major ? 8 : 4, 1);
-    ptext(meters(metersAt(v)).replace(" ", ""), W - 10, y - 2, "rgba(255,255,255,.65)", 1, "right");
-    if (major && v > 0 && v < 5) {
-      ctx.fillStyle = "rgba(255,255,255,.3)"; for (let x = 0; x < W - 40; x += 4) ctx.fillRect(x, y, 2, 1);
-      ptext(TIERS[v].name, 3, y - 7, "rgba(255,255,255,.75)");
-    }
-  }
-  if (RACE && RACE.phase !== "lobby") for (const p of RACE.players) if (!p.me) {
-    const y = yOf(p.vd), x = laneX(p.lane);
-    if (y < cam + 4) { ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.fillRect(x - 1, cam + 2, 3, 1); ctx.fillRect(x, cam + 1, 1, 1); ptext(meters(Math.round(p.m)).replace(" ", ""), x, cam + 5, "rgba(255,255,255,.7)", 1, "center"); }
-    else if (y > cam + H - 4) { ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.fillRect(x - 1, cam + H - 3, 3, 1); ctx.fillRect(x, cam + H - 2, 1, 1); ptext(meters(Math.round(p.m)).replace(" ", ""), x, cam + H - 10, "rgba(255,255,255,.7)", 1, "center"); }
-  }
-  if (!S) return;
-  for (const a of S.answers) {
-    const y = Math.round(yOf(a.vd)); if (y < cam - 10 || y > cam + H + 10) continue;
-    const t = a.label.length > 14 ? a.label.slice(0, 13) + "." : a.label, w = textW(t) + 4;
-    ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(0, y, 3, 1);
-    ctx.fillStyle = TCOL[a.z]; ctx.fillRect(3, y - 4, w, 9);
-    ptext(t, 5, y - 2, "#04122b");
-  }
-}
-function drawGlowUI() {}
 
 /* ================================================================
    Allgemeinwissen: Listen von «bekannt» bis «exotisch» geordnet.
@@ -1184,568 +745,696 @@ const ALBUM = (() => {
 const albumFact = key => (ALBUM.find(a => a.key === key) || {}).fact || "";
 
 /* ================================================================
-   Spiellogik
+   Blitz-Fragen: Gleichungen, Kopfrechnen und Mathe-Wissen
+   Genau eine Lösung – hier zählt das Tempo.
    ================================================================ */
-const O2MAX = 60;
-function startRun(kind) {
-  $("#board").hidden = true;
+const ri = (r, a, b) => a + Math.floor(r() * (b - a + 1));
+const M = n => n < 0 ? "−" + (-n) : String(n);
+const pts$ = n => Math.round(n).toLocaleString("de-CH");
+function poly(terms) {
+  let s = "";
+  for (const [c, v] of terms) {
+    if (!c) continue;
+    const a = Math.abs(c), body = (a === 1 && v ? "" : a) + v;
+    s += s ? (c < 0 ? " − " : " + ") + body : (c < 0 ? "−" : "") + body;
+  }
+  return s || "0";
+}
+const lin = (a, b) => poly([[a, "x"], [b, ""]]);
+
+function makeEquation(r, lvl) {
+  const types = lvl === 1 ? [0, 0, 1, 2, 6] : [0, 2, 3, 3, 4, 4, 5, 6, 7];
+  const t = types[Math.floor(r() * types.length)];
+  let x = ri(r, lvl === 1 ? 1 : -9, 12); if (x === 0) x = 4;
+  let eq, sub = "Gib x ein.", ans = [x], pre = "Löse";
+  if (t === 0) { const a = ri(r, 2, 9), b = ri(r, -20, 20) || 7; eq = lin(a, b) + " = " + M(a * x + b); }
+  else if (t === 1) { const a = ri(r, 2, 6), k = ri(r, 1, 9), b = ri(r, 1, 15); x = a * k; ans = [x]; eq = "x/" + a + " + " + b + " = " + (k + b); }
+  else if (t === 2) { const a = ri(r, 2, 7), b = ri(r, 1, 9); eq = a + "(x − " + b + ") = " + M(a * (x - b)); }
+  else if (t === 3) { let a = ri(r, 2, 9), c = ri(r, 1, 8); if (a === c) a++; const b = ri(r, -15, 15), d = (a - c) * x + b; eq = lin(a, b) + " = " + lin(c, d); }
+  else if (t === 4) { const p = ri(r, -6, 9); let q = ri(r, -6, 9); if (q === p) q = p + 3; eq = poly([[1, "x²"], [-(p + q), "x"], [p * q, ""]]) + " = 0"; ans = [p, q]; sub = "Eine Lösung genügt."; }
+  else if (t === 5) { const b = r() < .6 ? 2 : 3; x = ri(r, 2, b === 2 ? 10 : 6); ans = [x]; eq = b + "ˣ = " + fmt(b ** x); }
+  else if (t === 6) { x = ri(r, 2, 15); ans = [x, -x]; eq = "x² = " + x * x; sub = "Eine Lösung genügt."; }
+  else { const y = ri(r, -5, 10); eq = "x + y = " + M(x + y) + " und x − y = " + M(x - y); pre = "Löse das System"; sub = "Wie gross ist x?"; }
+  return mkBlitz({ html: pre + " <span class=eq>" + eq + "</span>", sub, ans, lvl, tag: "Gleichung", neg: true });
+}
+function makeArithmetic(r, lvl) {
+  const t = ri(r, 0, lvl === 1 ? 2 : 4);
+  if (t === 0) { const a = ri(r, 12, 29), b = ri(r, 3, 9); return mkBlitz({ html: "Wie viel ist <span class=eq>" + a + " · " + b + "</span>?", ans: [a * b], lvl, tag: "Kopfrechnen" }); }
+  if (t === 1) { const p = [10, 20, 25, 50, 75][ri(r, 0, 4)], b = ri(r, 2, 24) * 20; return mkBlitz({ html: "Wie viel sind <span class=eq>" + p + " % von " + b + "</span>?", ans: [p * b / 100], lvl, tag: "Prozent" }); }
+  if (t === 2) { const k = ri(r, 11, 25); return mkBlitz({ html: "Wie viel ist <span class=eq>" + k + "²</span>?", ans: [k * k], lvl, tag: "Kopfrechnen" }); }
+  if (t === 3) { const g = ri(r, 2, 12), a = g * ri(r, 2, 9), b = g * ri(r, 2, 9), G = gcd(a, b); return mkBlitz({ html: "Was ist der <span class=eq>ggT(" + a + ", " + b + ")</span>?", sub: "grösster gemeinsamer Teiler", ans: [G], lvl, tag: "Teilbarkeit" }); }
+  const a = ri(r, 2, 12), b = ri(r, 3, 15); return mkBlitz({ html: "Was ist das <span class=eq>kgV(" + a + ", " + b + ")</span>?", sub: "kleinstes gemeinsames Vielfaches", ans: [a * b / gcd(a, b)], lvl, tag: "Teilbarkeit" });
+}
+/* Mathe-Wissen: Zahl (ans) oder Wort (text: "Hauptname|Alias|…") */
+const KNOW = [
+  { q: "Wie viele Kanten hat ein Würfel?", ans: [12], lvl: 1 },
+  { q: "Wie viele Ecken hat ein Oktaeder?", ans: [6], lvl: 2 },
+  { q: "Wie viele Flächen hat ein Dodekaeder?", ans: [12], lvl: 2, fact: "Dodeka heisst zwölf – zwölf regelmässige Fünfecke." },
+  { q: "Wie viele platonische Körper gibt es?", ans: [5], lvl: 2, fact: "Tetraeder, Würfel, Oktaeder, Dodekaeder, Ikosaeder – mehr geht nicht, das wusste schon Euklid." },
+  { q: "Wie gross ist die Winkelsumme im Fünfeck (in Grad)?", ans: [540], lvl: 2, sub: "(n − 2) · 180°" },
+  { q: "Wie gross ist die Winkelsumme im Viereck (in Grad)?", ans: [360], lvl: 1 },
+  { q: "Wie viele Diagonalen hat ein Sechseck?", ans: [9], lvl: 2, fact: "n-Eck: n(n − 3)/2 Diagonalen." },
+  { q: "Wie viele Primzahlen gibt es unter 20?", ans: [8], lvl: 1, fact: "2, 3, 5, 7, 11, 13, 17, 19." },
+  { q: "Wie viele Teiler hat 36?", ans: [9], lvl: 2, fact: "1, 2, 3, 4, 6, 9, 12, 18, 36 – Quadratzahlen haben immer ungerade viele Teiler." },
+  { q: "Was ist 0! (null Fakultät)?", ans: [1], lvl: 2, fact: "0! = 1, damit n! = n · (n − 1)! auch für n = 1 stimmt." },
+  { q: "Was ist 2¹⁰?", ans: [1024], lvl: 1 },
+  { q: "Was ist 5! ?", ans: [120], lvl: 1, fact: "5! = 120 – so viele Reihenfolgen gibt es für fünf Dinge." },
+  { q: "Was ist √169?", ans: [13], lvl: 1 },
+  { q: "Wie viele Nullen hat eine Milliarde?", ans: [9], lvl: 1 },
+  { q: "Wie heisst die nächste Fibonacci-Zahl: 8, 13, 21, …?", ans: [34], lvl: 1 },
+  { q: "Ecken − Kanten + Flächen = ? (bei jedem konvexen Polyeder)", ans: [2], lvl: 2, fact: "Eulers Polyedersatz: E − K + F = 2." },
+  { q: "Wie viel ist 1 + 2 + 3 + … + 100?", ans: [5050], lvl: 2, fact: "Der junge Gauss soll das in Sekunden gerechnet haben: 50 Paare mit Summe 101." },
+  { q: "Auf wie viele Arten kann man 2 aus 5 auswählen?", ans: [10], lvl: 2, sub: "5 tief 2" },
+  { q: "Was ist log₂(64)?", ans: [6], lvl: 2 },
+  { q: "Was ist log₁₀(1000)?", ans: [3], lvl: 1 },
+  { q: "Was ist i², wenn i die imaginäre Einheit ist?", ans: [-1], lvl: 2, neg: true },
+  { q: "Was ist sin(90°)?", ans: [1], lvl: 2 },
+  { q: "Was ist cos(180°)?", ans: [-1], lvl: 2, neg: true },
+  { q: "Welche Steigung hat x³ an der Stelle x = 2?", ans: [12], lvl: 2, sub: "f′(x) = 3x²" },
+  { q: "Wie viel ist das Integral von 2x von 0 bis 3?", ans: [9], lvl: 2 },
+  { q: "Was ist die kleinste Primzahl über 100?", ans: [101], lvl: 1 },
+  { q: "Wie viele Grad hat ein Innenwinkel im regelmässigen Sechseck?", ans: [120], lvl: 2 },
+  { q: "Wie heisst ein Vieleck mit acht Ecken?", text: "Achteck|Oktagon", lvl: 1 },
+  { q: "Wie heisst die längste Seite eines rechtwinkligen Dreiecks?", text: "Hypotenuse", lvl: 1 },
+  { q: "Wie heisst das Ergebnis einer Division?", text: "Quotient", lvl: 1 },
+  { q: "Wie heisst das Ergebnis einer Multiplikation?", text: "Produkt", lvl: 1 },
+  { q: "Welcher Körper besteht aus 20 gleichseitigen Dreiecken?", text: "Ikosaeder", lvl: 2 },
+  { q: "Wer zeigte mit 19 Jahren, dass das 17-Eck konstruierbar ist?", text: "Gauss|Gauß|Carl Friedrich Gauss", lvl: 2 },
+  { q: "Nach welchem Basler Mathematiker ist die Zahl e benannt?", text: "Euler|Leonhard Euler", lvl: 1, fact: "Leonhard Euler, 1707 in Basel geboren – einer der produktivsten Mathematiker aller Zeiten." },
+  { q: "Wie heisst das Verhältnis 1,618…?", text: "Goldener Schnitt|Goldene Zahl|Phi", lvl: 2 },
+  { q: "Wie heisst ein Viereck mit genau einem Paar paralleler Seiten?", text: "Trapez", lvl: 1 },
+  { q: "Wie heisst der Graph einer quadratischen Funktion?", text: "Parabel", lvl: 1 },
+  { q: "Wie heisst die Umkehrfunktion der Exponentialfunktion?", text: "Logarithmus|ln|Logarithmusfunktion|natürlicher Logarithmus", lvl: 2 },
+  { q: "Wie heisst eine Zahl, die gleich der Summe ihrer echten Teiler ist (wie 6 oder 28)?", text: "vollkommene Zahl|vollkommen|perfekte Zahl|perfekt", lvl: 2 },
+  { q: "Welcher Satz sagt a² + b² = c²?", text: "Pythagoras|Satz des Pythagoras", lvl: 1 },
+  { q: "Wie heisst die Kreiszahl mit griechischem Buchstaben?", text: "Pi", lvl: 1 },
+  { q: "Wie nennt man ein Dreieck mit drei gleich langen Seiten?", text: "gleichseitig|gleichseitiges Dreieck", lvl: 1 },
+  { q: "Wie nennt man eine Zahl, die nur durch 1 und sich selbst teilbar ist?", text: "Primzahl|prim", lvl: 1 },
+  { q: "Wie heisst die Menge aller Punkte, die von einem Punkt gleich weit entfernt sind (in der Ebene)?", text: "Kreis|Kreislinie", lvl: 2 },
+];
+function mkBlitz(s) {
+  const items = s.text ? [{ label: s.text.split("|")[0], al: s.text.split("|").map(norm) }] : null;
+  return { kind: "blitz", html: s.html || esc(s.q), plain: s.q || "", sub: s.sub || "", lvl: s.lvl || 1, tag: s.tag || "Wissen",
+    textInput: !!items, neg: !!s.neg, fact: s.fact || "",
+    solution: items ? items[0].label : s.ans.map(M).join(" oder "),
+    check(raw) {
+      if (items) return matchText(raw, items) === 0 ? { ok: true, key: "b", label: items[0].label } : { ok: false, label: raw.trim() };
+      const t = String(raw).trim().replace(/^[a-z]\s*=\s*/i, "");
+      if (/^[a-zäöü\s]+$/i.test(t)) throw new Error("Hier ist eine Zahl gesucht.");
+      const r = evaluate(t);
+      return s.ans.includes(r.n) ? { ok: true, key: "b", label: M(r.n) } : { ok: false, label: M(r.n) };
+    },
+    botLabel() { return items ? items[0].label : M(s.ans[0]); } };
+}
+function makeBlitz(r, lvl, used) {
+  const u = r();
+  if (u < .5) return makeEquation(r, lvl);
+  if (u < .65) return makeArithmetic(r, lvl);
+  let pool = KNOW.filter(k => !used.has(k) && k.lvl <= lvl + (lvl === 1 ? 0 : 1));
+  if (!pool.length) return makeEquation(r, lvl);
+  const k = pool[Math.floor(r() * pool.length)]; used.add(k);
+  return mkBlitz(Object.assign({ tag: "Wissen" }, k));
+}
+
+/* ================================================================
+   Spielaufbau
+   ================================================================ */
+const ROUND_TIME = 25;
+const COLORS = ["#ff5a1f", "#7aa2ff", "#5fd3a8", "#e6c35c", "#d58cff", "#ff8fa3"];
+const BOT_NAMES = ["Lena", "Noah", "Mia", "Luca", "Elin", "Leon", "Sofia", "Nico", "Alina", "Jan", "Emma", "Levin", "Zahlenhai", "PrimFee", "mathe_max", "EulerFan", "x_squared", "NullDivision", "Gauss99", "Sinuskurve", "Wurzelzwerg", "Bruchpilot", "Kommafehler", "QED_Quinn", "tim_rechnet", "Ylvi", "Matteo", "Aurelia", "Flurin", "Seraina", "Gian", "Noemi"];
+const LIGA = [[0, "Punkt"], [100, "Strecke"], [250, "Dreieck"], [500, "Tetraeder"], [800, "Hyperwürfel"], [1200, "Unendlich"], [2000, "Mathillion"]];
+const ligaOf = tp => { let i = 0; LIGA.forEach((l, k) => { if (tp >= l[0]) i = k; }); return i; };
+const RARITY = p => p < .35 ? "häufig" : p < .65 ? "eher selten" : p < .85 ? "selten" : p < .97 ? "sehr selten" : "extrem selten";
+const seltenPts = p => Math.round(50 + 950 * Math.pow(p, 1.5));
+const blitzPts = left => Math.round(100 + 600 * clamp(left / ROUND_TIME, 0, 1));
+
+function buildRounds(seed, n, nBlitz) {
+  const r = rng(seed + "|runden"), used = new Set(), know = new Set(), blitzAt = new Set();
+  while (blitzAt.size < nBlitz) blitzAt.add(1 + Math.floor(r() * (n - 1)));
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const lvl = i < n * .45 ? 1 : 2;
+    if (blitzAt.has(i)) { out.push(makeBlitz(r, lvl, know)); continue; }
+    let pool = QUESTIONS.filter(q => !used.has(q) && q.lvl === lvl);
+    // nicht zweimal dieselbe Sorte hintereinander
+    const prev = out[out.length - 1], other = pool.filter(q => !prev || q.kind !== prev.kind);
+    if (other.length && r() < .7) pool = other;
+    if (!pool.length) pool = QUESTIONS.filter(q => !used.has(q));
+    const q = pool[Math.floor(r() * pool.length)]; used.add(q); out.push(q);
+  }
+  return out;
+}
+/* Wie würde jemand mit Können «skill» antworten? */
+function botPick(Q, skill, u = Math.random()) {
+  const k = 2.4 - 1.6 * skill, idx = Math.min(Q.size - 1, Math.floor(Q.size * Math.pow(u, k)));
+  return Q.check(Q.sampleRaw(idx));
+}
+
+let G = null;          // laufendes Spiel
+const V = { t: 0, rt: 0, O: { cx: 0, cy: 0, R: 100 }, pulses: [], crowd: [], ambient: [] };
+
+function newGame(mode) {
   const key = dayKey(new Date());
-  const official = kind === "daily" && !db.daily[key];
-  const seed = kind === "daily" ? "d" + key : "f" + Date.now() + Math.random();
-  RACE = null; document.body.classList.remove("racing"); $("#board").hidden = true; $("#reveal").hidden = true; $("#form").hidden = false;
-  S = { kind, official, key, seed, zone: 0, o2: 60, mile: 0, combo: 0, answers: [], crystals: [], gems: [], missed: [], newAlbum: [], hint: 0, beat: 0, time: 0, qn: 0, recent: [], rr: rng(seed + "|fragen") };
-  V.vd = -.03; V.vdT = .02; V.camY = -H * .5;
-  SFX.splash(); burst(W / 2, 0, "rgba(255,255,255,.9)", 40);
-  show(null); $("#hud").hidden = false; mode = "play";
-  banner("Abtauchen!", TIERS[0].name, "Jede Antwort – neue Frage");
-  nextQuestion();
-}
-function pickQuestion() {
-  const z = S.zone, hard = z >= 2 && S.rr() < (z === 2 ? .3 : .5);
-  let pool = QUESTIONS.filter(q => !S.recent.includes(q) && (hard ? q.lvl === 2 : q.lvl === 1));
-  if (!pool.length) pool = QUESTIONS.filter(q => !S.recent.includes(q));
-  // abwechseln: nicht zweimal hintereinander dieselbe Sorte, wenn möglich
-  const last = S.Q && S.Q.kind, other = pool.filter(q => q.kind !== last);
-  if (other.length && S.rr() < .7) pool = other;
-  return pool[Math.floor(S.rr() * pool.length)];
-}
-function nextQuestion() {
-  S.qn++; S.Q = pickQuestion(); S.recent.push(S.Q); if (S.recent.length > 16) S.recent.shift();
-  S.hint = 0; S.gem = S.Q.pickGem(S.seed + "|" + S.qn);
-  const inp = $("#inp"); inp.value = ""; $("#pv").textContent = "";
-  inp.placeholder = S.Q.kind === "num" ? "Zahl oder Term, z. B. 2^10" : "Antwort eintippen";
-  if (TOUCH) {
-    const num = S.Q.kind === "num";
-    $("#keypad").hidden = !num; inp.readOnly = num; inp.setAttribute("inputmode", num ? "none" : "text");
-    $("#form .go").hidden = num;
+  const race = mode === "race";
+  const seed = race ? "r" + Date.now() + Math.random() : "d" + key;
+  const me = { name: "Du", me: true, col: COLORS[0], total: 0, shown: 0, hist: [], rating: db.rating };
+  const players = [me];
+  if (race) {
+    const names = BOT_NAMES.slice().sort(() => Math.random() - .5), base = clamp(.42 + db.rating / 2500, .42, .9);
+    for (let i = 0; i < 5; i++) players.push({ name: names[i], col: COLORS[i + 1], total: 0, shown: 0, hist: [],
+      skill: clamp(base + (Math.random() - .5) * .3, .3, .95), rating: Math.max(0, Math.round(db.rating + (Math.random() - .5) * 260)) });
   }
-  renderCard(true);
-}
-function renderCard(enter) {
-  const Q = S.Q;
-  $("#qzone").textContent = `Zone ${S.zone + 1}/5 · ${TIERS[S.zone].name} · Frage ${S.qn}`;
-  $("#qcount").textContent = `${Q.size} Lösungen`;
-  $("#qtext").textContent = Q.q;
-  $("#qsub").textContent = Q.sub;
-  const h = $("#qhint"); h.hidden = !S.hint || !S.gem;
-  if (S.gem) {
-    const s = S.gem.raw, letters = s.replace(/[^A-Za-zÄÖÜäöüß]/g, "");
-    h.textContent = Q.kind === "num"
-      ? "📡 Die Mathillion hat " + s.length + (s.length === 1 ? " Stelle" : " Stellen") + (S.hint > 1 ? ", beginnt mit " + s[0] : "") + (S.hint > 2 ? ", Quersumme " + dsum(+s) : "") + "."
-      : "📡 Die Mathillion hat " + letters.length + " Buchstaben" + (S.hint > 1 ? ", beginnt mit «" + s[0] + "»" : "") + (S.hint > 2 ? ", endet auf «" + s.slice(-1) + "»" : "") + ".";
-  }
-  $("#qused").innerHTML = S.gem ? `<span class="t4">💎 Hier versteckt sich eine Mathillion</span>` : "";
-  $("#sonar").disabled = !S.gem || S.hint >= 3;
-  if (enter) { const c = $("#qcard"); c.classList.remove("enter"); void c.offsetWidth; c.classList.add("enter"); }
-  hud();
-}
-function hud() {
-  $("#depth").textContent = meters(metersAt(clamp(V.vdT, 0, 5)));
-  const f = clamp(S.o2 / O2MAX, 0, 1); $("#o2fill").style.width = f * 100 + "%"; $("#o2txt").textContent = "O₂ " + Math.ceil(Math.max(0, S.o2)) + " s";
-  $("#o2").classList.toggle("low", S.o2 < 10);
-  $("#gems").textContent = "💎 " + S.gems.length;
-  const cm = comboMul(), cb = $("#combo"); cb.hidden = cm <= 1; cb.textContent = "Kombo ×" + cm.toFixed(2).replace(/\.?0+$/, "");
-}
-const comboMul = () => 1 + .15 * Math.min(4, S ? S.combo : 0);
-function tickGame(dt) {
-  S.time += dt;
-  S.o2 -= dt * (1 + .1 * S.zone);
-  if (S.o2 < 10) { S.beat -= dt; if (S.beat <= 0) { S.beat = .5 + S.o2 / 12; SFX.beat(); } }
-  if (Math.floor(S.time * 4) !== Math.floor((S.time - dt) * 4)) hud();
-  if (S.o2 <= 0) { S.o2 = 0; endRun("o2"); }
-}
-
-let toastT = 0;
-function toast(html, cls = "") { const t = $("#toast"); t.innerHTML = html; t.className = "show " + cls; clearTimeout(toastT); toastT = setTimeout(() => t.className = "", 3400); }
-function shakeForm() { const f = $("#form"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); }
-
-function answer(raw) {
-  if (mode === "race") return raceAnswer(raw);
-  if (mode !== "play" || !raw.trim()) return;
-  const Q = S.Q; let res;
-  try { res = Q.check(raw); } catch (e) { shakeForm(); return toast(Q.kind === "num" ? "Hier ist eine Zahl gefragt. " + esc(e.message) : esc(e.message), "bad"); }
-  const gem = S.gem, missedGem = () => { if (gem) S.missed.push({ gem, q: Q.q }); };
-  const reveal = gem ? `<br><small>💎 Die Mathillion wäre <b>${esc(gem.label)}</b> gewesen.</small>` : "";
-  if (!res.ok) {
-    S.o2 -= 4; S.combo = 0; SFX.bad(); V.shake = 1; V.red = 1; shakeForm();
-    float("-4 s", "#ff8080", 22); missedGem();
-    toast(`✗ <b>${esc(res.label)}</b> passt nicht${res.why ? ": " + esc(res.why) : ""}. <b>−4 s</b><br><small>Tief gesunken wäre z. B. <b>${esc(Q.rareExample(S.rr()))}</b>.${gem ? ` 💎 Mathillion: <b>${esc(gem.label)}</b>` : ""}</small>`, "bad");
-    nextQuestion(); return;
-  }
-  const p = res.p, z = zoneOf(p), isGem = !!gem && res.key === gem.key;
-  if (p >= .65) S.combo++; else S.combo = 0;
-  let gain = (.06 + .3 * Math.pow(p, 2.2)) * comboMul();
-  let o2 = 4 + 6 * p;
-  if (isGem) {
-    gain += .4; o2 = O2MAX; S.gems.push(gem.key);
-    if (!db.album[gem.key]) { db.album[gem.key] = dayKey(new Date()); S.newAlbum.push(gem.key); save(); }
-    SFX.gem(); V.gold = 1; burst(W / 2, yOf(V.vd), "rgba(255,220,110,1)", 70);
-  } else { SFX.good(p, S.combo); missedGem(); }
-  S.o2 = Math.min(O2MAX, S.o2 + o2);
-  const from = V.vdT, zoneBefore = S.zone;
-  let to = from + gain;
-  if (Math.floor(to) > zoneBefore + 1) to = zoneBefore + 1 + Math.min(.3, to - zoneBefore - 1);
-  V.vdT = Math.min(5, to);
-  S.answers.push({ label: res.label, p, z, vd: V.vdT, q: Q.q, gem: isGem });
-  const dm = metersAt(Math.min(5, V.vdT)) - metersAt(from);
-  float(`+${meters(dm)}`, isGem ? "#ffd34d" : "#bff8ff", isGem ? 30 : 20 + p * 10);
-  float(`+${Math.round(o2)} s O2`, "#7ff7e1", 14, 4);
-  toast(isGem ? `💎 <b>Mathillion!</b> ${esc(gem.label)} – ${esc(gem.fact)}`
-    : `<span class="chip ${TIERS[z].cls}">${TIERS[z].name}</span> <b>${esc(res.label)}</b> · seltener als ${Math.min(99, Math.round(p * 100))} %${S.combo > 1 ? ` · Kombo ${S.combo}` : ""}${reveal}`, isGem ? "good" : "");
-  if (S.combo > 1) { const c = $("#combo"); c.classList.remove("pulse"); void c.offsetWidth; c.classList.add("pulse"); }
-  if (V.vdT >= 5) { mode = "sinking"; hud(); setTimeout(() => endRun("ground"), 2200); return; }
-  const mNow = metersAt(Math.min(5, V.vdT)), mile = Math.floor(mNow / 1000);
-  if (mile > S.mile && Math.floor(V.vdT) === zoneBefore) { S.mile = mile; S.o2 = Math.min(O2MAX, S.o2 + 5); SFX.zone(); banner("Meilenstein", meters(mile * 1000), "+5 s Sauerstoff"); }
-  else if (mile > S.mile) S.mile = mile;
-  if (Math.floor(V.vdT) > zoneBefore) {
-    S.zone = Math.floor(V.vdT); S.o2 = Math.min(O2MAX, S.o2 + 10); SFX.zone();
-    banner("Neue Zone", TIERS[S.zone].name, `ab ${meters(TIERS[S.zone].lo)} · +10 s Sauerstoff`);
-  }
-  nextQuestion();
-}
-function sonar() {
-  if (mode !== "play" || !S.gem || S.hint >= 3) return;
-  S.o2 -= 6; S.hint++; SFX.sonar(); V.rings.push({ r: 10 }); renderCard(false); float("-6 s", "#ff8080", 18);
-}
-function skipTask() {
-  if (mode !== "play") return;
-  S.o2 -= 5; S.combo = 0; SFX.click();
-  if (S.gem) S.missed.push({ gem: S.gem, q: S.Q.q });
-  toast(`Übersprungen. <b>−5 s</b>${S.gem ? `<br><small>💎 Die Mathillion wäre <b>${esc(S.gem.label)}</b> gewesen.</small>` : ""}`);
-  nextQuestion();
-}
-function banner(a, b, c) { $("#b1").textContent = a; $("#b2").textContent = b; $("#b3").textContent = c; const el = $("#banner"); el.classList.remove("show"); void el.offsetWidth; el.classList.add("show"); }
-
-function endRun(why) {
-  if (!S || mode === "over") return;
-  mode = "over"; $("#hud").hidden = true;
-  const depth = metersAt(Math.min(5, V.vdT)), ground = why === "ground";
-  if (ground) { SFX.win(); V.gold = 1; burst(W / 2, yOf(5) - 30, "rgba(255,220,110,1)", 90); } else SFX.over();
-  db.runs++; db.answers += S.answers.length;
-  const newBest = depth > db.best; if (newBest) db.best = depth;
-  const rarest = S.answers.slice().sort((a, b) => b.p - a.p)[0];
-  if (rarest && (!db.deepestAns || rarest.p > db.deepestAns.p)) db.deepestAns = { label: rarest.label, p: rarest.p, q: rarest.q };
-  if (S.official) db.daily[S.key] = { depth, gems: S.gems.length, ground, zones: Math.min(5, Math.floor(V.vdT) + (ground ? 0 : 1)) };
-  save();
-  const share = S.kind === "daily" ? shareText(depth, ground) : "";
-  const missed = S.missed.slice(-3).reverse();
-  const reason = ground ? "Du hast den Meeresgrund erreicht!" : why === "quit" ? "Du bist aufgetaucht." : "Der Sauerstoff ist alle.";
-  $("#overbody").innerHTML = `
-    <div class="muted">${reason}</div>
-    <div class="huge">${meters(depth)}</div>
-    ${newBest ? `<div class="newbest">Neuer Rekord!</div>` : `<div class="muted">Rekord: ${meters(db.best)}</div>`}
-    <div class="kv"><div><b>${S.answers.length}</b>richtig</div><div><b>${S.gems.length}</b>💎 gefunden</div><div><b>${rarest ? esc(rarest.label) : "–"}</b>seltenste</div></div>
-    ${S.gems.map(k => { const a = ALBUM.find(x => x.key === k) || { label: k.slice(2), fact: "" }; return `<div class="gemcard"><span class="tag">${S.newAlbum.includes(k) ? "NEU im Album" : "im Album"}</span><b>💎 ${esc(a.label)}</b><br>${esc(a.fact)}</div>`; }).join("")}
-    ${missed.length ? `<h3>Verpasste Mathillions</h3>` + missed.map(m => `<div class="gemcard miss"><b>${esc(m.gem.label)}</b> <span class="muted">(${esc(m.q.replace(/^Nenne /, "").replace(/\.$/, ""))})</span><br>${esc(m.gem.fact)}</div>`).join("") : ""}
-    ${rarest ? `<p class="muted">Am seltensten war <b>${esc(rarest.label)}</b> – seltener als ${Math.min(99, Math.round(rarest.p * 100))} % aller richtigen Antworten.</p>` : ""}
-    ${share ? `<pre class="share">${esc(share)}</pre>` : ""}
-    ${S.kind === "daily" && !S.official ? `<p class="muted">Der heutige Tagestauchgang war schon gewertet – das hier war ein Übungstauchgang.</p>` : ""}
-    <div class="btnrow">${share ? `<button class="big big--alt" id="b-share">Teilen</button>` : ""}<button class="big" id="b-again">Nochmal tauchen</button></div>
-    <div class="btnrow"><button class="ghost" id="b-menu">Zum Menü</button></div>`;
-  setTimeout(() => show("over"), ground ? 1600 : 900);
-  $("#b-share")?.addEventListener("click", async e => { try { if (navigator.share && TOUCH) await navigator.share({ text: share }); else { await navigator.clipboard.writeText(share); e.target.textContent = "Kopiert ✓"; } } catch {} });
-  $("#b-again").addEventListener("click", () => startRun("free"));
-  $("#b-menu").addEventListener("click", toTitle);
-}
-function shareText(depth, ground) {
-  const zones = Math.min(5, Math.floor(V.vdT) + (ground ? 0 : 1));
-  return `Mathillion Nr. ${dayNo(new Date())} 🤿 ${meters(depth)}${ground ? " – Grund erreicht!" : ""}\n${TIERS.slice(0, zones).map(t => t.emo).join("")}${S.gems.length ? " 💎×" + S.gems.length : ""} · ${S.answers.length} richtig\n${location.origin}${location.pathname}`;
+  G = { mode, race, key, seed, official: !race && db.daily[key] == null, players, me,
+    rounds: buildRounds(seed, race ? 8 : 10, race ? 3 : 4), qi: -1, phase: "idle", left: 0, log: [] };
+  return G;
 }
 
 /* ================================================================
-   Tauchrennen – Mehrspieler gegen simulierte Mitspielende
-   Alle bekommen dieselbe Frage. Nach 20 s wird aufgedeckt.
-   Gleiche Antworten wie jemand anderes: nur halbe Tiefe.
+   Bildschirme
    ================================================================ */
-let RACE = null;
-const RACE_ROUNDS = 8, RACE_TIME = 20, REVEAL_TIME = 6;
-const BOT_NAMES = ["Lena", "Noah", "Mia", "Luca", "Elin", "Leon", "Sofia", "Nico", "Alina", "Jan", "Emma", "Levin", "Zahlenhai", "PrimFee", "mathe_max", "EulerFan", "x_squared", "NullDivision", "Gauss99", "Pirat", "Sinuskurve", "Wurzelzwerg", "Bruchpilot", "Kommafehler", "Lemmaknacker", "QED_Quinn", "tim_rechnet", "DeltaNoah", "Ylvi", "Matteo", "Aurelia", "Flurin", "Seraina", "Gian"];
-const BOT_CHARS = ["e", "φ", "Σ", "√", "∞", "Δ", "λ", "θ"];
-const LIGA = [[0, "Plankton", "🦐"], [100, "Seepferdchen", "🐴"], [250, "Delfin", "🐬"], [500, "Hai", "🦈"], [800, "Krake", "🐙"], [1200, "Pottwal", "🐋"], [2000, "Mathillion", "💎"]];
-const ligaOf = r => { let l = LIGA[0]; for (const x of LIGA) if (r >= x[0]) l = x; return l; };
-const nextLiga = r => LIGA.find(x => x[0] > r);
-const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-function mToVd(m) { m = clamp(m, 0, 11000); for (let i = 0; i < 5; i++) { const z = TIERS[i]; if (m <= z.hi) return i + (m - z.lo) / (z.hi - z.lo); } return 5; }
-const laneX = lane => Math.round(W * (lane + .5) / (RACE ? RACE.players.length : 1));
-const myX = () => RACE ? laneX(RACE.players[0].lane) : Math.round(W / 2);
-
-function startRace() {
-  cancelParty(); S = null; mode = "lobby"; $("#hud").hidden = true;
-  const rating = db.rating || 0, base = clamp(.42 + rating / 2500, .42, .9);
-  const names = shuffle(BOT_NAMES).slice(0, 5), chars = shuffle(BOT_CHARS).slice(0, 5);
-  const players = [{ name: "Du", me: true, char: "π", spr: PI_SPRITE, rating }];
-  names.forEach((n, i) => players.push({ name: n, me: false, char: chars[i], spr: CHAR_SPR[chars[i]], skill: clamp(base + (Math.random() - .5) * .4, .12, .95), rating: Math.max(0, Math.round(rating + (Math.random() - .5) * 260)) }));
-  const lanes = shuffle(players.map((_, i) => i));
-  players.forEach((p, i) => { p.lane = lanes[i]; p.m = 0; p.vd = -.03; p.vdT = .02; p.place = i; });
-  const seed = "r" + Date.now();
-  RACE = { players, round: 0, seed, rr: rng(seed), recent: [], phase: "lobby" };
-  V.vd = -.03; V.vdT = .02; V.camY = -H * .5;
-  // Lobby: Mitspielende kommen nach und nach dazu
-  const lig = ligaOf(rating);
-  $("#lobbybody").innerHTML = `<h2>⚔️ Tauchrennen</h2>
-    <p class="muted">Deine Liga: <b>${lig[2]} ${lig[1]}</b> · ${rating} TP</p>
-    <div class="lobby" id="lobbylist"></div>
-    <p class="searching" id="lobbystate">Suche Mitspielende <span class="dots"><i>.</i><i>.</i><i>.</i></span></p>
-    <div class="btnrow"><button class="ghost" id="lobbyquit">Abbrechen</button></div>`;
-  $("#lobbyquit").addEventListener("click", () => { clearTimeout(RACE.tm); toTitle(); });
-  show("lobby");
-  let i = 0;
-  const add = () => {
-    if (!RACE || RACE.phase !== "lobby") return;
-    const p = players[i], l = ligaOf(p.rating);
-    $("#lobbylist").insertAdjacentHTML("beforeend", `<div class="lp ${p.me ? "me" : ""}"><span class="ch">${p.char}</span><b>${esc(p.name)}</b><span class="muted">${l[2]} ${p.rating} TP</span></div>`);
-    tone(500 + i * 90, .12, "triangle", .1);
-    i++;
-    if (i < players.length) RACE.tm = setTimeout(add, i === 1 ? 500 : 350 + Math.random() * 900);
-    else { $("#lobbystate").textContent = "Alle da – los geht’s!"; RACE.tm = setTimeout(raceBegin, 1100); }
-  };
-  RACE.tm = setTimeout(add, 250);
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.hidden = s.id !== "s-" + id);
+  $("#game").hidden = id !== null;
 }
-function raceBegin() {
-  show(null); $("#hud").hidden = false; $("#board").hidden = false; $("#combo").hidden = true; $("#qhint").hidden = true; document.body.classList.add("racing");
-  mode = "race"; SFX.splash(); burst(myX(), 0, "rgba(255,255,255,.9)", 40);
-  banner("Tauchrennen", `${RACE.players.length} Taucher`, `${RACE_ROUNDS} Fragen · je ${RACE_TIME} s · gleiche Antwort = halbe Tiefe`);
-  RACE.phase = "intro"; RACE.tm = setTimeout(raceRound, 2300);
-  renderBoard();
-}
-function pickRaceQ() {
-  const R = RACE, hard = R.round > 3 && R.rr() < .5;
-  let pool = QUESTIONS.filter(q => !R.recent.includes(q) && (hard ? q.lvl === 2 : q.lvl === 1) && q.size >= 10);
-  if (!pool.length) pool = QUESTIONS.filter(q => !R.recent.includes(q));
-  const q = pool[Math.floor(R.rr() * pool.length)]; R.recent.push(q); return q;
-}
-function setInputKind(kind) {
-  const inp = $("#inp"); inp.value = ""; $("#pv").textContent = ""; inp.disabled = false;
-  inp.placeholder = kind === "num" ? "Zahl oder Term, z. B. 2^10" : "Antwort eintippen";
-  if (TOUCH) { const num = kind === "num"; $("#keypad").hidden = !num; inp.readOnly = num; inp.setAttribute("inputmode", num ? "none" : "text"); $("#form .go").hidden = num; }
-}
-function raceRound() {
-  const R = RACE; if (!R) return;
-  R.round++; R.phase = "q"; R.Q = pickRaceQ(); R.gem = R.Q.pickGem(R.seed + "|" + R.round);
-  R.start = performance.now(); R.deadline = R.start + RACE_TIME * 1000; R.lastSec = RACE_TIME;
-  for (const p of R.players) {
-    p.ans = null; p.done = false; p.typing = false; p.gain = 0; p.dup = false; p.gem = false;
-    if (!p.me) { p.at = R.start + (2.5 + Math.random() * 12 * (1.15 - p.skill)) * 1000; p.typeAt = p.at - 1200 - Math.random() * 2500; }
-  }
-  setInputKind(R.Q.kind);
-  $("#qzone").textContent = `Runde ${R.round}/${RACE_ROUNDS}`;
-  $("#qcount").textContent = `${R.Q.size} Lösungen`;
-  $("#qtext").textContent = R.Q.q; $("#qsub").textContent = R.Q.sub;
-  $("#qhint").hidden = true;
-  $("#qused").innerHTML = R.gem ? `<span class="t4">💎 Mathillion versteckt: +600 m</span>` : "";
-  const c = $("#qcard"); c.classList.remove("enter"); void c.offsetWidth; c.classList.add("enter");
-  $("#reveal").hidden = true; $("#form").hidden = false; $("#gems").textContent = `Runde ${R.round}/${RACE_ROUNDS}`;
-  renderBoard(); raceHud();
-  if (!TOUCH) $("#inp").focus();
-  tone(660, .08, "square", .05); tone(990, .12, "square", .05, .1);
-}
-function botAnswer(p) {
-  const R = RACE, Q = R.Q;
-  if (Math.random() < .03 + .12 * (1 - p.skill)) { p.ans = { ok: false, label: Q.kind === "num" ? String(Math.floor(Math.random() * 300) + 1) : "?" }; }
-  else {
-    let raw;
-    if (R.gem && Math.random() < .05 * p.skill) raw = R.gem.raw;
-    else { const u = Math.random(), idx = Math.min(Q.size - 1, Math.floor(Q.size * Math.pow(u, 1 / (p.skill * 1.5)))); raw = Q.sampleRaw(idx); }
-    p.ans = Q.check(raw);
-  }
-  p.done = true; p.typing = false;
-  tone(1400 + Math.random() * 400, .04, "sine", .04);
-  renderBoard();
-}
-function raceAnswer(raw) {
-  const R = RACE, me = R && R.players[0];
-  if (!R || R.phase !== "q" || me.done || !raw.trim()) return;
-  let res; try { res = R.Q.check(raw); } catch (e) { shakeForm(); return toast(R.Q.kind === "num" ? "Hier ist eine Zahl gefragt. " + esc(e.message) : esc(e.message), "bad"); }
-  if (!res.ok) { SFX.bad(); V.red = .6; shakeForm(); $("#inp").value = ""; return toast(`✗ <b>${esc(res.label)}</b> passt nicht${res.why ? ": " + esc(res.why) : ""} – versuch’s nochmal!`, "bad"); }
-  me.ans = res; me.done = true; SFX.click(); tone(880, .15, "triangle", .1);
-  $("#form").hidden = true; $("#keypad").hidden = true;
-  $("#reveal").hidden = false;
-  $("#reveal").innerHTML = `<div class="locked">✓ Abgegeben: <b>${esc(res.label)}</b><br><small>Warte auf die anderen …</small></div>`;
-  renderBoard();
-}
-function raceTick(dt = 1 / 60) {
-  const R = RACE; if (!R) return;
-  const now = performance.now();
-  for (const p of R.players) if (!p.me) {
-    const d = p.vdT - p.vd; p.vd += d * Math.min(1, dt * 1.6);
-    if (d > .004 && Math.random() < Math.min(1, d * 6)) V.bubbles.push({ x: laneX(p.lane) + (Math.random() - .5) * 8, y: yOf(p.vd) - 6, s: 1, d: "", v: 12 + Math.random() * 14, p: Math.random() * 9, life: 2 });
-  }
-  if (R.phase === "q") {
-    for (const p of R.players) if (!p.me && !p.done) { if (!p.typing && now >= p.typeAt) { p.typing = true; renderBoard(); } if (now >= p.at) botAnswer(p); }
-    const left = Math.max(0, (R.deadline - now) / 1000), sec = Math.ceil(left);
-    if (sec !== R.lastSec) { R.lastSec = sec; if (sec <= 5 && sec > 0) tone(sec === 1 ? 1200 : 900, .07, "square", .06); }
-    raceHud(left);
-    if (R.players.every(p => p.done) || left <= 0) raceReveal();
-  } else if (R.phase === "reveal" && now >= R.revealEnd) {
-    if (R.round >= RACE_ROUNDS) raceEnd(); else raceRound();
-  }
-}
-function raceHud(left = 0) {
-  const me = RACE.players[0];
-  $("#depth").textContent = meters(Math.round(me.m));
-  const f = clamp(left / RACE_TIME, 0, 1); $("#o2fill").style.width = f * 100 + "%";
-  $("#o2txt").textContent = RACE.phase === "q" ? "⏱ " + Math.ceil(left) + " s" : RACE.phase === "reveal" ? "Aufdeckung" : "gleich geht’s los";
-  $("#o2").classList.toggle("low", RACE.phase === "q" && left < 5);
-}
-function renderBoard() {
-  const R = RACE; if (!R) return;
-  const sorted = R.players.slice().sort((a, b) => b.m - a.m);
-  $("#board").innerHTML = sorted.map((p, i) => {
-    const st = R.phase === "q" ? (p.done ? (p.me ? "✓" : "✓") : p.typing ? "✍️" : "…") : R.phase === "reveal" ? (p.gain ? "+" + p.gain : "0") : "";
-    return `<span class="bp ${p.me ? "me" : ""}"><b>${i + 1}.</b><span class="ch">${p.char}</span>${esc(p.name)} <span class="m">${meters(Math.round(p.m))}</span> <span class="st">${st}</span></span>`;
-  }).join("");
-}
-function raceReveal() {
-  const R = RACE, now = performance.now(); R.phase = "reveal"; R.revealEnd = now + REVEAL_TIME * 1000;
-  const counts = {};
-  for (const p of R.players) { if (!p.done) p.ans = { ok: false, label: "—", none: true }; if (p.ans.ok) counts[p.ans.key] = (counts[p.ans.key] || 0) + 1; }
-  for (const p of R.players) {
-    p.gain = 0;
-    if (p.ans.ok) {
-      let g = Math.round(60 + 940 * p.ans.p * p.ans.p);
-      p.dup = counts[p.ans.key] > 1; if (p.dup) g = Math.round(g / 2);
-      p.gem = !!R.gem && p.ans.key === R.gem.key; if (p.gem) g += 600;
-      p.gain = g;
-    }
-    p.m = Math.min(11000, p.m + p.gain); p.vdT = mToVd(p.m);
-  }
-  const me = R.players[0];
-  V.vdT = mToVd(me.m);
-  if (me.gem) { SFX.gem(); V.gold = 1; burst(myX(), yOf(V.vd), "rgba(255,220,110,1)", 60); if (!db.album[R.gem.key]) { db.album[R.gem.key] = dayKey(new Date()); save(); } }
-  else if (me.gain) SFX.good(me.ans.p); else SFX.bad();
-  if (me.gain) float(`+${me.gain} M`, me.gem ? "#ffd34d" : "#bff8ff", me.gain > 500 ? 30 : 20);
-  if (me.dup) toast(`Doppelt! Jemand hat auch <b>${esc(me.ans.label)}</b> genannt – nur halbe Tiefe.`, "bad");
-  const rows = R.players.slice().sort((a, b) => b.gain - a.gain).map(p => {
-    const z = p.ans.ok ? TIERS[zoneOf(p.ans.p)] : null;
-    return `<div class="rv ${p.me ? "me" : ""}"><span class="ch">${p.char}</span><span class="nm">${esc(p.name)}</span>
-      <span class="an">${p.ans.ok ? `<span class="chip ${z.cls}">${esc(p.ans.label)}</span>` : `<s>${esc(p.ans.none ? "keine Antwort" : p.ans.label)}</s>`}${p.dup ? ` <span class="tag">doppelt ½</span>` : ""}${p.gem ? ` <span class="tag gem">💎</span>` : ""}</span>
-      <span class="gn">+${p.gain} m</span></div>`;
-  }).join("");
-  const ex = R.Q.rareExample(Math.random());
-  $("#form").hidden = true; $("#keypad").hidden = true; $("#reveal").hidden = false;
-  $("#reveal").innerHTML = `<div class="rvhead">Aufdeckung · Runde ${R.round}/${RACE_ROUNDS}</div>${rows}
-    <div class="rvfoot">${R.gem ? `💎 Mathillion: <b>${esc(R.gem.label)}</b> – ${esc(R.gem.fact)}<br>` : ""}Tief gesunken wäre z. B. <b>${esc(ex)}</b>.</div>`;
-  renderBoard(); raceHud(0);
-}
-function raceEnd() {
-  const R = RACE; R.phase = "end"; mode = "over"; $("#hud").hidden = true; document.body.classList.remove("racing");
-  const sorted = R.players.slice().sort((a, b) => b.m - a.m), place = sorted.findIndex(p => p.me);
-  const delta = [30, 20, 10, 0, -5, -10][place] ?? -10, before = db.rating || 0;
-  db.rating = Math.max(0, before + delta);
-  db.race ??= { played: 0, wins: 0, podium: 0, best: 0 };
-  db.race.played++; if (place === 0) db.race.wins++; if (place < 3) db.race.podium++; db.race.best = Math.max(db.race.best, Math.round(R.players[0].m));
-  save();
-  place === 0 ? SFX.win() : place < 3 ? SFX.gem() : SFX.over();
-  if (place === 0) { V.gold = 1; burst(myX(), yOf(V.vd), "rgba(255,220,110,1)", 90); }
-  const lb = ligaOf(before), la = ligaOf(db.rating), nx = nextLiga(db.rating);
-  const prog = nx ? (db.rating - la[0]) / (nx[0] - la[0]) : 1;
-  const podium = [1, 0, 2].map(i => sorted[i]).map((p, k) => p ? `<div class="pod p${[2, 1, 3][k]} ${p.me ? "me" : ""}"><span class="ch">${p.char}</span><b>${esc(p.name)}</b><small>${meters(Math.round(p.m))}</small><div class="blk">${[2, 1, 3][k]}</div></div>` : "").join("");
-  $("#overbody").innerHTML = `
-    <div class="muted">Tauchrennen beendet</div>
-    <h2>${place === 0 ? "🏆 Du gewinnst!" : `Platz ${place + 1} von ${R.players.length}`}</h2>
-    <div class="podium">${podium}</div>
-    <div class="ranking">${sorted.map((p, i) => `<div class="rk ${p.me ? "me" : ""}"><b>${i + 1}.</b><span class="ch">${p.char}</span>${esc(p.name)}<span>${meters(Math.round(p.m))}</span></div>`).join("")}</div>
-    <div class="liga"><div>${la[2]} <b>${la[1]}</b> · ${db.rating} TP <span class="${delta >= 0 ? "up" : "down"}">${delta >= 0 ? "+" : ""}${delta}</span></div>
-      <div class="bar"><i style="width:${prog * 100}%"></i></div>
-      <small class="muted">${nx ? `Noch ${nx[0] - db.rating} TP bis ${nx[2]} ${nx[1]}` : "Höchste Liga erreicht!"}</small>
-      ${la[0] > lb[0] ? `<div class="newbest">Aufstieg: ${la[2]} ${la[1]}!</div>` : ""}</div>
-    <div class="btnrow"><button class="big big--alt" id="b-rematch">Nächstes Rennen</button></div>
-    <div class="btnrow"><button class="ghost" id="b-menu">Zum Menü</button></div>`;
-  setTimeout(() => show("over"), 1200);
-  $("#b-rematch").addEventListener("click", startRace);
-  $("#b-menu").addEventListener("click", toTitle);
-}
-function raceLeave() {
-  if (!RACE) return; clearTimeout(RACE.tm);
-  db.rating = Math.max(0, (db.rating || 0) - 10); save();
-  RACE = null; document.body.classList.remove("racing"); toTitle();
-}
-
-/* ================================================================
-   Menüs
-   ================================================================ */
-function show(id) { document.querySelectorAll(".screen").forEach(s => s.hidden = s.id !== "s-" + id); $("#mute").hidden = !id; }
 function toTitle() {
-  if (RACE) clearTimeout(RACE.tm);
-  mode = "title"; S = null; RACE = null; $("#hud").hidden = true; cancelParty(); document.body.classList.remove("racing");
-  const lg = ligaOf(db.rating || 0);
-  $("#b-race").innerHTML = `⚔️ Tauchrennen <small>${lg[2]} ${lg[1]} · ${db.rating || 0} TP</small>`;
-  V.vdT = .015;
-  const key = dayKey(new Date()), d = db.daily[key];
-  $("#b-daily").innerHTML = d ? `Tagestauchgang Nr. ${dayNo(new Date())} <small>✓ ${meters(d.depth)}${d.gems ? " · 💎×" + d.gems : ""}</small>` : `Tagestauchgang Nr. ${dayNo(new Date())} <small>für alle gleich</small>`;
-  $("#b-album").innerHTML = `📖 Album<small>${ALBUM.filter(a => db.album[a.key]).length} / ${ALBUM.length} Mathillions</small>`;
-  const st = streak();
-  $("#bestline").innerHTML = (db.best ? `Rekord ${meters(db.best)}` : "Noch kein Tauchgang") + (st ? ` · Serie ${st} 🔥` : "") + ` · <a href="../">Lemma</a>`;
-  show("title");
+  G = null; V.crowd = []; show("title");
+  const key = dayKey(new Date()), done = db.daily[key];
+  $("#dailyd").textContent = done != null ? "heute: " + pts$(done) + " Punkte" : "Nr. " + dayNo(new Date()) + " · 10 Fragen";
+  const found = ALBUM.filter(a => db.album[a.key]).length;
+  $("#albumd").textContent = found + " / " + ALBUM.length;
+  const li = ligaOf(db.rating);
+  $("#foot").innerHTML = `<span>Liga <b>${LIGA[li][1]}</b> · ${db.rating} TP</span><span>Rennen <b>${db.races}</b> · Siege <b>${db.wins}</b></span><span>Serie <b>${streak()}</b> ${streak() === 1 ? "Tag" : "Tage"}</span>`;
+  $("#b-race").focus({ preventScroll: true });
 }
 function streak() {
   let n = 0; const d = new Date();
-  if (!db.daily[dayKey(d)]) d.setDate(d.getDate() - 1);
-  while (db.daily[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+  if (db.daily[dayKey(d)] == null) d.setDate(d.getDate() - 1);
+  while (db.daily[dayKey(d)] != null) { n++; d.setDate(d.getDate() - 1); }
   return n;
 }
 function renderAlbum() {
-  const got = ALBUM.filter(a => db.album[a.key]).length;
-  $("#albumbody").innerHTML = `<h2>📖 Album der Mathillions</h2>
-    <p class="muted">Jede Frage versteckt eine besondere Antwort. Triffst du sie, landet sie hier – mit ihrer Geschichte.</p>
-    <div class="bar"><i style="width:${got / ALBUM.length * 100}%"></i></div>
-    <div class="album">${ALBUM.map(a => db.album[a.key] ? `<div class="card"><b>${esc(a.label)}</b>${esc(a.fact)}</div>` : `<div class="card locked">?</div>`).join("")}</div>
-    <div class="btnrow"><button class="big" data-back>Zurück</button></div>`;
+  const found = ALBUM.filter(a => db.album[a.key]).length;
+  $("#albumn").textContent = found + " / " + ALBUM.length;
+  $("#albumgrid").innerHTML = ALBUM.map(a => db.album[a.key]
+    ? `<div><div class="l">${esc(a.label)}</div><div class="f">${esc(a.fact)}</div></div>`
+    : `<div class="no"><div class="l">?</div></div>`).join("");
   show("album");
 }
-function renderStats() {
-  const days = Object.values(db.daily);
-  $("#statsbody").innerHTML = `<h2>📊 Statistik</h2>
-    <div class="kv"><div><b>${meters(db.best)}</b>Rekord</div><div><b>${db.runs}</b>Tauchgänge</div><div><b>${db.answers}</b>richtige Antworten</div>
-    <div><b>${days.length}</b>Tagestauchgänge</div><div><b>${streak()}</b>Serie</div><div><b>${days.filter(d => d.ground).length}</b>mal Grund</div></div>
-    ${db.race ? `<div class="kv"><div><b>${db.race.played}</b>Rennen</div><div><b>${db.race.wins}</b>Siege</div><div><b>${db.rating || 0}</b>TP · ${ligaOf(db.rating || 0)[2]}</div></div>` : ""}
-    ${db.deepestAns ? `<p>Deine seltenste Antwort bisher: <b>${esc(db.deepestAns.label)}</b> (seltener als ${Math.min(99, Math.round(db.deepestAns.p * 100))} %)<br><span class="muted">${esc(db.deepestAns.q)}</span></p>` : ""}
-    <div class="btnrow"><button class="big" data-back>Zurück</button></div>`;
-  show("stats");
+
+/* ---------- Lobby fürs Rennen ---------- */
+function startRace() {
+  newGame("race"); show("lobby");
+  const li = ligaOf(db.rating);
+  const L = $("#lobby");
+  L.innerHTML = `<button class="link back" id="lobbyback">← zurück</button><h2 class="h">Rennen</h2>
+    <p class="prose" style="color:var(--dim);margin:0">Liga ${LIGA[li][1]} · 8 Runden à 25 Sekunden</p>
+    <div class="players" id="lp"></div><div class="wait" id="lw">suche Mitspielende …</div>`;
+  $("#lobbyback").onclick = () => { clearTimeout(G && G.lobbyT); toTitle(); };
+  const lp = $("#lp"); let i = 0;
+  const add = () => {
+    if (!G || G.mode !== "race") return;
+    const p = G.players[i];
+    lp.insertAdjacentHTML("beforeend", `<div class="p"><span class="dot" style="background:${p.col}"></span><span>${esc(p.me ? "Du" : p.name)}</span><span class="r">${LIGA[ligaOf(p.rating)][1]} · ${p.rating} TP</span></div>`);
+    SFX.join(); i++;
+    if (i < G.players.length) G.lobbyT = setTimeout(add, 300 + Math.random() * 450);
+    else { $("#lw").textContent = "alle da"; G.lobbyT = setTimeout(countdown, 700); }
+  };
+  G.lobbyT = setTimeout(add, 250);
+}
+function startDaily() { newGame("daily"); countdown(); }
+function countdown() {
+  if (!G) return;
+  show(null); layoutGame(); prepGameUI();
+  const el = $("#count"); el.hidden = false; let n = 3;
+  const step = () => {
+    if (!G) { el.hidden = true; return; }
+    if (n === 0) { el.hidden = true; startRound(); return; }
+    el.innerHTML = `<span>${n}</span>`; SFX.count(n); n--; G.countT = setTimeout(step, 750);
+  };
+  step();
+}
+function prepGameUI() {
+  $("#ask").style.visibility = "hidden"; $("#askdock").hidden = true; $("#locked").hidden = true; $("#result").hidden = true;
+  $("#board").hidden = !G.race; renderBoard(); topbar();
 }
 
 /* ================================================================
-   π-Party (mehrere Leute, ein Gerät)
+   Runden
    ================================================================ */
-const P = { players: ["", ""], lives: 2, fmin: 10, fmax: 30, floor: 8, live: null };
-function cancelParty() { if (P.live) { cancelAnimationFrame(P.live.raf); P.live = null; } }
-function partySetup() {
-  mode = "party"; cancelParty();
-  const el = $("#partybody");
-  el.innerHTML = `<h2>🎈 π-Party</h2>
-    <p class="muted">Nenne eine passende Antwort, die noch niemand genannt hat, und gib das π weiter. Irgendwann platzt es – niemand weiss wann. Wer es gerade hält, verliert ein Leben.</p>
-    <ol class="players">${P.players.map((n, i) => `<li><input data-i="${i}" value="${esc(n)}" placeholder="Name ${i + 1}" maxlength="14">${P.players.length > 2 ? `<button data-del="${i}" aria-label="entfernen">×</button>` : ""}</li>`).join("")}</ol>
-    ${P.players.length < 8 ? `<button class="ghost" id="addp">+ Person</button>` : ""}
-    <div class="setting">Leben <input type="number" id="s-lives" min="1" max="5" value="${P.lives}"></div>
-    <div class="setting">Zündschnur zwischen <input type="number" id="s-fmin" min="5" max="60" value="${P.fmin}"> und <input type="number" id="s-fmax" min="5" max="90" value="${P.fmax}"> s</div>
-    <div class="setting">Beim Weitergeben mindestens <input type="number" id="s-floor" min="3" max="20" value="${P.floor}"> s übrig</div>
-    <div class="btnrow"><button class="big big--alt" id="go">Party starten</button></div>
-    <div class="btnrow"><button class="ghost" data-back>Zurück</button></div>`;
-  el.querySelectorAll(".players input").forEach(i => i.addEventListener("input", () => P.players[i.dataset.i] = i.value));
-  el.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => { P.players.splice(b.dataset.del, 1); partySetup(); }));
-  $("#addp")?.addEventListener("click", () => { P.players.push(""); partySetup(); });
-  $("#go").addEventListener("click", () => {
-    const num = (id, lo, hi, def) => clamp(parseInt($(id).value) || def, lo, hi);
-    P.lives = num("#s-lives", 1, 5, 2); P.fmin = num("#s-fmin", 5, 60, 10); P.fmax = Math.max(P.fmin, num("#s-fmax", 5, 90, 30)); P.floor = num("#s-floor", 3, 20, 8);
-    P.live = { ps: P.players.map((n, i) => ({ name: n.trim() || "Person " + (i + 1), lives: P.lives, found: 0, meters: 0 })), turn: 0, paused: true };
-    partyRound(0);
-  });
-  show("party");
+function startRound() {
+  G.qi++;
+  const Q = G.Q = G.rounds[G.qi];
+  G.phase = "ask"; G.left = ROUND_TIME; G.lastSec = ROUND_TIME;
+  G.gem = Q.kind === "blitz" ? null : Q.pickGem(G.seed + "|" + G.qi);
+  for (const p of G.players) { p.ans = null; p.round = null; if (!p.me) planBot(p, Q); }
+  V.crowd = [];
+  const blitz = Q.kind === "blitz";
+  $("#qkind").innerHTML = blitz ? `<span class="tag blitz">Blitz</span> · ${esc(Q.tag)} · je schneller, desto mehr`
+    : `<span class="tag">Selten</span> · je seltener, desto weiter`;
+  $("#qtext").innerHTML = blitz ? Q.html : esc(Q.q);
+  $("#qsub").textContent = Q.sub || "";
+  $("#ask").style.visibility = "visible";
+  $("#ask").animate([{ opacity: 0, transform: "translate(-50%, 8px)" }, { opacity: 1, transform: "translate(-50%, 0)" }], { duration: 350, easing: "ease-out" });
+  $("#askdock").hidden = false; $("#locked").hidden = true; $("#result").hidden = true;
+  const inp = $("#inp"); inp.value = ""; inp.disabled = false;
+  const textual = Q.kind === "text" || Q.textInput || Q.neg;
+  inp.inputMode = textual ? "text" : "numeric";
+  inp.placeholder = Q.kind === "text" || Q.textInput ? "Antwort" : "Zahl oder Term";
+  msg("");
+  topbar(); renderBoard();
+  if (!TOUCH || G.qi > 0) inp.focus({ preventScroll: true });
+  SFX.start();
 }
-function partyRound(starter) {
-  const L = P.live, prev = L.Q;
-  const pool = QUESTIONS.filter(q => q.size >= 20 && q !== prev);
-  L.Q = pool[Math.floor(Math.random() * pool.length)];
-  L.used = []; L.turn = starter; L.paused = true;
-  partyView(`<b>${esc(L.ps[starter].name)}</b> beginnt.`);
-}
-function partyView(note, bad) {
-  const L = P.live;
-  $("#partybody").innerHTML = `<div class="qzone"><span>π-Party</span><span>${L.Q.size} Lösungen</span></div>
-    <div class="qtext">${esc(L.Q.q)}</div><div class="qsub">${esc(L.Q.sub)}</div>
-    <div class="ring">${L.ps.map((p, i) => `<span class="pl ${p.lives <= 0 ? "out" : ""} ${i === L.turn && !L.paused ? "on" : ""}">${esc(p.name)} ${"♥".repeat(Math.max(0, p.lives))}</span>`).join("")}</div>
-    <div class="stage" id="stage"><svg class="balloon" id="bal" viewBox="0 0 100 130" aria-hidden="true"><g class="body"><ellipse cx="50" cy="52" rx="40" ry="46" fill="#f6b928"/><ellipse cx="36" cy="34" rx="9" ry="13" fill="#fff" opacity=".45"/><text x="50" y="68" text-anchor="middle" font-family="CMU, serif" font-style="italic" font-size="46" fill="#04122b">π</text><path d="M46 97 L54 97 L50 104 Z" fill="#f6b928"/></g><path d="M50 104 C 44 112, 56 118, 50 128" stroke="#fff" fill="none" stroke-width="1.5"/></svg></div>
-    <p class="pmsg ${bad ? "bad" : ""}" id="pmsg">${note || ""}</p>
-    ${L.paused ? `<div class="btnrow"><button class="big big--alt" id="fuse">🔥 Zündschnur anzünden</button></div>`
-      : `<form class="dive" id="pform" autocomplete="off"><input id="pinp" placeholder="${esc(L.ps[L.turn].name)}: Antwort" spellcheck="false"><button class="go">Weiter</button></form>`}
-    <div class="used">${L.used.map(u => `<span class="${TIERS[zoneOf(u.p)].cls}">${esc(u.label)}</span>`).join("")}</div>
-    <div class="btnrow"><button class="ghost" id="pquit">Party beenden</button></div>`;
-  $("#pquit").addEventListener("click", () => { cancelParty(); partySetup(); });
-  if (L.paused) { $("#fuse").addEventListener("click", () => { L.paused = false; L.start = performance.now(); L.deadline = L.start + 1000 * (P.fmin + Math.random() * (P.fmax - P.fmin)); SFX.click(); partyView(); partyTick(); }); return; }
-  const inp = $("#pinp"); inp.focus();
-  $("#pform").addEventListener("submit", e => { e.preventDefault(); partyGuess(inp.value); });
-}
-function partyGuess(raw) {
-  const L = P.live; if (!L || L.paused || !raw.trim()) return;
-  const msg = (t, b) => { const m = $("#pmsg"); m.innerHTML = t; m.className = "pmsg" + (b ? " bad" : ""); $("#pinp").value = ""; };
-  let r; try { r = L.Q.check(raw); } catch (e) { SFX.dup(); return msg(esc(e.message), true); }
-  if (!r.ok) { SFX.bad(); return msg(`${esc(r.label)} passt nicht.`, true); }
-  if (L.used.some(u => u.key === r.key)) { SFX.dup(); return msg(`${esc(r.label)} wurde schon genannt!`, true); }
-  const z = zoneOf(r.p); SFX.good(r.p);
-  L.used.push({ key: r.key, label: r.label, p: r.p }); L.ps[L.turn].found++; L.ps[L.turn].meters += dive(r.p).m;
-  const now = performance.now(); if (L.deadline - now < P.floor * 1000) L.deadline = now + P.floor * 1000;
-  const who = L.ps[L.turn].name;
-  do L.turn = (L.turn + 1) % L.ps.length; while (L.ps[L.turn].lives <= 0);
-  partyView(`${esc(who)}: <b>${esc(r.label)}</b> <span class="chip ${TIERS[z].cls}">${TIERS[z].name}</span> → <b>${esc(L.ps[L.turn].name)}</b>`);
-}
-function partyTick() {
-  const L = P.live; if (!L || L.paused) return;
-  const now = performance.now(), el = (now - L.start) / 1000, bal = $("#bal");
-  if (bal) { bal.style.transform = `scale(${Math.min(1.6, 1 + el / 45)})`; bal.style.setProperty("--speed", Math.max(.16, 1.2 - el / 30) + "s"); }
-  if (Math.floor(el * 2) !== Math.floor((el - .016) * 2)) tone(1200, .03, "square", .03);
-  if (now >= L.deadline) return partyPop();
-  L.raf = requestAnimationFrame(partyTick);
-}
-function partyPop() {
-  const L = P.live, loser = L.ps[L.turn];
-  loser.lives--; L.paused = true; noise(.5, .5, 2500); tone(90, .4, "sawtooth", .15, 0, .4);
-  if (navigator.vibrate) try { navigator.vibrate([200, 80, 200]); } catch {}
-  $("#stage")?.insertAdjacentHTML("beforeend", `<div class="boom">PENG!</div>`);
-  const inp = $("#pinp"); if (inp) inp.disabled = true;
-  const left = L.ps.filter(p => p.lives > 0);
-  if (left.length <= 1) {
-    setTimeout(() => {
-      const w = left[0]; SFX.win();
-      $("#partybody").innerHTML = `<div class="result"><h2>🏆 ${esc(w ? w.name : "Niemand")} gewinnt!</h2>
-        <p class="muted">${esc(loser.name)} hatte das π zuletzt.</p>
-        <div class="kv">${L.ps.slice().sort((a, b) => b.lives - a.lives || b.meters - a.meters).map(p => `<div><b>${esc(p.name)}</b>${p.found} Antworten · ${meters(p.meters)}</div>`).join("")}</div>
-        <div class="btnrow"><button class="big big--alt" id="again">Nochmal</button></div>
-        <div class="btnrow"><button class="ghost" id="setup">Einstellungen</button><button class="ghost" data-back>Menü</button></div></div>`;
-      $("#again").addEventListener("click", () => { L.ps.forEach(p => { p.lives = P.lives; p.found = 0; p.meters = 0; }); partyRound(Math.floor(Math.random() * L.ps.length)); });
-      $("#setup").addEventListener("click", partySetup);
-    }, 1000);
-    return;
+function planBot(p, Q) {
+  const u = Math.random();
+  if (Q.kind === "blitz") {
+    const T = (3 + (1 - p.skill) * 15) * (.6 + .8 * u) * (Q.lvl === 2 ? 1.25 : 1);
+    p.plan = T > ROUND_TIME - .4 ? null : { at: T, res: { ok: true, key: "b", label: Q.botLabel() } };
+  } else {
+    if (Math.random() < .03) { p.plan = null; return; }
+    p.plan = { at: 2 + u * (7 + (1 - p.skill) * 12), res: botPick(Q, p.skill) };
   }
-  let next = L.turn; if (loser.lives <= 0) { do next = (next + 1) % L.ps.length; while (L.ps[next].lives <= 0); }
-  setTimeout(() => { partyRound(next); const m = $("#pmsg"); m.innerHTML = `💥 Geplatzt bei <b>${esc(loser.name)}</b>! ${loser.lives > 0 ? "Noch " + loser.lives + " Leben." : "Raus!"} Neue Aufgabe – <b>${esc(L.ps[next].name)}</b> beginnt.`; m.className = "pmsg bad"; }, 1100);
+}
+function msg(text, cls = "") { const m = $("#msg"); m.textContent = text; m.className = cls; }
+function shake() { const f = $("#form"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); }
+
+function submit(raw) {
+  if (!G || G.phase !== "ask" || G.me.ans) return;
+  raw = raw.trim(); if (!raw) return;
+  const Q = G.Q; let res;
+  try { res = Q.check(raw); } catch (e) { msg(/^Unbekanntes Zeichen/.test(e.message) ? "Hier ist eine Zahl gesucht (Terme wie 7·13 gehen auch)." : e.message, "bad"); shake(); SFX.bad(); return; }
+  if (!res.ok) {
+    let t;
+    if (Q.kind === "blitz") t = "Leider nein – die Frage bleibt, versuch’s nochmal.";
+    else if (Q.kind === "text") t = "«" + res.label + "» passt hier nicht. Nochmal!";
+    else t = res.label + " passt nicht" + (res.why ? " – " + res.why : "") + ".";
+    msg(t, "bad"); shake(); SFX.bad(); $("#inp").select(); return;
+  }
+  G.me.ans = Object.assign({}, res, { at: ROUND_TIME - G.left, left: G.left });
+  SFX.lock(); V.pulses.push({ p: G.me, t: 0 });
+  $("#inp").blur(); $("#askdock").hidden = true;
+  const L = $("#locked"); L.hidden = false;
+  L.innerHTML = `<div class="big">${esc(res.label)}</div><div class="s" id="lockt"></div>` +
+    (G.race ? "" : `<button class="btn ghost" id="b-reveal">Auflösen<kbd>↵</kbd></button>`);
+  if (!G.race) $("#b-reveal").onclick = reveal;
+  lockText(); renderBoard();
+}
+function lockText() {
+  const el = $("#lockt"); if (!el) return;
+  const s = Math.ceil(G.left);
+  el.textContent = G.race ? `eingeloggt · Auflösung in ${s} s` : `eingeloggt · oder warte ${s} s`;
+}
+function tickAsk(dt) {
+  G.left -= dt;
+  const el = ROUND_TIME - G.left;
+  for (const p of G.players) if (!p.me && !p.ans && p.plan && el >= p.plan.at) {
+    p.ans = Object.assign({}, p.plan.res, { at: p.plan.at, left: ROUND_TIME - p.plan.at });
+    V.pulses.push({ p, t: 0 }); SFX.other(); renderBoard();
+  }
+  const sec = Math.ceil(G.left);
+  if (sec !== G.lastSec) { G.lastSec = sec; if (sec <= 5 && sec > 0) SFX.tick(sec); lockText(); }
+  // Die Frage bleibt 25 s stehen. Nur im Rennen geht es früher weiter, wenn wirklich alle fertig sind.
+  if (G.left <= 0 || (G.race && G.players.every(p => p.ans))) reveal();
+}
+
+/* ---------- Auflösung ---------- */
+function reveal() {
+  if (!G || G.phase !== "ask") return;
+  G.phase = "reveal"; V.rt = 0;
+  const Q = G.Q, blitz = Q.kind === "blitz";
+  if (!G.me.ans) { $("#inp").blur(); $("#askdock").hidden = true; }
+  const counts = {};
+  G.players.forEach(p => { if (p.ans) counts[p.ans.key] = (counts[p.ans.key] || 0) + 1; });
+  for (const p of G.players) {
+    const a = p.ans;
+    if (!a) { p.round = { pts: 0, f: 0, label: "—", none: true }; continue; }
+    let pts = blitz ? blitzPts(a.left) : seltenPts(a.p);
+    const dup = !blitz && G.race && counts[a.key] > 1;
+    if (dup) pts = Math.round(pts / 2);
+    const f = clamp(pts / 1000, 0, 1);
+    const gem = !!(G.gem && a.key === G.gem.key);
+    if (gem) pts += 500;
+    p.round = { pts, f: gem ? 1.1 : f, label: a.label, dup, gem, time: a.at, p: a.p };
+  }
+  // langweiligste zuerst, beste zuletzt
+  const order = G.players.slice().sort((a, b) => a.round.pts - b.round.pts || (a.me ? 1 : -1));
+  const crowdT = G.race ? 0 : .9;
+  order.forEach((p, i) => { p.round.start = crowdT + i * .7; p.round.landed = false; });
+  G.revealEnd = crowdT + order.length * .7 + .9;
+  G.auto = G.revealEnd + (G.race ? 4.5 : 30);
+  if (!G.race) buildCrowd(Q);
+  // eigenes Ergebnis
+  const me = G.me, r = me.round;
+  G.log.push({ q: blitz ? Q.html.replace(/<[^>]+>/g, "") : Q.q, label: r.label, pts: r.pts, gem: r.gem });
+  if (r.gem) { db.album[G.gem.key] = db.album[G.gem.key] || dayKey(new Date()); save(); }
+  const R = $("#result"); R.hidden = false; $("#locked").hidden = true;
+  let note = "";
+  if (blitz) note = r.none ? `Nicht gelöst. Lösung: <b>${esc(Q.solution)}</b>` : `Richtig nach ${r.time.toFixed(1).replace(".", ",")} s.`;
+  else if (r.none) note = `Keine Antwort. Selten wäre z. B. <b>${esc(Q.rareExample(Math.random()))}</b> gewesen.`;
+  else note = `<b>${RARITY(r.p)}</b>` + (r.dup ? " · doppelt genannt, halbe Punkte" : "");
+  if (!G.race && V.crowdInfo) note += "<br>" + V.crowdInfo;
+  let extra = "";
+  if (G.gem) extra = r.gem ? `<div class="fact">Mathillion! ${esc(G.gem.fact)}</div>` : `<div>Die Mathillion war <b>${esc(G.gem.label)}</b>: <span class="fact">${esc(G.gem.fact)}</span></div>`;
+  else if (Q.fact) extra = `<div class="fact">${esc(Q.fact)}</div>`;
+  const last = G.qi === G.rounds.length - 1;
+  R.innerHTML = `<div class="line"><span class="ans">${esc(r.label)}</span><span class="pts ${r.gem ? "gold" : ""}" id="mypts">+0</span></div>
+    <div class="note">${note}${extra ? "<br>" + extra : ""}</div>
+    <button class="btn" id="b-next">${last ? "Zum Ergebnis" : "Nächste Frage"}<kbd>↵</kbd></button>
+    <div class="bar"><i id="autobar"></i></div>`;
+  $("#b-next").onclick = nextRound;
+  renderBoard();
+}
+function buildCrowd(Q) {
+  V.crowd = []; V.crowdInfo = "";
+  const blitz = Q.kind === "blitz", n = 160, counts = new Map();
+  let faster = 0, tot = 0;
+  for (let i = 0; i < n; i++) {
+    const skill = .3 + Math.random() * .55;
+    let pts, label;
+    if (blitz) {
+      const T = (3 + (1 - skill) * 15) * (.6 + .8 * Math.random()) * (Q.lvl === 2 ? 1.25 : 1);
+      if (T > ROUND_TIME) { pts = 0; } else { pts = blitzPts(ROUND_TIME - T); tot++; if (G.me.ans && T > G.me.ans.at) faster++; }
+    } else {
+      const res = botPick(Q, skill); pts = seltenPts(res.p); label = res.label;
+      counts.set(label, (counts.get(label) || 0) + 1);
+    }
+    if (i < 90) V.crowd.push({ f: clamp(pts / 1000, 0, 1), a: Math.random() * Math.PI * 2, d: Math.random() * .5 });
+  }
+  if (blitz) { if (G.me.ans) V.crowdInfo = `Schneller als rund ${Math.round(100 * faster / n)} % (Schätzung).`; }
+  else {
+    const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
+    V.crowdInfo = "Am häufigsten genannt (Schätzung): " + top.map(([l, c]) => `${esc(l)} <span class="mono">${Math.round(100 * c / n)} %</span>`).join(" · ") + ".";
+  }
+}
+function tickReveal(dt) {
+  V.rt += dt;
+  for (const p of G.players) {
+    const r = p.round;
+    if (!r.landed && V.rt >= r.start + .8) {
+      r.landed = true; p.total += r.pts; p.hist.push({ f: r.f, gem: r.gem });
+      if (r.gem) SFX.gem(); else if (!r.none) SFX.land(r.f, p.me);
+      if (p.me) countUp($("#mypts"), r.pts);
+      renderBoard();
+    }
+  }
+  G.auto -= dt;
+  const bar = $("#autobar");
+  if (bar && V.rt > G.revealEnd) bar.style.width = clamp(100 * (1 - G.auto / ((G.race ? 4.5 : 30) + 0.001)) + 0, 0, 100) + "%";
+  if (G.auto <= 0) nextRound();
+}
+function countUp(el, to) {
+  if (!el) return; const t0 = performance.now();
+  const step = now => { const k = clamp((now - t0) / 600, 0, 1); el.textContent = "+" + pts$(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function nextRound() {
+  if (!G || G.phase !== "reveal") return;
+  // noch fliegende Punkte sofort landen lassen
+  for (const p of G.players) if (!p.round.landed) { p.round.landed = true; p.total += p.round.pts; p.hist.push({ f: p.round.f, gem: p.round.gem }); }
+  if (G.qi >= G.rounds.length - 1) return endGame();
+  startRound();
+}
+
+/* ---------- Kopfzeile & Rangliste ---------- */
+function topbar() {
+  if (!G) return;
+  const n = G.rounds.length, i = Math.max(0, G.qi) + 1;
+  $("#tb-left").innerHTML = (G.race ? "Rennen" : '<span class="long">Tagesrunde </span>Nr. ' + dayNo(new Date())) + ` · <b>${i} / ${n}</b>`;
+  $("#tb-right").innerHTML = `<b>${pts$(G.me.total)}</b> Punkte`;
+  $("#mute").textContent = db.sound ? "Ton" : "Ton aus";
+}
+function renderBoard() {
+  topbar();
+  if (!G || !G.race) return;
+  const rows = G.players.slice().sort((a, b) => b.total - a.total);
+  $("#board").innerHTML = rows.map(p => {
+    let st = "";
+    if (G.phase === "ask") st = p.ans ? "✓ fertig" : "tippt …";
+    else if (G.phase === "reveal" && p.round && p.round.landed) st = p.round.none ? "keine Antwort" : `${p.round.label} · +${pts$(p.round.pts)}${p.round.dup ? " ½" : ""}`;
+    return `<div class="row ${p.me ? "me" : ""}"><span class="dot" style="background:${p.col}"></span><span class="nm">${esc(p.name)}<span class="st">${esc(st)}</span></span><span class="sc">${pts$(p.total)}</span></div>`;
+  }).join("");
+}
+
+/* ---------- Ende ---------- */
+function endGame() {
+  G.phase = "end";
+  const E = $("#endbody");
+  if (G.race) {
+    const rank = G.players.slice().sort((a, b) => b.total - a.total), place = rank.indexOf(G.me);
+    const delta = [30, 20, 10, 0, -5, -10][place], before = db.rating, liBefore = ligaOf(before);
+    db.rating = Math.max(0, db.rating + delta); db.races++; if (place === 0) db.wins++; save();
+    const li = ligaOf(db.rating), next = LIGA[li + 1];
+    const prog = next ? (db.rating - LIGA[li][0]) / (next[0] - LIGA[li][0]) : 1;
+    const head = place === 0 ? "Sieg." : place < 3 ? `Platz ${place + 1}.` : `Platz ${place + 1}.`;
+    const sub = place === 0 ? "Niemand hat seltener gedacht als du." : place < 3 ? "Knapp – aufs Treppchen hat’s gereicht." : "Nächstes Mal seltener denken.";
+    E.innerHTML = `<h2 class="h">${head} <i>${sub}</i></h2>
+      <div class="stat"><div>PUNKTE<b>${pts$(G.me.total)}</b></div><div>PLATZ<b>${place + 1} / 6</b></div><div>LIGA-PUNKTE<b class="${delta > 0 ? "acc" : ""}">${delta > 0 ? "+" : ""}${delta}</b></div></div>
+      <table class="rank">${rank.map((p, i) => `<tr class="${p.me ? "me" : ""}"><td class="pl">${i + 1}.</td><td>${esc(p.name)} <span class="sub">${LIGA[ligaOf(p.rating)][1]}</span></td><td class="pt">${pts$(p.total)}</td></tr>`).join("")}</table>
+      <div class="liga">Liga <b>${LIGA[li][1]}</b> · ${db.rating} TP${li !== liBefore ? (li > liBefore ? " · <b>aufgestiegen!</b>" : " · abgestiegen") : ""}
+        <div class="track"><i style="width:${(prog * 100).toFixed(1)}%"></i></div>${next ? `noch ${next[0] - db.rating} TP bis ${next[1]}` : "höchste Liga"}</div>
+      <div class="row-btns"><button class="btn" id="e-again">Nochmal<kbd>↵</kbd></button><button class="btn ghost" id="e-menu">Menü</button></div>`;
+    if (place === 0) SFX.win(); else SFX.end();
+    $("#e-again").onclick = startRace;
+  } else {
+    const total = G.me.total, official = G.official;
+    if (official) { db.daily[G.key] = total; save(); }
+    const marks = G.log.map(l => l.gem ? "◆" : l.pts >= 700 ? "■" : l.pts >= 350 ? "▪" : l.pts > 0 ? "·" : "×").join(" ");
+    const share = `Mathillion Nr. ${dayNo(new Date())}: ${pts$(total)} Punkte\n${marks}\nlemmamathe.ch/mathillion`;
+    E.innerHTML = `<h2 class="h">Tagesrunde Nr. ${dayNo(new Date())}. <i>${pts$(total)} Punkte.</i></h2>
+      ${official ? "" : `<p class="prose" style="color:var(--dim)">Heute schon gespielt – diese Runde zählt nicht (gewertet: ${pts$(db.daily[G.key])}).</p>`}
+      <table class="rank">${G.log.map((l, i) => `<tr><td class="pl">${i + 1}.</td><td>${esc(l.q)}<div class="sub mono">${esc(l.label)}${l.gem ? " · Mathillion" : ""}</div></td><td class="pt">${pts$(l.pts)}</td></tr>`).join("")}</table>
+      <p class="mono" style="color:var(--dim);margin-top:1.2rem;font-size:.85rem">${marks}</p>
+      <div class="row-btns"><button class="btn" id="e-share">Ergebnis kopieren</button><button class="btn ghost" id="e-menu">Menü<kbd>↵</kbd></button></div>`;
+    SFX.end();
+    $("#e-share").onclick = async () => { try { await navigator.clipboard.writeText(share); $("#e-share").textContent = "Kopiert ✓"; } catch { prompt("Zum Kopieren:", share); } };
+  }
+  $("#e-menu").onclick = toTitle;
+  show("end");
 }
 
 /* ================================================================
-   Eingabe
+   Ton
    ================================================================ */
-$("#form").addEventListener("submit", e => { e.preventDefault(); answer($("#inp").value); if (!TOUCH) $("#inp").focus(); });
-$("#inp").addEventListener("input", () => { const v = $("#inp").value.trim(); let t = ""; if (S && S.Q && S.Q.kind !== "num") return; if (v) try { const r = evaluate(v); if (!r.plain) t = "= " + fmt(r.n); } catch {} $("#pv").textContent = t; });
-$("#sonar").addEventListener("click", sonar);
-$("#skip").addEventListener("click", skipTask);
-$("#pausebtn").addEventListener("click", pause);
-function pause() {
-  if (mode !== "play" && mode !== "race") return;
-  const racing = mode === "race"; mode = "pause"; show("pause");
-  $("#pausenote").textContent = racing ? "Achtung: Das Rennen läuft weiter! Verlassen kostet 10 TP." : "";
-  $("#b-quit").textContent = racing ? "Rennen verlassen" : "Auftauchen (Tauchgang beenden)";
-}
-$("#b-resume").addEventListener("click", () => { mode = RACE ? "race" : "play"; show(null); V.last = performance.now(); if (!TOUCH) $("#inp").focus(); });
-$("#b-quit").addEventListener("click", () => { if (RACE) return raceLeave(); mode = "play"; show(null); endRun("quit"); });
-addEventListener("keydown", e => { if (e.key === "Escape") { if (mode === "play") pause(); else if (mode === "pause") $("#b-resume").click(); } });
-document.addEventListener("visibilitychange", () => { if (document.hidden && mode === "play") pause(); });
-$("#b-daily").addEventListener("click", () => startRun("daily"));
-$("#b-race").addEventListener("click", startRace);
-$("#b-free").addEventListener("click", () => startRun("free"));
-$("#b-party").addEventListener("click", partySetup);
-$("#b-album").addEventListener("click", renderAlbum);
-$("#b-stats").addEventListener("click", renderStats);
-$("#b-help").addEventListener("click", () => show("help"));
-document.addEventListener("click", e => { if (e.target.closest("[data-back]")) { SFX.click(); toTitle(); } });
-const setMute = () => $("#mute").textContent = db.sound ? "🔊" : "🔇";
-$("#mute").addEventListener("click", () => { db.sound = !db.sound; save(); setMute(); if (db.sound) SFX.click(); });
-setMute();
+const SFX = {
+  lock() { tone(660, .09, "sine", .12); tone(990, .16, "sine", .08, .06); },
+  other() { tone(520 + Math.random() * 120, .05, "sine", .03); },
+  bad() { tone(190, .16, "triangle", .09, 0, .7); },
+  tick(s) { tone(s <= 3 ? 1100 : 900, .04, "square", .025); },
+  land(f, me) { const b = 260 + f * 620; tone(b, .28, "sine", me ? .14 : .06); tone(b * 1.5, .3, "sine", me ? .06 : .02, .05); },
+  gem() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .45, "triangle", .11, i * .07)); },
+  start() { tone(440, .1, "sine", .07); tone(660, .16, "sine", .07, .08); },
+  count(n) { tone(n === 1 ? 880 : 660, .1, "sine", .1); },
+  join() { tone(700 + Math.random() * 200, .06, "sine", .05); },
+  win() { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, .3, "triangle", .1, i * .1)); },
+  end() { [523, 392, 330, 262].forEach((f, i) => tone(f, .35, "sine", .08, i * .12)); }
+};
 
-/* Tastenfeld für Touch-Geräte */
-if (TOUCH) {
-  const K = ["7", "8", "9", "^", "(", ")", "4", "5", "6", "·", "+", "−", "1", "2", "3", "!", "√", "⌫", "0", "²", "/", "OK"];
-  const kp = $("#keypad");
-  kp.innerHTML = K.map(k => `<button type="button" class="${k === "OK" ? "k-ok" : ""}" data-k="${k}">${k === "OK" ? "Tauchen" : k}</button>`).join("");
-  kp.addEventListener("click", e => {
-    const b = e.target.closest("button"); if (!b) return; const k = b.dataset.k, inp = $("#inp");
-    if (k === "OK") return answer(inp.value);
-    if (k === "⌫") inp.value = inp.value.slice(0, -1);
-    else inp.value += k === "·" ? "*" : k === "−" ? "-" : k === "√" ? "sqrt(" : k;
-    inp.dispatchEvent(new Event("input"));
+/* ================================================================
+   Bühne: Polardiagramm. Mitte = häufig, aussen = selten.
+   ================================================================ */
+const cv = $("#stage"), ctx = cv.getContext("2d");
+let CW = 0, CH = 0, DPR = 1;
+function resize() {
+  DPR = Math.min(2, devicePixelRatio || 1); CW = innerWidth; CH = innerHeight;
+  cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  layoutGame(true);
+}
+function target() {
+  if ($("#game").hidden) {
+    const wide = CW > 860;
+    return wide ? { cx: CW * .7, cy: CH * .5, R: Math.min(CH * .44, CW * .3) } : { cx: CW * .78, cy: CH * .3, R: Math.min(CW * .55, CH * .3) };
+  }
+  const a = $("#ask").getBoundingClientRect(), d = $("#dock").getBoundingClientRect();
+  const top = a.bottom + 14, bot = d.top - 14, side = CW > 980 ? 2 * 250 : 40;
+  return { cx: CW / 2, cy: (top + bot) / 2, R: Math.max(70, Math.min((bot - top) / 2, (CW - side) / 2)) };
+}
+function layoutGame(snap) {
+  const t = target(), O = V.O;
+  if (snap || !O.R) Object.assign(O, t);
+  else { O.cx = lerp(O.cx, t.cx, .14); O.cy = lerp(O.cy, t.cy, .14); O.R = lerp(O.R, t.R, .14); }
+}
+const angOf = (i, n) => Math.PI / 2 + i * Math.PI * 2 / n;
+const easeOutBack = k => { const c = 1.5; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+const CSS = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const INK = "239,235,227";
+
+function draw() {
+  ctx.clearRect(0, 0, CW, CH);
+  const O = V.O, { cx, cy, R } = O, r0 = R * .14, rOf = f => r0 + clamp(f, 0, 1.12) * (R * .86 - r0);
+  const idle = !G || G.phase === "idle" || G.phase === "end";
+  const rot = idle ? V.t * .05 : 0;
+
+  // Raster aus feinen Punkten
+  ctx.fillStyle = `rgba(${INK},.045)`;
+  for (let x = 14; x < CW; x += 28) for (let y = 14; y < CH; y += 28) ctx.fillRect(x, y, 1, 1);
+
+  // Ringe
+  ctx.lineWidth = 1;
+  [.25, .5, .75, 1].forEach(f => {
+    ctx.strokeStyle = `rgba(${INK},${f === 1 ? .22 : .1})`;
+    ctx.beginPath(); ctx.arc(cx, cy, rOf(f), 0, Math.PI * 2); ctx.stroke();
+  });
+  // Mathillion-Ring
+  ctx.save(); ctx.setLineDash([2, 5]); ctx.strokeStyle = "rgba(242,201,76,.35)";
+  ctx.beginPath(); ctx.arc(cx, cy, rOf(1.1), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+  // Winkelskala
+  for (let k = 0; k < 72; k++) {
+    const a = rot + k * Math.PI / 36, l = k % 6 === 0 ? 7 : 3, rr = rOf(1);
+    ctx.strokeStyle = `rgba(${INK},${k % 6 === 0 ? .3 : .14})`;
+    ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); ctx.lineTo(cx + Math.cos(a) * (rr + l), cy + Math.sin(a) * (rr + l)); ctx.stroke();
+  }
+  // Beschriftung der Ringe
+  if (R > 110) {
+    ctx.font = "10px CMUT, monospace"; ctx.fillStyle = `rgba(${INK},.32)`; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+    // zwischen zwei Speichen, damit nichts mit den Namen kollidiert
+    const la = -Math.PI / 3, lc = Math.cos(la), ls = Math.sin(la);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    [.25, .5, .75, 1].forEach(f => { const rr = rOf(f); ctx.fillStyle = "#0d0d0f"; ctx.fillRect(cx + lc * rr - 13, cy + ls * rr - 6, 26, 12); ctx.fillStyle = `rgba(${INK},.32)`; ctx.fillText(String(f * 1000), cx + lc * rr, cy + ls * rr); });
+    ctx.fillStyle = "rgba(242,201,76,.5)"; ctx.textAlign = "left"; ctx.fillText("MATHILLION", cx + lc * rOf(1.1) + 6, cy + ls * rOf(1.1) - 4);
+  }
+  // Mitte
+  ctx.strokeStyle = `rgba(${INK},.25)`; ctx.beginPath(); ctx.arc(cx, cy, r0, 0, Math.PI * 2); ctx.stroke();
+
+  if (idle) return drawAmbient(cx, cy, rOf, r0);
+
+  const n = G.players.length, ask = G.phase === "ask";
+  // Radar-Strahl
+  if (ask) {
+    const a = V.t * 1.1;
+    const g = ctx.createConicGradient ? ctx.createConicGradient(a - .9, cx, cy) : null;
+    if (g) {
+      g.addColorStop(0, "rgba(255,90,31,0)"); g.addColorStop(.143, "rgba(255,90,31,.07)"); g.addColorStop(.1431, "rgba(255,90,31,0)"); g.addColorStop(1, "rgba(255,90,31,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, rOf(1), 0, Math.PI * 2); ctx.fill();
+    }
+    // Zeit als Bogen um die Mitte
+    const k = clamp(G.left / ROUND_TIME, 0, 1), urgent = G.left <= 5;
+    ctx.lineWidth = 2; ctx.strokeStyle = urgent ? "#ff5a1f" : `rgba(${INK},.85)`;
+    ctx.beginPath(); ctx.arc(cx, cy, r0, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1;
+    ctx.fillStyle = urgent ? "#ff5a1f" : `rgb(${INK})`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = `${Math.round(r0 * .78)}px CMUT, monospace`; ctx.fillText(String(Math.max(0, Math.ceil(G.left))), cx, cy + 1);
+  } else if (G.phase === "reveal") {
+    ctx.fillStyle = `rgba(${INK},.5)`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = `${Math.round(r0 * .32)}px CMU, serif`; ctx.fillText(G.Q.kind === "blitz" ? "schnell" : "häufig", cx, cy);
+  }
+
+  // Menge (nur allein): geschätzte Antworten der anderen
+  if (G.phase === "reveal" && V.crowd.length) {
+    for (const c of V.crowd) {
+      const k = clamp((V.rt - c.d) / .5, 0, 1); if (!k) continue;
+      const rr = lerp(r0, rOf(c.f), easeOutBack(k));
+      ctx.fillStyle = `rgba(${INK},${.28 * k})`;
+      ctx.beginPath(); ctx.arc(cx + Math.cos(c.a) * rr, cy + Math.sin(c.a) * rr, 1.8, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  G.players.forEach((p, i) => {
+    const a = angOf(i, n), ca = Math.cos(a), sa = Math.sin(a);
+    // Speiche
+    if (G.race) { ctx.strokeStyle = `rgba(${INK},.06)`; ctx.beginPath(); ctx.moveTo(cx + ca * r0, cy + sa * r0); ctx.lineTo(cx + ca * rOf(1), cy + sa * rOf(1)); ctx.stroke(); }
+    // frühere Runden
+    p.hist.forEach((h, k) => {
+      const aa = a + (k - (G.rounds.length - 1) / 2) * .045, rr = rOf(h.f);
+      ctx.globalAlpha = .38; ctx.fillStyle = h.gem ? "#f2c94c" : p.col;
+      ctx.beginPath(); ctx.arc(cx + Math.cos(aa) * rr, cy + Math.sin(aa) * rr, 2.3, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+    });
+    let rr = r0 + 12, filled = !!p.ans, label = null, sub = null, landed = false;
+    if (G.phase === "reveal" && p.round) {
+      const r = p.round, k = clamp((V.rt - r.start) / .8, 0, 1);
+      rr = lerp(r0 + 12, rOf(r.f), r.none ? 0 : easeOutBack(k));
+      landed = r.landed;
+      if (k > 0 && !r.none) {
+        ctx.strokeStyle = p.col; ctx.globalAlpha = .45; ctx.beginPath(); ctx.moveTo(cx + ca * (r0 + 12), cy + sa * (r0 + 12)); ctx.lineTo(cx + ca * rr, cy + sa * rr); ctx.stroke(); ctx.globalAlpha = 1;
+      }
+      if (landed) { label = r.label; sub = r.none ? "" : "+" + pts$(r.pts) + (r.dup ? " · doppelt" : "") + (r.gem ? " · Mathillion" : ""); filled = !r.none; }
+      if (r.gem && landed) {
+        const g = (V.t * 1.5) % 1; ctx.strokeStyle = `rgba(242,201,76,${1 - g})`; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(cx + ca * rr, cy + sa * rr, 8 + g * 22, 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1;
+      }
+    }
+    const x = cx + ca * rr, y = cy + sa * rr, rad = p.me ? 6.5 : 5;
+    ctx.fillStyle = p.round && p.round.gem && landed ? "#f2c94c" : p.col; ctx.strokeStyle = p.col; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); filled ? ctx.fill() : (ctx.fillStyle = "#0d0d0f", ctx.fill(), ctx.stroke()); ctx.lineWidth = 1;
+    // Puls beim Einloggen
+    for (const pu of V.pulses) if (pu.p === p) {
+      ctx.strokeStyle = p.col; ctx.globalAlpha = Math.max(0, 1 - pu.t / .7);
+      ctx.beginPath(); ctx.arc(x, y, rad + pu.t * 28, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    // Beschriftung
+    const lx = x + ca * 14, ly = y + sa * 14, right = ca > .25, left = ca < -.25;
+    ctx.textAlign = right ? "left" : left ? "right" : "center";
+    const below = sa > .3;
+    if (G.phase === "ask") {
+      if (G.race || !p.me) {
+        ctx.font = "13px CMU, serif"; ctx.fillStyle = p.me ? p.col : `rgba(${INK},.7)`; ctx.textBaseline = below ? "top" : "bottom";
+        ctx.fillText(p.name + (p.ans ? "  ✓" : ""), lx, ly + (below ? 2 : -2));
+      }
+    } else if (label != null) {
+      ctx.textBaseline = below ? "top" : "bottom";
+      const what = G.Q.kind === "blitz" && !p.round.none ? p.round.time.toFixed(1).replace(".", ",") + " s" : label;
+      const l1 = p.me || !G.race ? what : p.name + " · " + what;
+      ctx.font = (p.me ? "15px" : "13px") + " CMUT, monospace"; ctx.fillStyle = p.me ? p.col : `rgba(${INK},.85)`;
+      const y1 = ly + (below ? 2 : -18);
+      ctx.fillText(l1, lx, below ? y1 : y1);
+      ctx.font = "11px CMUT, monospace"; ctx.fillStyle = p.round.gem ? "#f2c94c" : `rgba(${INK},.5)`;
+      ctx.fillText(sub, lx, below ? y1 + 17 : y1 + 16);
+    }
   });
 }
+function drawAmbient(cx, cy, rOf, r0) {
+  if (!V.ambient.length) {
+    const labels = ["89", "1729", "φ", "97", "π", "e", "6174", "28", "Ikosaeder", "Noether", "137", "Googol", "561", "73"];
+    V.ambient = labels.map((l, i) => ({ l, f: .15 + Math.random() * .95, a: Math.random() * 7, w: (.03 + Math.random() * .06) * (i % 2 ? 1 : -1), acc: i === 0 }));
+  }
+  for (const d of V.ambient) {
+    const a = d.a + V.t * d.w, rr = rOf(d.f), x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+    ctx.fillStyle = d.acc ? "#ff5a1f" : d.f > 1 ? "#f2c94c" : `rgba(${INK},.5)`;
+    ctx.beginPath(); ctx.arc(x, y, d.acc ? 4.5 : 2.6, 0, Math.PI * 2); ctx.fill();
+    ctx.font = "12px CMUT, monospace"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.fillStyle = d.acc ? "#ff5a1f" : `rgba(${INK},.35)`; ctx.fillText(d.l, x + 8, y);
+  }
+}
 
-toTitle();
-requestAnimationFrame(frame);
+/* ================================================================
+   Takt
+   ================================================================ */
+let lastT = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - lastT) / 1000); lastT = now; V.t += dt;
+  V.pulses = V.pulses.filter(p => (p.t += dt) < .8);
+  layoutGame(false);
+  if (G && G.phase === "ask") tickAsk(dt);
+  else if (G && G.phase === "reveal") tickReveal(dt);
+  draw();
+  requestAnimationFrame(frame);
+}
+
+/* ================================================================
+   Bedienung
+   ================================================================ */
+$("#form").addEventListener("submit", e => { e.preventDefault(); submit($("#inp").value); });
+$("#inp").addEventListener("input", () => { if ($("#msg").className === "bad") msg(""); });
+$("#b-race").onclick = startRace;
+$("#b-daily").onclick = startDaily;
+$("#b-album").onclick = renderAlbum;
+$("#b-help").onclick = () => show("help");
+document.querySelectorAll("[data-back]").forEach(b => b.onclick = toTitle);
+$("#mute").onclick = () => { db.sound = !db.sound; save(); topbar(); };
+$("#quit").onclick = () => { if (G) { clearTimeout(G.countT); clearTimeout(G.lobbyT); } $("#count").hidden = true; toTitle(); };
+addEventListener("keydown", e => {
+  if (e.key === "Escape") { if (!$("#game").hidden) $("#quit").click(); else if ($("#s-title").hidden) toTitle(); return; }
+  if (e.key !== "Enter") return;
+  if (G && G.phase === "reveal") { e.preventDefault(); nextRound(); }
+  else if (G && G.phase === "ask" && G.me.ans && !G.race) { e.preventDefault(); reveal(); }
+  else if (G && G.phase === "end" && document.activeElement === document.body) { e.preventDefault(); (G.race ? $("#e-again") : $("#e-menu")).click(); }
+});
+// Bildschirmtastatur auf dem Handy: Spielfläche an den sichtbaren Bereich anpassen
+if (window.visualViewport) {
+  const fit = () => { const g = $("#game"); g.style.height = visualViewport.height + "px"; g.style.top = visualViewport.offsetTop + "px"; g.style.bottom = "auto"; };
+  visualViewport.addEventListener("resize", fit); visualViewport.addEventListener("scroll", fit); fit();
+}
+addEventListener("resize", resize);
+resize(); toTitle(); requestAnimationFrame(frame);
+document.fonts && document.fonts.load("16px CMUT").then(() => document.fonts.load("16px CMU"));
 </script>
 </body>
 </html>
