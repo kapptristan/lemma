@@ -154,6 +154,46 @@
   .pmsg { text-align: center; min-height: 1.5rem; }
   .pmsg.bad { color: #ffb0b0; }
 
+  /* Tauchrennen */
+  #board { display: flex; flex-wrap: wrap; gap: .25rem; max-width: 44rem; width: 100%; margin: .45rem auto 0; }
+  .bp { background: var(--glass); border: 1px solid var(--line); border-radius: 999px; padding: .1rem .55rem; font-size: .78rem; display: flex; gap: .3rem; align-items: center; backdrop-filter: blur(6px); }
+  .bp.me { border-color: var(--t4); color: var(--t4); }
+  .bp .m { font-family: var(--mono); opacity: .8; }
+  .bp .st { font-family: var(--mono); color: var(--ok); }
+  .ch { display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 6px; background: rgba(255,255,255,.14); font-style: italic; font-weight: 700; }
+  #reveal { background: var(--glass); border: 1px solid var(--line); border-radius: 16px; padding: .6rem .8rem; backdrop-filter: blur(8px); animation: cardin .45s cubic-bezier(.2, 1.3, .4, 1); max-height: 46vh; overflow-y: auto; }
+  #reveal .locked { text-align: center; font-size: 1.1rem; padding: .4rem; }
+  .rvhead { font-family: var(--mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; opacity: .7; margin-bottom: .3rem; }
+  .rv { display: grid; grid-template-columns: 1.6rem 6.5rem 1fr auto; gap: .4rem; align-items: center; padding: .2rem 0; border-bottom: 1px solid rgba(255,255,255,.08); font-size: .92rem; animation: cardin .4s both; }
+  .rv:nth-child(3) { animation-delay: .08s; } .rv:nth-child(4) { animation-delay: .16s; } .rv:nth-child(5) { animation-delay: .24s; } .rv:nth-child(6) { animation-delay: .32s; } .rv:nth-child(7) { animation-delay: .4s; }
+  .rv.me { color: var(--t4); }
+  .rv .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rv .gn { font-family: var(--mono); font-weight: 700; }
+  .rv .tag { font-size: .7rem; padding: 0 .35rem; border-radius: 999px; background: var(--bad); color: #fff; }
+  .rv .tag.gem { background: var(--t4); color: #04122b; }
+  .rvfoot { font-size: .82rem; opacity: .85; margin-top: .4rem; }
+  body.racing .actions { display: none; }
+  .lobby { display: grid; gap: .35rem; margin: .8rem 0; min-height: 15rem; }
+  .lp { display: flex; align-items: center; gap: .6rem; background: var(--glass2); border-radius: 12px; padding: .45rem .7rem; animation: cardin .4s cubic-bezier(.2, 1.4, .4, 1); }
+  .lp.me { border: 1px solid var(--t4); }
+  .lp b { flex: 1; }
+  .searching { text-align: center; opacity: .85; }
+  .dots i { animation: blink 1s infinite; font-style: normal; } .dots i:nth-child(2) { animation-delay: .2s; } .dots i:nth-child(3) { animation-delay: .4s; }
+  .podium { display: flex; justify-content: center; align-items: flex-end; gap: .4rem; margin: 1rem 0 .6rem; }
+  .pod { display: flex; flex-direction: column; align-items: center; gap: .15rem; width: 6.5rem; font-size: .85rem; }
+  .pod .ch { width: 2rem; height: 2rem; font-size: 1.2rem; }
+  .pod .blk { width: 100%; background: linear-gradient(180deg, #8ff9e6, #33c6f0); color: #04122b; font-weight: 700; font-size: 1.4rem; display: grid; place-items: center; border-radius: 8px 8px 0 0; }
+  .pod.p1 .blk { height: 4.5rem; background: linear-gradient(180deg, #ffe58a, #f6b928); } .pod.p2 .blk { height: 3.2rem; } .pod.p3 .blk { height: 2.2rem; }
+  .pod.me b { color: var(--t4); }
+  .ranking { text-align: left; margin: .4rem 0; }
+  .rk { display: grid; grid-template-columns: 1.6rem 1.8rem 1fr auto; gap: .4rem; align-items: center; padding: .2rem .3rem; border-radius: 8px; }
+  .rk.me { background: rgba(255, 211, 77, .14); color: var(--t4); }
+  .rk span:last-child { font-family: var(--mono); }
+  .liga { margin: .8rem 0 0; }
+  .liga .up { color: var(--ok); font-weight: 700; } .liga .down { color: var(--bad); font-weight: 700; }
+  .big--race { background: linear-gradient(180deg, #ff9ecb, #ef476f); box-shadow: 0 5px 0 #8a1c3c; color: #fff; }
+  .big--race:active { box-shadow: 0 1px 0 #8a1c3c; }
+
   @media (max-height: 640px) { .qsub { display: none; } .qcard { padding: .5rem .8rem; } #keypad button { padding: .4rem 0; } }
 </style>
 </head>
@@ -176,9 +216,11 @@
     <div class="qhint" id="qhint" hidden></div>
     <div class="qused" id="qused"></div>
   </div>
+  <div id="board" hidden></div>
   <div class="spacer"></div>
   <div id="toast" aria-live="polite"></div>
   <div class="bottom">
+    <div id="reveal" hidden></div>
     <form class="dive" id="form" autocomplete="off">
       <input id="inp" placeholder="Zahl oder Term, z. B. 2^10" aria-label="Antwort" enterkeyhint="go" spellcheck="false">
       <button class="go" type="submit">Tauchen</button>
@@ -199,6 +241,7 @@
     <div class="logo">Mathillion</div>
     <p class="tagline">Je seltener deine Zahl, desto tiefer tauchst du.</p>
     <div class="menu">
+      <button class="big big--race" id="b-race"></button>
       <button class="big" id="b-daily"></button>
       <button class="big big--alt" id="b-free">Freies Tauchen <small>so oft du willst</small></button>
       <div class="row2">
@@ -223,6 +266,7 @@
       <li>Jede Frage versteckt eine <b>Mathillion</b> 💎 – eine besondere Antwort wie 1729, Ytterbium oder der Tafelberg. Triffst du sie, gibt es einen Tiefenschub, volle Luft und einen Eintrag im <b>Album</b>. Das <b>Sonar</b> verrät dir etwas über sie.</li>
       <li>Du darfst rechnen: <code>2^10</code>, <code>7!</code>, <code>17*59</code>, <code>sqrt(1764)</code>, <code>3²+4²</code>.</li>
       <li>Der <b>Tagestauchgang</b> ist für alle gleich und zählt einmal pro Tag. <b>Freies Tauchen</b> geht immer.</li>
+      <li><b>Tauchrennen:</b> Du tauchst gegen fünf andere. Alle bekommen dieselbe Frage und haben 20 Sekunden. Dann wird aufgedeckt: Je seltener deine Antwort, desto tiefer sinkst du – aber wenn jemand dieselbe Antwort hat, gibt es nur die halbe Tiefe. Nach 8 Fragen gewinnt, wer am tiefsten ist. Mit Siegen steigst du in der Liga auf, von 🦐 Plankton bis 💎 Mathillion. <span class="muted">(Die Mitspielenden werden vom Computer simuliert und werden stärker, je höher deine Liga ist.)</span></li>
     </ul>
     <h3>Wie selten ist eine Zahl?</h3>
     <p class="muted">Kleine, runde und berühmte Zahlen (42, 100, 1024 …) und die grössten passenden Zahlen kennt man. Ein Modell rankt alle richtigen Antworten:
@@ -231,6 +275,7 @@
   </div>
 </div>
 
+<div class="screen" id="s-lobby" hidden><div class="panel" id="lobbybody"></div></div>
 <div class="screen" id="s-album" hidden><div class="panel panel--wide" id="albumbody"></div></div>
 <div class="screen" id="s-stats" hidden><div class="panel" id="statsbody"></div></div>
 <div class="screen" id="s-over" hidden><div class="panel result" id="overbody"></div></div>
@@ -240,6 +285,7 @@
     <p class="muted">Die Kapsel schwebt. Dein Sauerstoff wartet.</p>
     <div class="btnrow"><button class="big" id="b-resume">Weitertauchen</button></div>
     <div class="btnrow"><button class="ghost" id="b-quit">Auftauchen (Tauchgang beenden)</button></div>
+    <p class="muted" id="pausenote"></p>
     <p class="muted" style="margin-top:1rem">Ton: unten rechts</p>
   </div>
 </div>
@@ -524,7 +570,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const TOUCH = matchMedia("(pointer: coarse)").matches;
 
 /* ---------- Speicher ---------- */
-const STORE = "mathillion-v5";
+const STORE = "mathillion-v6";
 const db = (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } })();
 db.album ??= {}; db.daily ??= {}; db.best ??= 0; db.runs ??= 0; db.sound ??= true; db.deepestAns ??= null; db.answers ??= 0;
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(db)); } catch {} };
@@ -547,13 +593,30 @@ const EASY = [
   { q: "Nenne eine Quadratzahl unter 1000.", sub: "1, 4, 9, 16, …", lo: 1, hi: 999, t: isSq },
   { q: "Nenne einen Teiler von 60.", sub: "60 = 2² · 3 · 5", lo: 1, hi: 60, t: n => 60 % n === 0 },
   { q: "Nenne eine dreistellige Zahl mit Quersumme 10.", sub: "z. B. 136: 1 + 3 + 6 = 10", lo: 100, hi: 999, t: n => dsum(n) === 10 },
-  { q: "Nenne ein Jahr zwischen 1900 und 2025.", sub: "irgendeins", lo: 1900, hi: 2025, t: () => true },
   { q: "Nenne eine Zahl unter 200, die durch 5 teilbar ist.", sub: "5, 10, 15, …", lo: 1, hi: 199, t: n => n % 5 === 0 },
   { q: "Nenne eine Zahl zwischen 50 und 150.", sub: "", lo: 50, hi: 150, t: () => true },
   { q: "Nenne eine Zahl, die vorwärts und rückwärts gleich ist, unter 1000.", sub: "z. B. 121", lo: 1, hi: 999, t: n => isPal(n) },
 ];
 EASY.forEach(c => c.lvl = 1);
-const GAMECATS = [...EASY, ...PLAYABLE].filter(c => c.lvl < 3 && data(c).arr.length >= 8);
+const MEDIUM = [
+  { q: "Nenne einen Innenwinkel eines regelmässigen Vielecks (in Grad).", sub: "nur ganzzahlige, z. B. 60° im Dreieck", lo: 60, hi: 179, t: n => 360 % (180 - n) === 0 },
+  { q: "Nenne eine Zahl unter 100, die bei Division durch 7 den Rest 3 lässt.", sub: "n mod 7 = 3", lo: 1, hi: 99, t: n => n % 7 === 3 },
+  { q: "Nenne eine Zahl unter 100 mit genau 4 Teilern.", sub: "z. B. 6: 1, 2, 3, 6", lo: 1, hi: 99, t: n => numDiv(n) === 4 },
+  { q: "Nenne eine Zahl n unter 100, für die n² + 1 eine Primzahl ist.", sub: "z. B. n = 4: 17", lo: 1, hi: 99, t: n => isPrime(n * n + 1) },
+  { q: "Nenne ein Produkt zweier einstelliger Primzahlen.", sub: "aus 2, 3, 5, 7", lo: 4, hi: 49, t: n => [2, 3, 5, 7].some(a => n % a === 0 && [2, 3, 5, 7].includes(n / a)) },
+  { q: "Nenne eine Fakultät.", sub: "n! = 1 · 2 · … · n", lo: 1, hi: 3628800, gen: () => [1, 2, 6, 24, 120, 720, 5040, 40320, 362880, 3628800] },
+  { q: "Nenne eine Dreieckszahl unter 300.", sub: "1, 3, 6, 10, …", lo: 1, hi: 299, t: n => triIdx(n) > 0 },
+];
+MEDIUM.forEach(c => c.lvl = 2);
+EASY.push(
+  { q: "Nenne eine Zahl, deren Quadrat dreistellig ist.", sub: "10² = 100 … ?", lo: 10, hi: 31, t: () => true, lvl: 1 },
+  { q: "Nenne eine Zahl unter 50, die keine Primzahl ist.", sub: "", lo: 1, hi: 49, t: n => !isPrime(n), lvl: 1 },
+  { q: "Nenne eine Zahl zwischen 100 und 200, die durch 3 und durch 4 teilbar ist.", sub: "", lo: 100, hi: 200, t: n => n % 12 === 0, lvl: 1 },
+  { q: "Nenne eine dreistellige Zahl mit drei verschiedenen Ziffern.", sub: "z. B. 305", lo: 100, hi: 999, t: n => new Set(String(n)).size === 3, lvl: 1 },
+  { q: "Nenne eine Zahl unter 1000, die durch 2, 3 und 5 teilbar ist.", sub: "", lo: 1, hi: 999, t: n => n % 30 === 0, lvl: 1 },
+  { q: "Nenne eine Zahl unter 100, die man als Summe zweier Quadratzahlen schreiben kann.", sub: "a² + b², a und b ab 1", lo: 1, hi: 99, t: n => !!sumTwoSq(n), lvl: 1 }
+);
+const GAMECATS = [...EASY, ...MEDIUM, ...PLAYABLE].filter(c => c.lvl < 3 && data(c).arr.length >= 8);
 function gemFor(cat, seed) {
   const { arr, rank } = data(cat), r = rng(seed + "|gem");
   let cand = arr.filter(n => FACTS[n] && rank.get(n) > .2);
@@ -689,6 +752,45 @@ const CAPSULE = canvasOf(19, 21, x => {
   disc(9, 12, 5, "#6b4300"); disc(9, 12, 4, "#cfe9f5"); x.fillStyle = "#ffffff"; x.fillRect(7, 10, 1, 1);
   x.fillStyle = "#8a5a00"; for (let a = 0; a < 8; a++) x.fillRect(Math.round(9 + Math.cos(a * .785) * 6.5), Math.round(12 + Math.sin(a * .785) * 6.5), 1, 1);
 });
+// Das Pixel-π mit Taucherbrille und Flossen – die Spielfigur
+const PI_ROWS = [
+  ".oooooooooooooo.",
+  "ohhhhhhhhhhhhhho",
+  "oPmmmmmPPmmmmmPo",
+  "oPmgkgmmmmgkgmPo",
+  "oPmwggmPPmwggmPo",
+  "oPmmmmmPPmmmmmPo",
+  "oPPPPPkPPPkPPPPo",
+  "oPPPPPPkkkPPPPPo",
+  ".ooPPoooooPPooo.",
+  "..oPPo...oPPo...",
+  "..oPPo...oPPo...",
+  "..oPPo...oPPo...",
+  "..oPPo...oPPPo..",
+  ".offfo....offfo.",
+  ".ooooo....ooooo."];
+const PI_SPRITE = sprite(PI_ROWS, { o: "#3b1d00", P: "#ffb703", h: "#ffe08a", m: "#1d3557", g: "#8ecae6", w: "#ffffff", k: "#14213d", f: "#06d6a0" });
+// Gegner: andere Mathe-Symbole mit Augen
+const GLYPH7 = {
+  "e": [".#####.", "#.....#", "#######", "#......", "#......", "#.....#", ".#####."],
+  "φ": ["...#...", ".#####.", "#..#..#", "#..#..#", ".#####.", "...#...", "...#..."],
+  "Σ": ["#######", ".#.....", "..#....", "...#...", "..#....", ".#.....", "#######"],
+  "√": ["...####", "...#...", "...#...", "#..#...", ".#.#...", "..##...", "...#..."],
+  "∞": [".......", ".#...#.", "#.#.#.#", "#..#..#", "#.#.#.#", ".#...#.", "......."],
+  "Δ": ["...#...", "..#.#..", "..#.#..", ".#...#.", ".#...#.", "#.....#", "#######"],
+  "λ": ["#......", ".#.....", "..#....", "..##...", ".#..#..", ".#...#.", "#.....#"],
+  "θ": [".#####.", "#.....#", "#.....#", "#######", "#.....#", "#.....#", ".#####."]
+};
+const CHAR_COL = { "e": "#ef476f", "φ": "#06d6a0", "Σ": "#c77dff", "√": "#4cc9f0", "∞": "#80ffdb", "Δ": "#f8961e", "λ": "#f9c74f", "θ": "#90be6d" };
+const CHAR_SPR = {};
+for (const [k, g] of Object.entries(GLYPH7)) CHAR_SPR[k] = canvasOf(18, 18, x => {
+  const on = (i, j) => g[j] && g[j][i] === "#";
+  x.fillStyle = "#101828";
+  for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) if (on(i, j)) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) x.fillRect(2 + i * 2 + dx, 2 + j * 2 + dy, 2, 2);
+  x.fillStyle = CHAR_COL[k];
+  for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) if (on(i, j)) x.fillRect(2 + i * 2, 2 + j * 2, 2, 2);
+  x.fillStyle = "#ffffff"; x.fillRect(6, 4, 2, 2); x.fillRect(10, 4, 2, 2); x.fillStyle = "#101828"; x.fillRect(7, 5, 1, 1); x.fillRect(11, 5, 1, 1);
+});
 // Ziffern von π für den Meeresgrund
 const PI_DIGITS = "31415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679";
 
@@ -741,13 +843,14 @@ function update(dt) {
   V.rings = V.rings.filter(r => r.r < Math.max(W, H));
   V.shake = Math.max(0, V.shake - dt * 3); V.red = Math.max(0, V.red - dt * 2); V.gold = Math.max(0, V.gold - dt * 1.2);
   if (mode === "play") tickGame(dt);
+  if (RACE && (mode === "race" || mode === "pause")) raceTick(dt);
 }
 function spawnBubble(trail) {
   const digit = !trail && Math.random() < .35;
-  const x = W / 2 + (Math.random() - .5) * (trail ? 12 : W * .95), y = trail ? yOf(V.vd) - 6 : V.camY + H + 6;
+  const x = (trail ? myX() : W / 2) + (Math.random() - .5) * (trail ? 12 : W * .95), y = trail ? yOf(V.vd) - 6 : V.camY + H + 6;
   V.bubbles.push({ x, y, s: trail ? 1 + (Math.random() < .3) : 1 + (Math.random() < .5), d: digit ? String(Math.floor(Math.random() * 10)) : "", v: 12 + Math.random() * 18, p: Math.random() * 9, life: trail ? 2.2 : 20 });
 }
-function float(text, color, size = 22, dx = 0) { V.floats.push({ text, color, sc: size >= 26 ? 2 : 1, x: W / 2 + 14 + dx, y: yOf(V.vd) - 8 + (dx ? 9 : 0), life: 1.8 }); }
+function float(text, color, size = 22, dx = 0) { V.floats.push({ text, color, sc: size >= 26 ? 2 : 1, x: myX() + 12 + dx, y: yOf(V.vd) - 8 + (dx ? 9 : 0), life: 1.8 }); }
 function burst(x, y, col, n = 30) { for (let i = 0; i < n; i++) { const a = Math.random() * 7, s = 25 + Math.random() * 80; V.bursts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: .6 + Math.random() * .7, col }); } }
 
 function draw() {
@@ -826,14 +929,14 @@ function draw() {
     if (b.d) { ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(x - 1, y - 1, 5, 7); ptext(b.d, x, y, "rgba(255,255,255,.8)"); }
     else { ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.fillRect(x, y, b.s, b.s); }
   }
-  // Kapsel
-  const capY = Math.min(Math.round(yOf(V.vd) + Math.sin(t * 1.3) * 1.5), by - 4), cx = Math.round(W / 2);
-  ctx.drawImage(CAPSULE, cx - 9, capY - 12);
-  const blink = (t % 4.2) < .12, ex = Math.round(V.eye), scared = S && S.o2 < 10;
-  ctx.fillStyle = "#14233a";
-  if (!blink) { ctx.fillRect(cx - 2 + ex, capY - 2, 1, scared ? 3 : 2); ctx.fillRect(cx + 1 + ex, capY - 2, 1, scared ? 3 : 2); }
-  if (scared) ctx.fillRect(cx - 1 + ex, capY + 2, 3, 1); else { ctx.fillRect(cx - 2 + ex, capY + 1, 1, 1); ctx.fillRect(cx - 1 + ex, capY + 2, 3, 1); ctx.fillRect(cx + 2 + ex, capY + 1, 1, 1); }
-  ctx.fillStyle = Math.floor(t * 16) % 2 ? "#8a96a8" : "#c0c8d4"; ctx.fillRect(cx - 11, capY - 1 - (Math.floor(t * 16) % 2), 2, 3);
+  // Taucher: die anderen (im Rennen) und du als π
+  const cx = myX(), capY = Math.min(Math.round(yOf(V.vd) + Math.sin(t * 1.3) * 1.5), by - 3);
+  if (RACE && RACE.phase !== "lobby") for (const p of RACE.players) if (!p.me) {
+    const x = laneX(p.lane), y = Math.min(Math.round(yOf(p.vd) + Math.sin(t * 1.3 + p.lane) * 1.5), by - 3);
+    if (vis(y, 20)) { ctx.drawImage(p.spr, x - 9, y - 9); ptext(p.name.slice(0, 7), x, y - 16, "rgba(255,255,255,.8)", 1, "center"); }
+  }
+  drawPi(cx, capY, t);
+  if (RACE && RACE.phase !== "lobby") ptext("DU", cx, capY - 16, "#ffd166", 1, "center");
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 
   // Dunkelheit mit Scheinwerfer
@@ -859,7 +962,6 @@ function draw() {
     else { ctx.globalAlpha = .7 * dark + .1; ctx.drawImage(EEL[c.sp >= 0 ? 0 : 1], x, y); }
   }
   if (vis(my, 80)) { ctx.globalAlpha = clamp(dark, .3, .9); ctx.drawImage(MANDEL, Math.round(W / 2 - 48 + Math.sin(t * .2) * 6), my - 32); }
-  ctx.globalAlpha = .9; ctx.fillStyle = "#fff1a8"; ctx.fillRect(cx - 1, capY - 13, 3, 2);
   for (const p of V.bursts) { ctx.globalAlpha = clamp(p.life, 0, 1); ctx.fillStyle = p.col; ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); }
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
   drawWorldUI(cam);
@@ -876,6 +978,17 @@ function draw() {
 }
 
 /* Massstab rechts, Zonengrenzen, Antwort-Marken links */
+function drawPi(x, y, t) {
+  const kick = V.vdT - V.vd > .01 ? Math.floor(t * 8) % 2 : 0;
+  ctx.drawImage(PI_SPRITE, x - 8, y - 8);
+  if (kick) { ctx.fillStyle = "#06d6a0"; ctx.fillRect(x - 7, y + 6, 4, 1); ctx.fillRect(x + 2, y + 6, 4, 1); }
+  const ex = Math.round(V.eye);
+  if ((t % 4.2) < .12) { ctx.fillStyle = "#1d3557"; ctx.fillRect(x - 6, y - 5, 3, 2); ctx.fillRect(x + 2, y - 5, 3, 2); }
+  else if (ex) { ctx.fillStyle = "#8ecae6"; ctx.fillRect(x - 5, y - 5, 1, 1); ctx.fillRect(x + 3, y - 5, 1, 1); ctx.fillStyle = "#14213d"; ctx.fillRect(x - 5 + ex, y - 5, 1, 1); ctx.fillRect(x + 3 + ex, y - 5, 1, 1); }
+  if (S && S.o2 < 10 && mode === "play") { ctx.fillStyle = "#14213d"; ctx.fillRect(x - 1, y - 1, 3, 2); }
+  // Schnorchel
+  ctx.fillStyle = "#ef476f"; ctx.fillRect(x + 8, y - 12, 1, 7); ctx.fillRect(x + 7, y - 12, 2, 1);
+}
 function drawWorldUI(cam) {
   const v0 = Math.max(0, Math.floor(cam / ZPX * 10) / 10), v1 = (cam + H) / ZPX;
   for (let v = v0; v <= Math.min(5, v1); v = Math.round((v + .1) * 10) / 10) {
@@ -886,6 +999,11 @@ function drawWorldUI(cam) {
       ctx.fillStyle = "rgba(255,255,255,.3)"; for (let x = 0; x < W - 40; x += 4) ctx.fillRect(x, y, 2, 1);
       ptext(TIERS[v].name, 3, y - 7, "rgba(255,255,255,.75)");
     }
+  }
+  if (RACE && RACE.phase !== "lobby") for (const p of RACE.players) if (!p.me) {
+    const y = yOf(p.vd), x = laneX(p.lane);
+    if (y < cam + 4) { ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.fillRect(x - 1, cam + 2, 3, 1); ctx.fillRect(x, cam + 1, 1, 1); ptext(meters(Math.round(p.m)).replace(" ", ""), x, cam + 5, "rgba(255,255,255,.7)", 1, "center"); }
+    else if (y > cam + H - 4) { ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.fillRect(x - 1, cam + H - 3, 3, 1); ctx.fillRect(x, cam + H - 2, 1, 1); ptext(meters(Math.round(p.m)).replace(" ", ""), x, cam + H - 10, "rgba(255,255,255,.7)", 1, "center"); }
   }
   if (!S) return;
   for (const a of S.answers) {
@@ -1041,6 +1159,7 @@ function mkNum(c) {
     },
     pickGem(seed) { const n = gemFor(c, seed); return n == null ? null : { key: "n:" + n, label: fmt(n), raw: String(n), fact: FACTS[n] }; },
     rareExample(r) { return fmt(d.byFam[Math.floor((.8 + r * .17) * (d.arr.length - 1))]); },
+    sampleRaw: i => String(d.byFam[i]),
     rank: key => d.rank.get(+key.slice(2)) };
 }
 function mkText(t) {
@@ -1051,13 +1170,15 @@ function mkText(t) {
     check(raw) { const i = matchText(raw, items); if (i < 0) return { ok: false, label: raw.trim(), why: "" }; return { ok: true, key: "t:" + items[i].label, label: items[i].label, p: pOf(i), expr: norm(raw) === items[i].al[0] ? "" : "" }; },
     pickGem() { return gi < 0 ? null : { key: "t:" + t.gem, label: t.gem, raw: t.gem, fact: t.fact }; },
     rareExample(r) { return items[Math.floor((.75 + r * .2) * (N - 1))].label; },
+    sampleRaw: i => items[i].label,
     rank: key => pOf(items.findIndex(it => "t:" + it.label === key)) };
 }
-const QUESTIONS = [...GAMECATS.map(mkNum), ...TEXTQ.map(mkText)].filter(q => q.lvl < 3);
+const MATHTEXT = /Mathematiker|griechischen Buchstaben|geometrischen Körper|Vieleck mit|mathematischen Satz|Zahlwort/;
+const QUESTIONS = [...GAMECATS.map(mkNum), ...TEXTQ.filter(t => MATHTEXT.test(t.q)).map(mkText)].filter(q => q.lvl < 3);
 const ALBUM = (() => {
   const out = [], seen = new Set();
   for (const n of Object.keys(FACTS).map(Number).sort((a, b) => a - b)) if (GAMECATS.some(c => data(c).set.has(n) && FACTS[n])) { out.push({ key: "n:" + n, label: fmt(n), fact: FACTS[n] }); seen.add("n:" + n); }
-  for (const t of TEXTQ) if (!seen.has("t:" + t.gem)) { out.push({ key: "t:" + t.gem, label: t.gem, fact: t.fact }); seen.add("t:" + t.gem); }
+  for (const t of TEXTQ.filter(t => MATHTEXT.test(t.q))) if (!seen.has("t:" + t.gem)) { out.push({ key: "t:" + t.gem, label: t.gem, fact: t.fact }); seen.add("t:" + t.gem); }
   return out;
 })();
 const albumFact = key => (ALBUM.find(a => a.key === key) || {}).fact || "";
@@ -1067,9 +1188,11 @@ const albumFact = key => (ALBUM.find(a => a.key === key) || {}).fact || "";
    ================================================================ */
 const O2MAX = 60;
 function startRun(kind) {
+  $("#board").hidden = true;
   const key = dayKey(new Date());
   const official = kind === "daily" && !db.daily[key];
   const seed = kind === "daily" ? "d" + key : "f" + Date.now() + Math.random();
+  RACE = null; document.body.classList.remove("racing"); $("#board").hidden = true; $("#reveal").hidden = true; $("#form").hidden = false;
   S = { kind, official, key, seed, zone: 0, o2: 60, mile: 0, combo: 0, answers: [], crystals: [], gems: [], missed: [], newAlbum: [], hint: 0, beat: 0, time: 0, qn: 0, recent: [], rr: rng(seed + "|fragen") };
   V.vd = -.03; V.vdT = .02; V.camY = -H * .5;
   SFX.splash(); burst(W / 2, 0, "rgba(255,255,255,.9)", 40);
@@ -1137,6 +1260,7 @@ function toast(html, cls = "") { const t = $("#toast"); t.innerHTML = html; t.cl
 function shakeForm() { const f = $("#form"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); }
 
 function answer(raw) {
+  if (mode === "race") return raceAnswer(raw);
   if (mode !== "play" || !raw.trim()) return;
   const Q = S.Q; let res;
   try { res = Q.check(raw); } catch (e) { shakeForm(); return toast(Q.kind === "num" ? "Hier ist eine Zahl gefragt. " + esc(e.message) : esc(e.message), "bad"); }
@@ -1229,11 +1353,223 @@ function shareText(depth, ground) {
 }
 
 /* ================================================================
+   Tauchrennen – Mehrspieler gegen simulierte Mitspielende
+   Alle bekommen dieselbe Frage. Nach 20 s wird aufgedeckt.
+   Gleiche Antworten wie jemand anderes: nur halbe Tiefe.
+   ================================================================ */
+let RACE = null;
+const RACE_ROUNDS = 8, RACE_TIME = 20, REVEAL_TIME = 6;
+const BOT_NAMES = ["Lena", "Noah", "Mia", "Luca", "Elin", "Leon", "Sofia", "Nico", "Alina", "Jan", "Emma", "Levin", "Zahlenhai", "PrimFee", "mathe_max", "EulerFan", "x_squared", "NullDivision", "Gauss99", "Pirat", "Sinuskurve", "Wurzelzwerg", "Bruchpilot", "Kommafehler", "Lemmaknacker", "QED_Quinn", "tim_rechnet", "DeltaNoah", "Ylvi", "Matteo", "Aurelia", "Flurin", "Seraina", "Gian"];
+const BOT_CHARS = ["e", "φ", "Σ", "√", "∞", "Δ", "λ", "θ"];
+const LIGA = [[0, "Plankton", "🦐"], [100, "Seepferdchen", "🐴"], [250, "Delfin", "🐬"], [500, "Hai", "🦈"], [800, "Krake", "🐙"], [1200, "Pottwal", "🐋"], [2000, "Mathillion", "💎"]];
+const ligaOf = r => { let l = LIGA[0]; for (const x of LIGA) if (r >= x[0]) l = x; return l; };
+const nextLiga = r => LIGA.find(x => x[0] > r);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function mToVd(m) { m = clamp(m, 0, 11000); for (let i = 0; i < 5; i++) { const z = TIERS[i]; if (m <= z.hi) return i + (m - z.lo) / (z.hi - z.lo); } return 5; }
+const laneX = lane => Math.round(W * (lane + .5) / (RACE ? RACE.players.length : 1));
+const myX = () => RACE ? laneX(RACE.players[0].lane) : Math.round(W / 2);
+
+function startRace() {
+  cancelParty(); S = null; mode = "lobby"; $("#hud").hidden = true;
+  const rating = db.rating || 0, base = clamp(.42 + rating / 2500, .42, .9);
+  const names = shuffle(BOT_NAMES).slice(0, 5), chars = shuffle(BOT_CHARS).slice(0, 5);
+  const players = [{ name: "Du", me: true, char: "π", spr: PI_SPRITE, rating }];
+  names.forEach((n, i) => players.push({ name: n, me: false, char: chars[i], spr: CHAR_SPR[chars[i]], skill: clamp(base + (Math.random() - .5) * .4, .12, .95), rating: Math.max(0, Math.round(rating + (Math.random() - .5) * 260)) }));
+  const lanes = shuffle(players.map((_, i) => i));
+  players.forEach((p, i) => { p.lane = lanes[i]; p.m = 0; p.vd = -.03; p.vdT = .02; p.place = i; });
+  const seed = "r" + Date.now();
+  RACE = { players, round: 0, seed, rr: rng(seed), recent: [], phase: "lobby" };
+  V.vd = -.03; V.vdT = .02; V.camY = -H * .5;
+  // Lobby: Mitspielende kommen nach und nach dazu
+  const lig = ligaOf(rating);
+  $("#lobbybody").innerHTML = `<h2>⚔️ Tauchrennen</h2>
+    <p class="muted">Deine Liga: <b>${lig[2]} ${lig[1]}</b> · ${rating} TP</p>
+    <div class="lobby" id="lobbylist"></div>
+    <p class="searching" id="lobbystate">Suche Mitspielende <span class="dots"><i>.</i><i>.</i><i>.</i></span></p>
+    <div class="btnrow"><button class="ghost" id="lobbyquit">Abbrechen</button></div>`;
+  $("#lobbyquit").addEventListener("click", () => { clearTimeout(RACE.tm); toTitle(); });
+  show("lobby");
+  let i = 0;
+  const add = () => {
+    if (!RACE || RACE.phase !== "lobby") return;
+    const p = players[i], l = ligaOf(p.rating);
+    $("#lobbylist").insertAdjacentHTML("beforeend", `<div class="lp ${p.me ? "me" : ""}"><span class="ch">${p.char}</span><b>${esc(p.name)}</b><span class="muted">${l[2]} ${p.rating} TP</span></div>`);
+    tone(500 + i * 90, .12, "triangle", .1);
+    i++;
+    if (i < players.length) RACE.tm = setTimeout(add, i === 1 ? 500 : 350 + Math.random() * 900);
+    else { $("#lobbystate").textContent = "Alle da – los geht’s!"; RACE.tm = setTimeout(raceBegin, 1100); }
+  };
+  RACE.tm = setTimeout(add, 250);
+}
+function raceBegin() {
+  show(null); $("#hud").hidden = false; $("#board").hidden = false; $("#combo").hidden = true; $("#qhint").hidden = true; document.body.classList.add("racing");
+  mode = "race"; SFX.splash(); burst(myX(), 0, "rgba(255,255,255,.9)", 40);
+  banner("Tauchrennen", `${RACE.players.length} Taucher`, `${RACE_ROUNDS} Fragen · je ${RACE_TIME} s · gleiche Antwort = halbe Tiefe`);
+  RACE.phase = "intro"; RACE.tm = setTimeout(raceRound, 2300);
+  renderBoard();
+}
+function pickRaceQ() {
+  const R = RACE, hard = R.round > 3 && R.rr() < .5;
+  let pool = QUESTIONS.filter(q => !R.recent.includes(q) && (hard ? q.lvl === 2 : q.lvl === 1) && q.size >= 10);
+  if (!pool.length) pool = QUESTIONS.filter(q => !R.recent.includes(q));
+  const q = pool[Math.floor(R.rr() * pool.length)]; R.recent.push(q); return q;
+}
+function setInputKind(kind) {
+  const inp = $("#inp"); inp.value = ""; $("#pv").textContent = ""; inp.disabled = false;
+  inp.placeholder = kind === "num" ? "Zahl oder Term, z. B. 2^10" : "Antwort eintippen";
+  if (TOUCH) { const num = kind === "num"; $("#keypad").hidden = !num; inp.readOnly = num; inp.setAttribute("inputmode", num ? "none" : "text"); $("#form .go").hidden = num; }
+}
+function raceRound() {
+  const R = RACE; if (!R) return;
+  R.round++; R.phase = "q"; R.Q = pickRaceQ(); R.gem = R.Q.pickGem(R.seed + "|" + R.round);
+  R.start = performance.now(); R.deadline = R.start + RACE_TIME * 1000; R.lastSec = RACE_TIME;
+  for (const p of R.players) {
+    p.ans = null; p.done = false; p.typing = false; p.gain = 0; p.dup = false; p.gem = false;
+    if (!p.me) { p.at = R.start + (2.5 + Math.random() * 12 * (1.15 - p.skill)) * 1000; p.typeAt = p.at - 1200 - Math.random() * 2500; }
+  }
+  setInputKind(R.Q.kind);
+  $("#qzone").textContent = `Runde ${R.round}/${RACE_ROUNDS}`;
+  $("#qcount").textContent = `${R.Q.size} Lösungen`;
+  $("#qtext").textContent = R.Q.q; $("#qsub").textContent = R.Q.sub;
+  $("#qhint").hidden = true;
+  $("#qused").innerHTML = R.gem ? `<span class="t4">💎 Mathillion versteckt: +600 m</span>` : "";
+  const c = $("#qcard"); c.classList.remove("enter"); void c.offsetWidth; c.classList.add("enter");
+  $("#reveal").hidden = true; $("#form").hidden = false; $("#gems").textContent = `Runde ${R.round}/${RACE_ROUNDS}`;
+  renderBoard(); raceHud();
+  if (!TOUCH) $("#inp").focus();
+  tone(660, .08, "square", .05); tone(990, .12, "square", .05, .1);
+}
+function botAnswer(p) {
+  const R = RACE, Q = R.Q;
+  if (Math.random() < .03 + .12 * (1 - p.skill)) { p.ans = { ok: false, label: Q.kind === "num" ? String(Math.floor(Math.random() * 300) + 1) : "?" }; }
+  else {
+    let raw;
+    if (R.gem && Math.random() < .05 * p.skill) raw = R.gem.raw;
+    else { const u = Math.random(), idx = Math.min(Q.size - 1, Math.floor(Q.size * Math.pow(u, 1 / (p.skill * 1.5)))); raw = Q.sampleRaw(idx); }
+    p.ans = Q.check(raw);
+  }
+  p.done = true; p.typing = false;
+  tone(1400 + Math.random() * 400, .04, "sine", .04);
+  renderBoard();
+}
+function raceAnswer(raw) {
+  const R = RACE, me = R && R.players[0];
+  if (!R || R.phase !== "q" || me.done || !raw.trim()) return;
+  let res; try { res = R.Q.check(raw); } catch (e) { shakeForm(); return toast(R.Q.kind === "num" ? "Hier ist eine Zahl gefragt. " + esc(e.message) : esc(e.message), "bad"); }
+  if (!res.ok) { SFX.bad(); V.red = .6; shakeForm(); $("#inp").value = ""; return toast(`✗ <b>${esc(res.label)}</b> passt nicht${res.why ? ": " + esc(res.why) : ""} – versuch’s nochmal!`, "bad"); }
+  me.ans = res; me.done = true; SFX.click(); tone(880, .15, "triangle", .1);
+  $("#form").hidden = true; $("#keypad").hidden = true;
+  $("#reveal").hidden = false;
+  $("#reveal").innerHTML = `<div class="locked">✓ Abgegeben: <b>${esc(res.label)}</b><br><small>Warte auf die anderen …</small></div>`;
+  renderBoard();
+}
+function raceTick(dt = 1 / 60) {
+  const R = RACE; if (!R) return;
+  const now = performance.now();
+  for (const p of R.players) if (!p.me) {
+    const d = p.vdT - p.vd; p.vd += d * Math.min(1, dt * 1.6);
+    if (d > .004 && Math.random() < Math.min(1, d * 6)) V.bubbles.push({ x: laneX(p.lane) + (Math.random() - .5) * 8, y: yOf(p.vd) - 6, s: 1, d: "", v: 12 + Math.random() * 14, p: Math.random() * 9, life: 2 });
+  }
+  if (R.phase === "q") {
+    for (const p of R.players) if (!p.me && !p.done) { if (!p.typing && now >= p.typeAt) { p.typing = true; renderBoard(); } if (now >= p.at) botAnswer(p); }
+    const left = Math.max(0, (R.deadline - now) / 1000), sec = Math.ceil(left);
+    if (sec !== R.lastSec) { R.lastSec = sec; if (sec <= 5 && sec > 0) tone(sec === 1 ? 1200 : 900, .07, "square", .06); }
+    raceHud(left);
+    if (R.players.every(p => p.done) || left <= 0) raceReveal();
+  } else if (R.phase === "reveal" && now >= R.revealEnd) {
+    if (R.round >= RACE_ROUNDS) raceEnd(); else raceRound();
+  }
+}
+function raceHud(left = 0) {
+  const me = RACE.players[0];
+  $("#depth").textContent = meters(Math.round(me.m));
+  const f = clamp(left / RACE_TIME, 0, 1); $("#o2fill").style.width = f * 100 + "%";
+  $("#o2txt").textContent = RACE.phase === "q" ? "⏱ " + Math.ceil(left) + " s" : RACE.phase === "reveal" ? "Aufdeckung" : "gleich geht’s los";
+  $("#o2").classList.toggle("low", RACE.phase === "q" && left < 5);
+}
+function renderBoard() {
+  const R = RACE; if (!R) return;
+  const sorted = R.players.slice().sort((a, b) => b.m - a.m);
+  $("#board").innerHTML = sorted.map((p, i) => {
+    const st = R.phase === "q" ? (p.done ? (p.me ? "✓" : "✓") : p.typing ? "✍️" : "…") : R.phase === "reveal" ? (p.gain ? "+" + p.gain : "0") : "";
+    return `<span class="bp ${p.me ? "me" : ""}"><b>${i + 1}.</b><span class="ch">${p.char}</span>${esc(p.name)} <span class="m">${meters(Math.round(p.m))}</span> <span class="st">${st}</span></span>`;
+  }).join("");
+}
+function raceReveal() {
+  const R = RACE, now = performance.now(); R.phase = "reveal"; R.revealEnd = now + REVEAL_TIME * 1000;
+  const counts = {};
+  for (const p of R.players) { if (!p.done) p.ans = { ok: false, label: "—", none: true }; if (p.ans.ok) counts[p.ans.key] = (counts[p.ans.key] || 0) + 1; }
+  for (const p of R.players) {
+    p.gain = 0;
+    if (p.ans.ok) {
+      let g = Math.round(60 + 940 * p.ans.p * p.ans.p);
+      p.dup = counts[p.ans.key] > 1; if (p.dup) g = Math.round(g / 2);
+      p.gem = !!R.gem && p.ans.key === R.gem.key; if (p.gem) g += 600;
+      p.gain = g;
+    }
+    p.m = Math.min(11000, p.m + p.gain); p.vdT = mToVd(p.m);
+  }
+  const me = R.players[0];
+  V.vdT = mToVd(me.m);
+  if (me.gem) { SFX.gem(); V.gold = 1; burst(myX(), yOf(V.vd), "rgba(255,220,110,1)", 60); if (!db.album[R.gem.key]) { db.album[R.gem.key] = dayKey(new Date()); save(); } }
+  else if (me.gain) SFX.good(me.ans.p); else SFX.bad();
+  if (me.gain) float(`+${me.gain} M`, me.gem ? "#ffd34d" : "#bff8ff", me.gain > 500 ? 30 : 20);
+  if (me.dup) toast(`Doppelt! Jemand hat auch <b>${esc(me.ans.label)}</b> genannt – nur halbe Tiefe.`, "bad");
+  const rows = R.players.slice().sort((a, b) => b.gain - a.gain).map(p => {
+    const z = p.ans.ok ? TIERS[zoneOf(p.ans.p)] : null;
+    return `<div class="rv ${p.me ? "me" : ""}"><span class="ch">${p.char}</span><span class="nm">${esc(p.name)}</span>
+      <span class="an">${p.ans.ok ? `<span class="chip ${z.cls}">${esc(p.ans.label)}</span>` : `<s>${esc(p.ans.none ? "keine Antwort" : p.ans.label)}</s>`}${p.dup ? ` <span class="tag">doppelt ½</span>` : ""}${p.gem ? ` <span class="tag gem">💎</span>` : ""}</span>
+      <span class="gn">+${p.gain} m</span></div>`;
+  }).join("");
+  const ex = R.Q.rareExample(Math.random());
+  $("#form").hidden = true; $("#keypad").hidden = true; $("#reveal").hidden = false;
+  $("#reveal").innerHTML = `<div class="rvhead">Aufdeckung · Runde ${R.round}/${RACE_ROUNDS}</div>${rows}
+    <div class="rvfoot">${R.gem ? `💎 Mathillion: <b>${esc(R.gem.label)}</b> – ${esc(R.gem.fact)}<br>` : ""}Tief gesunken wäre z. B. <b>${esc(ex)}</b>.</div>`;
+  renderBoard(); raceHud(0);
+}
+function raceEnd() {
+  const R = RACE; R.phase = "end"; mode = "over"; $("#hud").hidden = true; document.body.classList.remove("racing");
+  const sorted = R.players.slice().sort((a, b) => b.m - a.m), place = sorted.findIndex(p => p.me);
+  const delta = [30, 20, 10, 0, -5, -10][place] ?? -10, before = db.rating || 0;
+  db.rating = Math.max(0, before + delta);
+  db.race ??= { played: 0, wins: 0, podium: 0, best: 0 };
+  db.race.played++; if (place === 0) db.race.wins++; if (place < 3) db.race.podium++; db.race.best = Math.max(db.race.best, Math.round(R.players[0].m));
+  save();
+  place === 0 ? SFX.win() : place < 3 ? SFX.gem() : SFX.over();
+  if (place === 0) { V.gold = 1; burst(myX(), yOf(V.vd), "rgba(255,220,110,1)", 90); }
+  const lb = ligaOf(before), la = ligaOf(db.rating), nx = nextLiga(db.rating);
+  const prog = nx ? (db.rating - la[0]) / (nx[0] - la[0]) : 1;
+  const podium = [1, 0, 2].map(i => sorted[i]).map((p, k) => p ? `<div class="pod p${[2, 1, 3][k]} ${p.me ? "me" : ""}"><span class="ch">${p.char}</span><b>${esc(p.name)}</b><small>${meters(Math.round(p.m))}</small><div class="blk">${[2, 1, 3][k]}</div></div>` : "").join("");
+  $("#overbody").innerHTML = `
+    <div class="muted">Tauchrennen beendet</div>
+    <h2>${place === 0 ? "🏆 Du gewinnst!" : `Platz ${place + 1} von ${R.players.length}`}</h2>
+    <div class="podium">${podium}</div>
+    <div class="ranking">${sorted.map((p, i) => `<div class="rk ${p.me ? "me" : ""}"><b>${i + 1}.</b><span class="ch">${p.char}</span>${esc(p.name)}<span>${meters(Math.round(p.m))}</span></div>`).join("")}</div>
+    <div class="liga"><div>${la[2]} <b>${la[1]}</b> · ${db.rating} TP <span class="${delta >= 0 ? "up" : "down"}">${delta >= 0 ? "+" : ""}${delta}</span></div>
+      <div class="bar"><i style="width:${prog * 100}%"></i></div>
+      <small class="muted">${nx ? `Noch ${nx[0] - db.rating} TP bis ${nx[2]} ${nx[1]}` : "Höchste Liga erreicht!"}</small>
+      ${la[0] > lb[0] ? `<div class="newbest">Aufstieg: ${la[2]} ${la[1]}!</div>` : ""}</div>
+    <div class="btnrow"><button class="big big--alt" id="b-rematch">Nächstes Rennen</button></div>
+    <div class="btnrow"><button class="ghost" id="b-menu">Zum Menü</button></div>`;
+  setTimeout(() => show("over"), 1200);
+  $("#b-rematch").addEventListener("click", startRace);
+  $("#b-menu").addEventListener("click", toTitle);
+}
+function raceLeave() {
+  if (!RACE) return; clearTimeout(RACE.tm);
+  db.rating = Math.max(0, (db.rating || 0) - 10); save();
+  RACE = null; document.body.classList.remove("racing"); toTitle();
+}
+
+/* ================================================================
    Menüs
    ================================================================ */
 function show(id) { document.querySelectorAll(".screen").forEach(s => s.hidden = s.id !== "s-" + id); $("#mute").hidden = !id; }
 function toTitle() {
-  mode = "title"; S = null; $("#hud").hidden = true; cancelParty();
+  if (RACE) clearTimeout(RACE.tm);
+  mode = "title"; S = null; RACE = null; $("#hud").hidden = true; cancelParty(); document.body.classList.remove("racing");
+  const lg = ligaOf(db.rating || 0);
+  $("#b-race").innerHTML = `⚔️ Tauchrennen <small>${lg[2]} ${lg[1]} · ${db.rating || 0} TP</small>`;
   V.vdT = .015;
   const key = dayKey(new Date()), d = db.daily[key];
   $("#b-daily").innerHTML = d ? `Tagestauchgang Nr. ${dayNo(new Date())} <small>✓ ${meters(d.depth)}${d.gems ? " · 💎×" + d.gems : ""}</small>` : `Tagestauchgang Nr. ${dayNo(new Date())} <small>für alle gleich</small>`;
@@ -1262,6 +1598,7 @@ function renderStats() {
   $("#statsbody").innerHTML = `<h2>📊 Statistik</h2>
     <div class="kv"><div><b>${meters(db.best)}</b>Rekord</div><div><b>${db.runs}</b>Tauchgänge</div><div><b>${db.answers}</b>richtige Antworten</div>
     <div><b>${days.length}</b>Tagestauchgänge</div><div><b>${streak()}</b>Serie</div><div><b>${days.filter(d => d.ground).length}</b>mal Grund</div></div>
+    ${db.race ? `<div class="kv"><div><b>${db.race.played}</b>Rennen</div><div><b>${db.race.wins}</b>Siege</div><div><b>${db.rating || 0}</b>TP · ${ligaOf(db.rating || 0)[2]}</div></div>` : ""}
     ${db.deepestAns ? `<p>Deine seltenste Antwort bisher: <b>${esc(db.deepestAns.label)}</b> (seltener als ${Math.min(99, Math.round(db.deepestAns.p * 100))} %)<br><span class="muted">${esc(db.deepestAns.q)}</span></p>` : ""}
     <div class="btnrow"><button class="big" data-back>Zurück</button></div>`;
   show("stats");
@@ -1371,12 +1708,18 @@ $("#inp").addEventListener("input", () => { const v = $("#inp").value.trim(); le
 $("#sonar").addEventListener("click", sonar);
 $("#skip").addEventListener("click", skipTask);
 $("#pausebtn").addEventListener("click", pause);
-function pause() { if (mode !== "play") return; mode = "pause"; show("pause"); }
-$("#b-resume").addEventListener("click", () => { mode = "play"; show(null); V.last = performance.now(); if (!TOUCH) $("#inp").focus(); });
-$("#b-quit").addEventListener("click", () => { mode = "play"; show(null); endRun("quit"); });
+function pause() {
+  if (mode !== "play" && mode !== "race") return;
+  const racing = mode === "race"; mode = "pause"; show("pause");
+  $("#pausenote").textContent = racing ? "Achtung: Das Rennen läuft weiter! Verlassen kostet 10 TP." : "";
+  $("#b-quit").textContent = racing ? "Rennen verlassen" : "Auftauchen (Tauchgang beenden)";
+}
+$("#b-resume").addEventListener("click", () => { mode = RACE ? "race" : "play"; show(null); V.last = performance.now(); if (!TOUCH) $("#inp").focus(); });
+$("#b-quit").addEventListener("click", () => { if (RACE) return raceLeave(); mode = "play"; show(null); endRun("quit"); });
 addEventListener("keydown", e => { if (e.key === "Escape") { if (mode === "play") pause(); else if (mode === "pause") $("#b-resume").click(); } });
-document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && mode === "play") pause(); });
 $("#b-daily").addEventListener("click", () => startRun("daily"));
+$("#b-race").addEventListener("click", startRace);
 $("#b-free").addEventListener("click", () => startRun("free"));
 $("#b-party").addEventListener("click", partySetup);
 $("#b-album").addEventListener("click", renderAlbum);
